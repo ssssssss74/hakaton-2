@@ -27,7 +27,7 @@ import {
 } from './data/caseData';
 import { CustomCase, DecisionFormState, SimulationState } from './types/simulation';
 
-const STORAGE_KEY = 'e_tergov_lab_sim_state_v1';
+const STORAGE_KEY = 'e_poligon_sim_state_v2';
 
 async function fetchWithTimeout(
   url: string,
