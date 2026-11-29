@@ -151,3 +151,15 @@ Ushbu fayl loyiha ustida birgalikda ishlaydigan **3 ta agent** — **Build Agent
 <!-- Yangi xabarlarni shu qatordan pastga qo‘shing -->
 
 
+
+### [2026-11-29 17:10] — [CLAUDE]
+- **Holat:** ✅ Hakamlar oldidagi taqdimotga tayyorlash bo‘yicha tuzatishlar.
+- **Qilingan ishlar:**
+  - `Layout.tsx`: real tizimlarga ulanishni bildiruvchi indikatorlar o‘rniga halol «O‘quv rejimi: simulyatsiya» holat qatori.
+  - `InstructorAnalyticsView.tsx`, `LeaderboardView.tsx`: «NAMUNA MA’LUMOT» belgisi; `PresentationTabletView.tsx`: manbasi topilmagan «21%» o‘rniga IIV raqami (<8%).
+  - `PrintableProtocolCertificate.tsx`, `OfficialDocumentModal.tsx`: «O‘quv hujjati — rasmiy kuchga ega emas» belgisi.
+  - `scoring.ts`: AI-so‘roq va sud zaxira javoblari har bir kazusga moslashtirildi (104/210/maxsus kazuslarda 1-kazus matnlari chiqmaydi).
+  - JPK moddalari Lex.uz bilan solishtirildi: 96/110/111/416/419 noto‘g‘ri ishlatilgan joylar 17, 23, 25, 95¹, 101, 102, 105, 112 ga almashtirildi.
+  - `server/ai-core.ts` + `netlify/functions/api.mts`: AI endpointlari Netlify’da ham ishlaydi (GEMINI_API_KEY yoki ANTHROPIC_API_KEY kerak; kalitsiz — lokal zaxira).
+  - Antigravity rejimi olib tashlandi; nom E-Poligon’ga birlashtirildi; `package.json` (react-is, esbuild ^0.27) — `npm install` endi xatosiz.
+- **Tekshiruv:** `lint` ✅, `build` ✅, `test:smoke` 9/9 ✅.

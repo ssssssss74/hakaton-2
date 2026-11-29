@@ -21,8 +21,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'E-Tergov Lab — Virtual Tergov Simulyatori | HMQA',
-          short_name: 'E-Tergov Lab',
+          name: 'E-Poligon — Virtual Tergov Simulyatori | HMQA',
+          short_name: 'E-Poligon',
           description:
             'Huquqni muhofaza qilish akademiyasi talabalari uchun 102 xabaridan sud majlisigacha virtual tergov simulyatori.',
           theme_color: '#E4E8E6',

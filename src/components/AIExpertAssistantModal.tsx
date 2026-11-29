@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, Scale, ShieldCheck, Loader2, X, CheckCircle2, Cpu } from 'lucide-react';
 import { SimulationState } from '../types/simulation';
+import { resolveActiveCaseMeta } from '../data/caseData';
 
 interface AIExpertAssistantModalProps {
   state: SimulationState;
@@ -32,7 +33,8 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
         throw new Error('Offline mode');
       }
       const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 2200);
+      const timer = window.setTimeout(() => controller.abort(), 10000);
+      const meta = resolveActiveCaseMeta(state.activeCaseId, state.customCases);
       const res = await fetch('/api/ai-expert-analysis', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -42,6 +44,8 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
           currentStep: state.currentStep,
           hoursUsed: state.hoursUsed,
           engine: state.aiEngine,
+          caseTitle: meta.title,
+          caseJk: meta.expectedJkLabel,
         }),
       }).finally(() => window.clearTimeout(timer));
 
@@ -54,7 +58,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
         strengthPercentage: Math.min(95, 45 + state.pinnedClueIds.length * 15),
         prosecutorVerdict: `Tergov harakatlari JPK talablariga asosan olib borilmoqda (${state.aiEngine.toUpperCase()} lokal tahlil rejimi).`,
         tacticalAdvice: "Gumonlanuvchi so‘roq qilinayotganda IP manzil, Smart-Lock va IMEI raqamlarini asosiy dalil sifatida qo‘llang.",
-        jpkGuidance: "JPK 81, 95¹, 96 va 204²-moddalar talablariga qat’iy rioya qiling.",
+        jpkGuidance: "JPK 81, 95¹, 105 va 204²-moddalar talablariga qat’iy rioya qiling.",
         source: `${state.aiEngine}-local`,
       });
     } finally {
@@ -138,10 +142,10 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-white">
-                AI Ekspert va Antigravity Tahlilchisi
+                AI Ekspert Tahlilchisi
               </h2>
               <p className="text-xs text-slate-400">
-                Akademiya sun’iy intellekt prokuror yordamchisi va agenti
+                Tergov holati bo‘yicha huquqiy-taktik maslahat
               </p>
             </div>
           </div>
@@ -166,7 +170,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                   state.aiEngine === 'gemini' ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
                 }`}
               >
-                Gemini (Hydrogen)
+                Gemini
               </button>
               <button
                 type="button"
@@ -175,34 +179,12 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                   state.aiEngine === 'claude' ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'
                 }`}
               >
-                Claude (Sonnet 5.5)
+                Claude
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-slate-400">Rejim:</span>
-            <div className="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
-              <button
-                type="button"
-                onClick={() => setMode('standard')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                  mode === 'standard' ? 'bg-indigo-600 text-white' : 'text-slate-300'
-                }`}
-              >
-                Tezkor
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('antigravity')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                  mode === 'antigravity' ? 'bg-purple-600 text-white' : 'text-slate-300'
-                }`}
-              >
-                Antigravity Agent
-              </button>
-            </div>
-          </div>
+          <span className="text-slate-400">Kalit bo‘lmasa — lokal (oflayn) tahlil</span>
         </div>
 
         <div className="relative z-10 space-y-4">

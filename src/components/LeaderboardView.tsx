@@ -48,6 +48,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         </div>
         <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
           Talabalar Reytingi va Tergov Dueli
+          <span className="ml-2 align-middle inline-flex items-center text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">NAMUNA MA’LUMOT</span>
         </h1>
       </div>
 
@@ -136,7 +137,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           <div className="flex items-center gap-2.5">
             <Trophy className="w-5 h-5 text-[#D97706]" />
             <h3 className="text-base font-bold text-[#0F172A]">
-              HMQA Talabalari Reyting jadvali
+              Reyting jadvali (namuna ma’lumot)
             </h3>
           </div>
           <span className="text-xs font-mono tabular-nums text-slate-500">

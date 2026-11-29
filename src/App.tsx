@@ -32,7 +32,9 @@ const STORAGE_KEY = 'e_tergov_lab_sim_state_v1';
 async function fetchWithTimeout(
   url: string,
   options: RequestInit,
-  timeoutMs = 2200
+  // Live model calls take a few seconds; without an API key the server answers
+  // 503 at once and the local engine takes over immediately.
+  timeoutMs = 10000
 ): Promise<Response> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     throw new Error('Offline mode: using instant local simulator');
@@ -393,7 +395,9 @@ export default function App() {
       console.warn('Using fallback interrogation evaluation due to network/API error', err);
       const fallback = evaluateInterrogationFallback(
         question,
-        state.twistTriggered || state.interrogationMessages.length >= 4
+        state.twistTriggered || state.interrogationMessages.length >= 4,
+        activeMeta.id,
+        activeMeta.suspectName
       );
 
       const evaluation = {
@@ -722,7 +726,7 @@ export default function App() {
         title: data.verdict === 'approved' ? 'Sud ayblovni tasdiqladi' : 'Sud ishni qayta tergovga qaytardi',
         detail: data.judgeReasoning,
         status: data.verdict === 'approved' ? ('green' as const) : ('red' as const),
-        jpkRef: 'JPK 416, 419-moddalar',
+        jpkRef: 'JPK 95, 95¹-moddalar',
         scoreDelta: data.verdict === 'approved' ? 25 : -20,
         hoursSpent: 2,
       };
@@ -754,7 +758,7 @@ export default function App() {
         title: fallback.verdict === 'approved' ? 'Sud ayblovni tasdiqladi' : 'Sud ishni qayta tergovga qaytardi',
         detail: fallback.judgeReasoning,
         status: fallback.verdict === 'approved' ? ('green' as const) : ('red' as const),
-        jpkRef: 'JPK 416, 419-moddalar',
+        jpkRef: 'JPK 95, 95¹-moddalar',
         scoreDelta: fallback.verdict === 'approved' ? 25 : -20,
         hoursSpent: 2,
       };
