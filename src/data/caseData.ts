@@ -844,7 +844,7 @@ export function createInitialState(
     activeCaseId: meta.id,
     studentName: 'Qodirov Temur (Siz)',
     studentGroup: 'HMQA-302',
-    aiEngine: 'gemini',
+    aiEngine: 'claude',
     activeView: 'dashboard',
     currentStep: 1,
     maxUnlockedStep: 6,
