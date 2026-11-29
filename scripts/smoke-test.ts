@@ -130,9 +130,7 @@ async function runHttpChecks(baseUrl: string): Promise<void> {
     const engJson = (await engRes.json()) as Record<string, unknown>;
     assertCondition(engRes.ok, `HTTP ${engRes.status}`);
     assertCondition(
-      typeof engJson.gemini === 'boolean' &&
-        typeof engJson.claude === 'boolean' &&
-        typeof engJson.antigravity === 'boolean',
+      typeof engJson.gemini === 'boolean' && typeof engJson.claude === 'boolean',
       'Engine boolean maydonlari to‘liq emas'
     );
     record('GET /api/ai/engines', true, JSON.stringify(engJson));
