@@ -69,7 +69,7 @@ export const OfficialDocumentModal: React.FC<OfficialDocumentModalProps> = ({
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl print:hidden">
           <div className="flex items-center gap-2 text-xs font-semibold text-teal-800">
             <Shield className="w-4 h-4" />
-            <span>Rasmiy Protsessual Hujjat Blankasi (JPK talablari)</span>
+            <span>Protsessual hujjat namunasi (o‘quv blankasi, rasmiy kuchga ega emas)</span>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -192,7 +192,7 @@ export const OfficialDocumentModal: React.FC<OfficialDocumentModalProps> = ({
               <div className="text-[11px] space-y-0.5">
                 <div className="font-bold text-slate-900 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
-                  <span>E-Tergov Yagona Reestri</span>
+                  <span>E-Poligon o‘quv reestri (simulyatsiya)</span>
                 </div>
                 <div className="text-slate-500 font-mono text-[10px]">VERIFIED-DOC-2026</div>
                 <div className="text-slate-600 text-[10px]">JPK 331-m talablariga mos</div>

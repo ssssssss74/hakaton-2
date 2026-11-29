@@ -77,7 +77,7 @@ export const PrintableProtocolCertificate: React.FC<PrintableProtocolCertificate
         <div className="no-print sticky top-0 z-10 bg-[#0B1221] text-white px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs font-bold text-slate-100">
-              «E-Tergov» Rasmiy bayonnomasi va Malaka sertifikati (A4 PDF)
+              «E-Poligon» o‘quv bayonnomasi va Malaka sertifikati (A4 PDF)
             </div>
             <div className="text-[11px] text-slate-300">
               Chop etish oynasida «PDF sifatida saqlash» bandini tanlab hujjatni yuklab olishingiz mumkin
@@ -105,6 +105,9 @@ export const PrintableProtocolCertificate: React.FC<PrintableProtocolCertificate
 
         {/* Printable White Paper Body */}
         <div id="printable-protocol" className="p-6 sm:p-10 space-y-7 bg-white text-black">
+          <div className="text-center text-[11px] font-mono font-bold tracking-wider border border-black py-1">
+            O‘QUV SIMULYATORI HUJJATI — RASMIY KUCHGA EGA EMAS
+          </div>
           {/* SECTION 1: OFFICIAL INVESTIGATION & PROSECUTOR PROTOCOL */}
           <div className="space-y-5">
             <div className="text-center border-b-2 border-[#0F172A] pb-4 space-y-1.5">
@@ -238,7 +241,7 @@ export const PrintableProtocolCertificate: React.FC<PrintableProtocolCertificate
               </div>
               <div className="border border-slate-300 rounded-lg p-3.5 space-y-1">
                 <div className="font-bold text-[#0F172A]">
-                  3. Virtual Sud qarori (JPK 416 / 419-moddalar)
+                  3. Virtual Sud qarori (JPK 95, 95¹-moddalar)
                 </div>
                 <p className="text-slate-700 leading-relaxed">
                   {state.courtSession.verdictIssued

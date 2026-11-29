@@ -140,7 +140,7 @@ const CASE_2_NODES: CyberTraceNode[] = [
       'Soat 21:22 da restoranda J. Karimovning kartasi bilan to‘lov amalga oshirilgan, biroq kassa kamerasida mutlaqo boshqa shaxs (tanishi) qayd etilgan.',
     jpkSignificance:
       'Gumonlanuvchining restoranda bo‘lgani haqidagi ko‘rsatmasi obyektiv video-dalil bilan to‘liq inkor etiladi.',
-    jpkRef: 'O‘zR JPK 95, 111-moddalar',
+    jpkRef: 'O‘zR JPK 95, 112-moddalar',
     isCriticalHit: true,
   },
   {
@@ -152,7 +152,7 @@ const CASE_2_NODES: CyberTraceNode[] = [
       '21:14–21:38 Smart-Lock #4821 kirishi + 21:22 restoran kassa kamerasi ziddiyati + № 2026/11-418/419 ekspertizalari uzviy dalillar zanjirini hosil qildi.',
     jpkSignificance:
       'So‘roq bosqichida yuzlashtirish va Virtual Sudda himoyachining JPK 95¹-modda bo‘yicha e’tirozini rad etish uchun hal qiluvchi asos.',
-    jpkRef: 'O‘zR JPK 95¹, 384, 416-moddalar',
+    jpkRef: 'O‘zR JPK 95¹, 384-moddalar',
     isCriticalHit: true,
   },
 ];

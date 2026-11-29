@@ -117,6 +117,7 @@ export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = (
           </div>
           <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
             O‘qituvchi Tahlil Paneli va Kazus Konstruktori
+            <span className="ml-2 align-middle inline-flex items-center text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">NAMUNA MA’LUMOT</span>
           </h1>
         </div>
         <button
@@ -225,7 +226,7 @@ export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = (
           <div className="pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2 text-base font-bold text-white">
               <AlertTriangle className="w-4 h-4 text-amber-400" />
-              <span>Guruhda eng ko‘p uchraydigan 3 ta protsessual xato</span>
+              <span>Guruhda eng ko‘p uchraydigan 3 ta protsessual xato (namuna)</span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               Amaliy mashg‘ulotlar davomida avtomatik qayd etilgan asosiy xavf nuqtalari

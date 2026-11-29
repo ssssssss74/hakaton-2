@@ -105,11 +105,13 @@ export const Layout: React.FC<LayoutProps> = ({
     setMobileNavOpen(false);
   };
 
+  // Honest status strip: the simulator is a training environment and is NOT
+  // connected to any real government or bank system.
   const TELEMETRY_NODES = [
-    { label: 'E-Tergov API: Faol', tone: 'bg-teal-600' },
-    { label: 'IIV Daktilo-Baza: Ulangan', tone: 'bg-emerald-600' },
-    { label: 'Markaziy Bank Antifrod: Sinxron', tone: 'bg-cyan-700' },
-    { label: 'Lex.uz JK/JPK: 2026', tone: 'bg-teal-600' },
+    { label: 'O‘quv rejimi: simulyatsiya', tone: 'bg-teal-600' },
+    { label: 'Ma’lumotlar: faqat o‘quv kazuslari', tone: 'bg-emerald-600' },
+    { label: 'Real tizimlarga ulanmagan', tone: 'bg-slate-500' },
+    { label: 'Oflayn ishlaydi (PWA)', tone: 'bg-teal-600' },
   ];
 
   return (
@@ -220,21 +222,20 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        {/* Live Simulator Telemetry Strip */}
+        {/* Simulator status strip (training mode) */}
         <div className="bg-[#E1E7E4] border-t border-[#C6D1CC] px-3 sm:px-4 lg:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-700">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {TELEMETRY_NODES.map((node) => (
               <span key={node.label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${node.tone} opacity-60`} />
-                  <span className={`relative inline-flex rounded-full h-2 w-2 ${node.tone}`} />
+                                    <span className={`relative inline-flex rounded-full h-2 w-2 ${node.tone}`} />
                 </span>
                 <span>{node.label}</span>
               </span>
             ))}
           </div>
           <span className="text-teal-900 hidden xl:inline whitespace-nowrap font-semibold">
-            HMQA «Kiberxavfsizlikni huquqiy ta’minlash» · Lokal & Bulutli himoya tizimi
+            HMQA «Kiberxavfsizlikni huquqiy ta’minlash» · O‘quv simulyatori
           </span>
         </div>
       </header>

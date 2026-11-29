@@ -182,7 +182,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold text-teal-900">
-                E-Tergov AI · Prokuror va JPK maslahatchisi
+                E-Poligon AI · Prokuror va JPK maslahatchisi
               </div>
               <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
                 Joriy tergov bosqichi va to‘plangan dalillar bo‘yicha real vaqtda huquqiy audit xulosasini oling.

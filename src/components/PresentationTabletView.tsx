@@ -63,16 +63,16 @@ const WORKFLOW_STEPS = [
     step: 6,
     num: '06',
     title: 'Virtual Sud',
-    jpk: 'JPK 95¹, 416-m',
+    jpk: 'JPK 25, 95¹-m',
     desc: '3 tomonlama tortishuv, raddiya va A4 rasmiy QR-bayonnoma.',
   },
 ];
 
 const COMPARE_ROWS = [
   {
-    label: 'Amaliyot ulushi',
-    oldVal: '20% amaliyot',
-    newVal: '75% jonli simulyatsiya',
+    label: 'Amaliyot shakli',
+    oldVal: 'Qog‘ozdagi kazus',
+    newVal: 'Interaktiv jonli simulyatsiya',
   },
   {
     label: 'Xato aniqlash',
@@ -82,7 +82,7 @@ const COMPARE_ROWS = [
   {
     label: 'Natija va barqarorlik',
     oldVal: 'Qo‘lda baholash',
-    newVal: 'A4 PDF + 100% Oflayn (PWA)',
+    newVal: 'A4 PDF + oflayn ishlash (PWA)',
   },
 ];
 
@@ -90,7 +90,7 @@ const SPEAKER_SCRIPT = `1-QISM (00:00–01:40) · E-Poligon Ovozli Stend:
 Yuqoridagi interaktiv stendda platforma g‘oyasi, kasbiy rollar va ovozli 3D imkoniyatlari ko‘rsatiladi.
 
 2-QISM (01:40–03:30) · 1-Ekranli Tizim Plansheti:
-2021–2025-yillarda kiberjinoyatlar 11 baravar oshdi, 3,73 trln so‘m zarar yetkazildi, atigi 21% undirilmoqda. Bo‘lajak tergovchi va prokuror yordamchilari xatoni real inson taqdirida emas, virtual poligonda o‘rganishi uchun 102 dan Sudgacha bo‘lgan 6 bosqichli yagona tizim yaratildi. Har bir modul 1 klikda jonli ochiladi va 100% oflayn ishlaydi.`;
+2021–2025-yillarda kiberjinoyatlar 11 baravar oshdi, 3,73 trln so‘m zarar yetkazildi, poytaxtda fosh etish darajasi 8% ga yetmaydi (IIV, 2025–2026). Bo‘lajak tergovchi va prokuror yordamchilari xatoni real inson taqdirida emas, virtual poligonda o‘rganishi uchun 102 dan Sudgacha bo‘lgan 6 bosqichli yagona tizim yaratildi. Har bir modul 1 klikda jonli ochiladi va oflayn ham ishlaydi.`;
 
 export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
   onNavigate,
@@ -350,21 +350,21 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
 
             <div className="px-4 py-3 flex items-baseline justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold text-slate-600">Zarar undirilishi</div>
-                <div className="text-[11px] text-slate-500 font-mono">JPK xatolari sabab</div>
+                <div className="text-[11px] font-semibold text-slate-600">Fosh etish (Toshkent)</div>
+                <div className="text-[11px] text-slate-500 font-mono">2025 · IIV</div>
               </div>
               <div className="font-editorial text-3xl sm:text-4xl font-semibold text-amber-800 tabular-nums">
-                21%
+                &lt;8%
               </div>
             </div>
 
             <div className="px-4 py-3 flex items-baseline justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold text-slate-600">Amaliy tayyorgarlik</div>
-                <div className="text-[11px] text-teal-800 font-mono font-semibold">E-Poligon maqsadi</div>
+                <div className="text-[11px] font-semibold text-slate-600">Tergov bosqichlari</div>
+                <div className="text-[11px] text-teal-800 font-mono font-semibold">102 → Sud</div>
               </div>
               <div className="font-editorial text-3xl sm:text-4xl font-semibold text-teal-800 tabular-nums">
-                75%
+                6
               </div>
             </div>
           </div>
