@@ -129,7 +129,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               </div>
               <div>
                 <div className="text-[11px] font-mono text-amber-300">
-                  6-bosqich · Kinematografik Virtual Sud Zali · O‘zR JPK 416 / 419-moddalar
+                  6-bosqich · Virtual Sud Zali · O‘zR JPK 25, 95¹-moddalar
                 </div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-100 mt-0.5">
                   Virtual Sud Majlisi — Prokuror, Sudya va Himoyachi Tortishuvi
@@ -380,7 +380,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                       ) : (
                         <>
                           <XCircle className="w-4 h-4 shrink-0" />
-                          <span>JPK 416/419: QAYTA TERGOVGA QAYTARILDI</span>
+                          <span>JPK 95¹: AYBLOV TASDIQLANMADI</span>
                         </>
                       )}
                     </div>
