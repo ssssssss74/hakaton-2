@@ -48,7 +48,7 @@ export const CASES_LIST = [
     caseNumber: '102-2026/YUN-0912',
     title: 'Qasddan badanga og‘ir shikast yetkazish',
     jkCode: 'JK 104-modda 2-qism (Badanga og‘ir shikast)',
-    jpkCode: 'JPK 335, 360-moddalar (Tibbiy ekspertiza)',
+    jpkCode: 'JPK 172, 173-moddalar (Sud-tibbiy ekspertiza)',
     difficulty: 'Murakkab',
     active: false,
   },
@@ -57,7 +57,7 @@ export const CASES_LIST = [
     caseNumber: '102-2026/MIR-1104',
     title: "Mansabdor shaxs tomonidan pora olish (Korrupsiya)",
     jkCode: 'JK 210-modda 3-qism (Pora olish)',
-    jpkCode: 'JPK 340, 395-moddalar (Tezkor tadbir)',
+    jpkCode: 'JPK 95¹, 203-moddalar (Ashyoviy dalillar)',
     difficulty: 'Yuqori',
     active: false,
   },
@@ -137,7 +137,7 @@ export const CASE_02_KNIFE_NOTE = {
       },
       returned: {
         verdict: 'returned' as const,
-        verdictTitle: 'Ish qayta tergovga qaytarildi (JPK 416 / 419-modda tartibida)',
+        verdictTitle: 'Ayblov tasdiqlanmadi — ish qayta tergovga qaytarildi',
         judgeReasoning:
           'Himoyachining JPK 95¹ va 204²-moddalarga tayangan e’tirozi qisman asosli deb topildi. Smart-Lock #4821 jurnalining haqiqiyligi, Dalil_Xat qiyosiy namunalari olingan bayonnoma yoki himoya huquqiga doir protsessual kamchiliklar bartaraf etilmagani sababli JK 97-modda 1-qismi bo‘yicha hukm chiqarish imkonsiz.',
         improvementAdvice:
@@ -593,7 +593,7 @@ export const INITIAL_LEADERBOARD: StudentLeaderboardEntry[] = [
 
 export const INSTRUCTOR_ERROR_HOTSPOTS = [
   { stage: 'Dalillarni rasmiylashtirish', errorRate: 62, jpkArticle: 'JPK 81, 95-m' },
-  { stage: "So'roq taktikasi (Svetofor)", errorRate: 44, jpkArticle: 'JPK 96, 111-m' },
+  { stage: "So'roq taktikasi (Svetofor)", errorRate: 44, jpkArticle: 'JPK 102, 105-m' },
   { stage: 'Protsessual muddatlar', errorRate: 31, jpkArticle: 'JPK 329, 351-m' },
   { stage: 'JK kvalifikatsiya tanlovi', errorRate: 28, jpkArticle: 'JK 168 / 169-m' },
   { stage: 'Etika va himoya huquqi', errorRate: 19, jpkArticle: 'PF-257, JPK 48-m' },
