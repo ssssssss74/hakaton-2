@@ -7,7 +7,7 @@
  * `useFallback: true` and the browser switches to the offline scoring engine
  * in src/utils/scoring.ts.
  */
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import Anthropic from '@anthropic-ai/sdk';
 
 export type Engine = 'gemini' | 'claude';
@@ -18,7 +18,8 @@ export interface AiResult {
 }
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
-const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
+// Haiku answers well within Netlify's ~10 s function limit; override with CLAUDE_MODEL if needed.
+const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 /** Netlify's synchronous functions stop at ~10 s, so the model call must finish sooner. */
 const MODEL_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 8500);
 
@@ -106,6 +107,7 @@ async function callJson(
       contents: user,
       config: {
         systemInstruction: system,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         responseMimeType: 'application/json',
         responseSchema: { type: Type.OBJECT, properties, required: Object.keys(fields) },
       },
@@ -142,7 +144,8 @@ async function run(
   }
 }
 
-const LANG_RULE = 'Barcha matnlar 100% adabiy o‘zbek tilida (lotin yozuvida) bo‘lsin.';
+const LANG_RULE =
+  'Barcha matnlar 100% adabiy o‘zbek tilida (lotin yozuvida) bo‘lsin. Har bir matn maydoni 1–2 qisqa gapdan oshmasin.';
 
 // ---------------------------------------------------------------- interrogate
 
@@ -208,7 +211,7 @@ Tergovchining yangi savoli: "${question.slice(0, 1000)}"`;
       suspectReply: 'string',
       alibiContradicted: 'boolean',
     },
-    900,
+    1500,
     'Interrogation'
   );
 }
@@ -223,7 +226,7 @@ Aniqlangan zaif nuqtalar yoki xatolar: ${JSON.stringify(violations).slice(0, 200
 
 Tergovchining eng zaif protsessual nuqtasiga qaratilgan keskin va asosli bitta e’tiroz nutqini tayyorlang (3–4 gap).
 JSON kalitlari: advocateArgument, targetPoint, jpkRef.`;
-  return run(engine, system, user, { advocateArgument: 'string', targetPoint: 'string', jpkRef: 'string' }, 700, 'Court challenge');
+  return run(engine, system, user, { advocateArgument: 'string', targetPoint: 'string', jpkRef: 'string' }, 1200, 'Court challenge');
 }
 
 // --------------------------------------------------------------- court: judge
@@ -254,7 +257,7 @@ JSON kalitlari: verdict ("approved" yoki "returned"), verdictTitle, judgeReasoni
     system,
     user,
     { verdict: 'string', verdictTitle: 'string', judgeReasoning: 'string', improvementAdvice: 'string' },
-    800,
+    1200,
     'Court verdict'
   );
 }
@@ -283,7 +286,7 @@ JSON kalitlari: strengthPercentage (0–100 butun son), prosecutorVerdict, tacti
     system,
     user,
     { strengthPercentage: 'integer', prosecutorVerdict: 'string', tacticalAdvice: 'string', jpkGuidance: 'string' },
-    700,
+    1200,
     'Expert analysis'
   );
 }
