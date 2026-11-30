@@ -54,7 +54,9 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,glb,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/assets\/aistudio\/.*\.html$/],
+          // taqdimot keshlanmasin: har doim eng yangi versiya ochiladi
+          globIgnores: ['taqdimot/**'],
+          navigateFallbackDenylist: [/^\/taqdimot/, /^\/api\//, /^\/assets\/aistudio\/.*\.html$/],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
