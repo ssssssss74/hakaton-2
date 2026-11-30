@@ -8,6 +8,7 @@ import {
   Box,
   ShieldCheck,
   RotateCcw,
+  FileSignature,
 } from 'lucide-react';
 import { STEP_DEFINITIONS, resolveActiveCaseMeta } from '../data/caseData';
 import { ComputedMetrics, NavView, SimulationState } from '../types/simulation';
@@ -147,6 +148,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>Taqdimot Plansheti</span>
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Virtual amaliyot: prokuror yordamchisi → tergovchi */}
+      <section className="relative rounded-2xl overflow-hidden border border-[#1C4742] bg-[#0B2021] text-white shadow-md">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_right,rgba(245,158,11,0.16),transparent_55%)]" />
+        <div className="relative z-10 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="flex items-center gap-2 text-xs font-mono text-emerald-300">
+              <FileSignature className="w-4 h-4" /> YANGI · VIRTUAL AMALIYOT
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold leading-snug">
+              Prokuror yordamchisi ish qo‘zg‘atadi — tergovchi 16 ta tergov harakatini hujjat bilan o‘tkazadi
+            </h2>
+            <p className="text-[13px] text-teal-50/80 leading-relaxed">
+              Protest, taqdimnoma, ogohlantiruv, sudga ariza, ish qo‘zg‘atish qarori, so‘ng JPKdagi har bir tergov harakati
+              uchun bayonnoma va qarorlar — talaba ularni o‘zi yozadi, tizim rekvizitlarni tekshiradi, AI nazoratchi izoh beradi.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('practice')}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-[#1F1300] bg-amber-500 hover:bg-amber-400 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Amaliyotni boshlash <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </section>
 

@@ -11,6 +11,7 @@ import { LeaderboardView } from './components/LeaderboardView';
 import { InstructorAnalyticsView } from './components/InstructorAnalyticsView';
 import { PresentationTabletView } from './components/PresentationTabletView';
 import { ThreeDSceneViewer } from './components/ThreeDSceneViewer';
+import { PracticeView } from './components/practice/PracticeView';
 import {
   computeMetrics,
   formatSimTime,
@@ -827,6 +828,10 @@ export default function App() {
           onNavigate={handleNavigate}
           onActivateCase={handleActivateCase}
         />
+      )}
+
+      {state.activeView === 'practice' && (
+        <PracticeView studentName={state.studentName} aiEngine={state.aiEngine} />
       )}
 
       {state.activeView === 'investigation' && (

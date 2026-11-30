@@ -204,7 +204,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               </button>
 
               <a
-                href="/assets/aistudio/E-POLIGON__________1a8a09b0.html"
+                href={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#B2C2BC] bg-[#F2F4F3] hover:bg-[#DCE7E3] text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap"
@@ -226,7 +226,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
 
           <div className="w-full h-[78vh] min-h-[600px] bg-[#0B1730]">
             <iframe
-              src="/assets/aistudio/E-POLIGON__________1a8a09b0.html"
+              src={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
               title="E-Poligon ovozli interaktiv taqdimot stendi"
               className="w-full h-full border-0"
               allow="autoplay; fullscreen"
@@ -577,7 +577,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                 </div>
               </div>
               <iframe
-                src="/assets/aistudio/E-POLIGON__________1a8a09b0.html"
+                src={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
                 title="E-Poligon ovozli stend to‘liq ekran"
                 className="w-full flex-1 border-0"
                 allow="autoplay; fullscreen"

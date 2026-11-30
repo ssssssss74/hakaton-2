@@ -13,6 +13,7 @@ import {
   Presentation,
   Box,
   ChevronRight,
+  FileSignature,
 } from 'lucide-react';
 import { ComputedMetrics, NavView, SimulationState } from '../types/simulation';
 import { PWAInstallButton, OfflineIndicator } from './PWAInstallButton';
@@ -37,6 +38,12 @@ const NAV_ITEMS: Array<{
     label: '102 Navbatchilik',
     sublabel: 'Bosh sahifa va faol ish',
     icon: Radio,
+  },
+  {
+    id: 'practice',
+    label: 'Virtual amaliyot',
+    sublabel: 'Prokuror → Tergovchi · 16 harakat',
+    icon: FileSignature,
   },
   {
     id: 'investigation',

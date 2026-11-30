@@ -565,7 +565,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
       },
       loadGlbFile,
       loadDefaultGlb: () => {
-        void loadGlbUrl('/models/xona.glb', 'public/models/xona.glb', undefined, false);
+        void loadGlbUrl(`${import.meta.env.BASE_URL}models/xona.glb`, 'public/models/xona.glb', undefined, false);
       },
       restoreDefaultRoom,
     };

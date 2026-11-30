@@ -9,6 +9,7 @@
 import {
   courtChallenge,
   courtVerdict,
+  documentReview,
   enginesStatus,
   expertAnalysis,
   interrogate,
@@ -56,6 +57,8 @@ export default async (req: Request): Promise<Response> => {
       return json(await courtVerdict(body));
     case 'ai-expert-analysis':
       return json(await expertAnalysis(body));
+    case 'practice/review':
+      return json(await documentReview(body));
     case 'tts':
       return json({ status: 200, body: { useFallback: true } });
     default:

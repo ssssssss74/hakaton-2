@@ -290,3 +290,52 @@ JSON kalitlari: strengthPercentage (0–100 butun son), prosecutorVerdict, tacti
     'Expert analysis'
   );
 }
+
+// ---------------------------------------------------------------- virtual amaliyot: hujjat tekshiruvi
+
+export async function documentReview(body: any): Promise<AiResult> {
+  const {
+    engine = 'claude',
+    role = 'tergovchi',
+    docTitle = '',
+    legalBasis = '',
+    brief = '',
+    facts = [],
+    text = '',
+    missing = [],
+  } = body || {};
+  const docText = String(text || '').slice(0, 6000);
+  if (docText.trim().length < 40) {
+    return { status: 400, body: { error: 'Hujjat matni juda qisqa.', useFallback: true } };
+  }
+  const reviewer =
+    role === 'prokuror'
+      ? 'Siz tuman prokurorisiz va prokuror yordamchisi tayyorlagan prokuror nazorati hujjati loyihasini tekshiryapsiz'
+      : 'Siz tergov ustidan nazoratni amalga oshiruvchi prokurorsiz va tergovchi tuzgan protsessual hujjatni tekshiryapsiz';
+  const system = `${reviewer}. Bu Huquqni muhofaza qilish akademiyasining o‘quv simulyatori: hujjatni talaba yozgan. Qattiqqo‘l, lekin adolatli bo‘ling: protsessual qonun (O‘zR JPK, «Prokuratura to‘g‘risida»gi Qonun) talablariga muvofiqlikni, faktlarning aniqligini, tuzilma va uslubni baholang. Ishonchingiz komil bo‘lmagan modda raqamini yozmang. Barcha matnlar adabiy o‘zbek tilida (lotin yozuvida) bo‘lsin.`;
+  const user = `Hujjat: ${String(docTitle).slice(0, 200)}
+Huquqiy asos: ${String(legalBasis).slice(0, 200)}
+Topshiriq: ${String(brief).slice(0, 700)}
+Kazus faktlari: ${(Array.isArray(facts) ? facts : []).slice(0, 8).map(String).join(' | ').slice(0, 1500)}
+Avtomatik tekshiruvda topilmagan rekvizitlar: ${(Array.isArray(missing) ? missing : []).slice(0, 12).map(String).join('; ') || 'yo‘q'}
+
+TALABA YOZGAN HUJJAT MATNI:
+"""
+${docText}
+"""
+
+Baholang. JSON kalitlari:
+score — 0–100 butun son (hujjatning sifat bahosi);
+verdict — "Qabul qilindi" yoki "Qayta ishlashga qaytarildi";
+strengths — 1–2 gap: hujjatning kuchli tomoni;
+errors — eng muhim 2–4 ta kamchilik, har biri yangi qatorda, imkon bo‘lsa normasi bilan;
+advice — 1–2 gap: hujjatni qanday yaxshilash kerak.`;
+  return run(
+    engine,
+    system,
+    user,
+    { score: 'integer', verdict: 'string', strengths: 'string', errors: 'string', advice: 'string' },
+    1100,
+    'Document review'
+  );
+}

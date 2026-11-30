@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import {
   courtChallenge,
   courtVerdict,
+  documentReview,
   enginesStatus,
   expertAnalysis,
   interrogate,
@@ -30,6 +31,7 @@ async function startServer() {
   app.post('/api/court/challenge', async (req, res) => send(res, await courtChallenge(req.body)));
   app.post('/api/court/verdict', async (req, res) => send(res, await courtVerdict(req.body)));
   app.post('/api/ai-expert-analysis', async (req, res) => send(res, await expertAnalysis(req.body)));
+  app.post('/api/practice/review', async (req, res) => send(res, await documentReview(req.body)));
 
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
