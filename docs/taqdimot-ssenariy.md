@@ -6,13 +6,14 @@ Slaydlarning ba'zilari bosqichma-bosqich ochiladi: → tugmasi avval slayd ichid
 | Vaqt | Slayd | Nima deyiladi |
 |---|---|---|
 | 0:00–0:10 | 1. Muqova | Assalomu alaykum. Biz E-Poligon jamoasimiz. Bu bo'lajak tergovchi va prokurorlar uchun mashq maydoni. |
-| 0:10–0:25 | 2. Muammo | O'tgan yili 422 kishi oqlandi, davlat 24 milliard so'mdan ko'p to'laydi. Bitta odam 12 yil nohaq jazo oldi. (→) Har bir xatoning ortida haqiqiy odam turadi. |
-| 0:25–0:40 | 3. Trenajyor | Uchuvchi avval trenajyorda uchadi, jarroh mulyajda mashq qiladi. Tergovchi esa birinchi ishini darhol haqiqiy odamda qiladi. (→) E-Poligon bilan u avval virtual ishda mashq qiladi. (→) Biz tergovchi uchun trenajyor qurdik. |
-| 0:40–0:50 | 4. Muammo → yechim | Hujjat xatosi (→) dastur darhol ko'rsatadi. Bosim bilan so'roq (→) qizil chiroq. Ko'rilmagan dalil (→) 3D xonada o'zi topadi. |
-| 0:50–1:00 | 5. Ikki rol | Talaba o'z roli bilan kiradi va ishni boshidan oxirigacha o'zi yuritadi. |
-| 1:00–1:35 | 6. Jonli demo | «Virtual so'roq» kartasi → «🔴 Noto'g'ri savol» tugmasi: qizil chiroq va tushuntirish. «🟢 To'g'ri savol»: yashil chiroq. Keyin «Hujjat yozish» → «Demo: chala hujjat» → «AI nazoratchi prokuror tekshiruvi»: yetishmayotgan qismlar ko'rinadi. Esc. |
-| 1:35–1:50 | 7. Foyda | Talaba ishga tayyor chiqadi, o'qituvchi har bir xatoni ko'radi, jamiyatda nohaq ayblov kamayadi. (→→→) Natijani bir vazifani mashqdan oldin va keyin bajarib o'lchaymiz. |
-| 1:50–2:00 | 8. Yakun | Talaba birinchi bayonnomasini haqiqiy ishda emas, virtual poligonda yozsin. Rahmat. |
+| 0:10–0:20 | 2. Muammo | O'tgan yili 422 kishi oqlandi, davlat 24 milliard so'mdan ko'p to'laydi. (→) Har bir xatoning ortida haqiqiy odam turadi. |
+| 0:20–0:35 | 3. Bizni ruhlantirgan ish | Bojxona inspektori 10 yil 6 oyga hukm qilindi, jazoni o'tadi. 12 yildan keyin Oliy sud uni oqladi, davlat 941 mln so'm to'ladi. (→) Shu ishni ko'rib, biz E-Poligonni yaratishga qaror qildik. |
+| 0:35–0:45 | 4. Trenajyor | Uchuvchi avval trenajyorda uchadi, jarroh mulyajda mashq qiladi. Tergovchi esa birinchi ishini darhol haqiqiy odamda qiladi. (→) E-Poligon bilan u avval virtual ishda mashq qiladi. (→) Biz tergovchi uchun trenajyor qurdik. |
+| 0:45–0:55 | 5. Muammo → yechim | Hujjat xatosi (→) dastur darhol ko'rsatadi. Bosim bilan so'roq (→) qizil chiroq. Qoidaga zid yig'ilgan dalil (→) har qarorning sudda oqibati ko'rinadi. |
+| 0:55–1:00 | 6. Ikki rol | Talaba o'z roli bilan kiradi va ishni boshidan oxirigacha o'zi yuritadi. |
+| 1:00–1:35 | 7. Jonli demo | «Xato narxi: pora ishi» kartasi → 1-qadamda ataylab B (asossiz ushlash) → qizil chiroq, «Oqibat» va zarar hisoblagichi o'sadi. Bu bizning asosiy «wow» lahzamiz. Keyin «Virtual so'roq» kartasi → «🔴 Noto'g'ri savol» tugmasi: qizil chiroq va tushuntirish. «🟢 To'g'ri savol»: yashil chiroq. Keyin «Hujjat yozish» → «Demo: chala hujjat» → «AI nazoratchi prokuror tekshiruvi»: yetishmayotgan qismlar ko'rinadi. Esc. |
+| 1:35–1:50 | 8. Foyda | Talaba ishga tayyor chiqadi, o'qituvchi har bir xatoni ko'radi, jamiyatda nohaq ayblov kamayadi. (→→→) Natijani bir vazifani mashqdan oldin va keyin bajarib o'lchaymiz. |
+| 1:50–2:00 | 9. Yakun | Talaba birinchi bayonnomasini haqiqiy ishda emas, virtual poligonda yozsin. Rahmat. |
 
 Demodan oldin: platformada «Qayta boshlash» tugmasini bosib, holatni tozalang.
 
@@ -30,3 +31,11 @@ Demodan oldin: platformada «Qayta boshlash» tugmasini bosib, holatni tozalang.
 10. **Nimasi farq qiladi?** Test emas: talaba variant belgilamaydi, haqiqiy hujjatni o'zi yozadi va xatosini darhol ko'radi. So'roq, 3D hodisa joyi va hujjatlar bitta joyda.
 
 Eslatma: o'qituvchi paneli va reytingdagi talabalar «NAMUNA MA'LUMOT» — haqiqiy sinov natijasi emas. Hakam so'rasa, shunday ayting.
+
+## Boshqa guruhlardan farqimiz
+Hodisa joyini 3D ko'zdan kechirish bilan boshqa jamoa ham ishlayapti. Biz urg'uni boshqa narsaga beramiz: talaba haqiqiy protsessual hujjat yozadi, har bir protsessual qarorining sudda qanday oqibatga olib kelishini ko'radi («Xato narxi»), AI bilan so'roqni mashq qiladi va o'z roli (prokuror yordamchisi yoki tergovchi) kabinetida ishlaydi. 3D xona bizda yordamchi modul.
+
+## Ehtiyot bo'ling
+- 422 oqlov sabablari manbada aytilmagan. «422 ta tergov xatosi» demang: «ayblov isbotlanmadi» deng.
+- 12 yillik ishda tergovning aniq qaysi xatosi bo'lgani manbada yozilmagan. «Xato narxi» mashqidagi holatlar o'quv kazusi, haqiqiy ishning takrori emas.
+- Zarar hisoblagichi o'quv hisobi, haqiqiy statistika emas.
