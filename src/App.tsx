@@ -56,16 +56,27 @@ async function fetchWithTimeout(
 
 export default function App() {
   const [state, setState] = useState<SimulationState>(() => {
+    // Taqdimotdan ochilganda: ?view=practice kabi to'g'ridan-to'g'ri bo'limga o'tish
+    const linkedView = (() => {
+      try {
+        const v = new URLSearchParams(window.location.search).get('view');
+        const allowed = ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'presentation', 'analytics'];
+        return v && allowed.includes(v) ? (v as SimulationState['activeView']) : null;
+      } catch {
+        return null;
+      }
+    })();
+    let base = createInitialState();
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<SimulationState>;
-        return { ...createInitialState(), ...parsed, maxUnlockedStep: 6 };
+        base = { ...createInitialState(), ...parsed, maxUnlockedStep: 6 };
       }
     } catch (e) {
       console.error('Failed to load state from localStorage', e);
     }
-    return createInitialState();
+    return linkedView ? { ...base, activeView: linkedView } : base;
   });
 
   const [isSendingInterrogation, setIsSendingInterrogation] = useState(false);

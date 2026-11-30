@@ -49,6 +49,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
   const prosecutorTasks = PRACTICE_TASKS.filter((t) => t.role === 'prokuror');
   const investigatorTasks = PRACTICE_TASKS.filter((t) => t.role === 'tergovchi');
   const caseSent = Boolean(store.caseSentAt);
+  // Rollar alohida kabinet: tergovchi bo‘limi prokurorga bog‘liq emas
+  const invOpen = true;
 
   const accepted = (tasks: PracticeTask[]) => tasks.filter((t) => store.docs[t.id]?.accepted).length;
   const prosAccepted = accepted(prosecutorTasks);
@@ -204,13 +206,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
               <span className="text-slate-300">{PRACTICE_CASE.caseNumber}</span>
             </div>
             <h1 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
-              Prokuror yordamchisidan tergovchigacha — haqiqiy hujjat bilan
+              Har bir rol o‘z kabinetida — haqiqiy hujjat bilan
             </h1>
             <p className="text-sm text-teal-50/85 leading-relaxed">
-              Talaba avval prokuror yordamchisi sifatida nazorat obyektida qonunlar ijrosini tekshiradi, nazorat hujjatlarini
-              yozadi va jinoyat ishini qo‘zg‘atib, tergovchiga yuboradi. So‘ng tergovchi sifatida JPKdagi 16 ta tergov
-              harakatining har biri bo‘yicha bayonnoma, qaror yoki iltimosnomani o‘zi tuzadi. Variant tanlanmaydi — hujjat
-              yoziladi.
+              Prokuror yordamchisi kabinetida talaba nazorat obyektida qonunlar ijrosini tekshiradi va nazorat hujjatlarini
+              yozadi. Tergovchi kabinetida esa JPKdagi 16 ta tergov harakatining har biri bo‘yicha bayonnoma, qaror yoki
+              iltimosnomani o‘zi tuzadi. Variant tanlanmaydi — hujjat yoziladi.
             </p>
             <div className="flex flex-wrap gap-2 text-[11.5px]">
               <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35 text-teal-100">
@@ -278,7 +279,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
         {(
           [
             ['prokuror', 'Prokuror yordamchisi', `${prosAccepted}/6`],
-            ['tergovchi', 'Tergovchi', caseSent ? `${invAccepted}/16` : 'yopiq'],
+            ['tergovchi', 'Tergovchi', invOpen ? `${invAccepted}/16` : 'yopiq'],
             ['jild', 'Ish jildi', `${totalAccepted}/${PRACTICE_TASKS.length}`],
           ] as Array<[Tab, string, string]>
         ).map(([id, label, badge]) => (
@@ -294,7 +295,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
                 : 'bg-white/70 text-slate-700 border-slate-300 hover:bg-white'
             }`}
           >
-            {id === 'tergovchi' && !caseSent && <Lock className="w-3.5 h-3.5" />}
+            {id === 'tergovchi' && !invOpen && <Lock className="w-3.5 h-3.5" />}
             {label}
             <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${tab === id ? 'bg-white/15' : 'bg-slate-200'}`}>
               {badge}
@@ -362,7 +363,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
         </section>
       )}
 
-      {tab === 'tergovchi' && !caseSent && (
+      {tab === 'tergovchi' && !invOpen && (
         <section className="surface-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row gap-6 items-start">
           <div className="w-12 h-12 rounded-2xl bg-[#0F172A] text-white flex items-center justify-center shrink-0">
             <Lock className="w-5 h-5" />
@@ -403,7 +404,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
         </section>
       )}
 
-      {tab === 'tergovchi' && caseSent && (
+      {tab === 'tergovchi' && invOpen && (
         <section className="space-y-4">
           <div className="surface-card rounded-2xl p-4 sm:p-5 text-[13px] text-slate-700 leading-relaxed">
             <b className="text-[#0F172A]">Rolingiz:</b> {PRACTICE_CASE.prosecutorOffice} tergovchisi. Jinoyat ishi{' '}
@@ -494,7 +495,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
                 <tbody>
                   {PRACTICE_TASKS.map((t, i) => {
                     const doc = store.docs[t.id];
-                    const locked = t.role === 'tergovchi' && !caseSent;
+                    const locked = t.role === 'tergovchi' && !invOpen;
                     return (
                       <tr key={t.id} className="border-t border-slate-200">
                         <td className="px-4 py-2.5 font-mono text-slate-500">{i + 1}</td>
