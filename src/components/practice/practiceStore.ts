@@ -42,6 +42,13 @@ function load(): PracticeStore {
 export function usePracticeStore() {
   const [store, setStore] = useState<PracticeStore>(() => load());
 
+  // «Qayta boshlash» bosilganda amaliyot holatini ham tozalaymiz
+  useEffect(() => {
+    const onReset = () => setStore(EMPTY);
+    window.addEventListener('epoligon-practice-reset', onReset);
+    return () => window.removeEventListener('epoligon-practice-reset', onReset);
+  }, []);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(store));

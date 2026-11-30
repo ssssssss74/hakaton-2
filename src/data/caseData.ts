@@ -528,7 +528,7 @@ export const PROSECUTOR_CHECKLIST = [
   { id: 'chk_damage', label: "Moddiy zararni qoplash chorasi (27,5 mln so'm muzlatish) qayd etildi" },
 ];
 
-export const INITIAL_LEADERBOARD: StudentLeaderboardEntry[] = [
+const BASE_LEADERBOARD: StudentLeaderboardEntry[] = [
   {
     id: 'st-1',
     name: 'Abdullayev Sardorbek',
@@ -590,6 +590,42 @@ export const INITIAL_LEADERBOARD: StudentLeaderboardEntry[] = [
     casesCompleted: 3,
   },
 ];
+
+// NAMUNA MA'LUMOT: o'qituvchi paneli va reyting ko'rinishi uchun yaratilgan namuna profillar
+// (haqiqiy sinov natijasi emas).
+const SAMPLE_FIRST = ['Aziz', 'Dilnoza', 'Jasur', 'Malika', 'Sherzod', 'Gulnoza', 'Otabek', 'Shahnoza', 'Bekzod', 'Zarina', 'Sardor', 'Kamola', 'Ulug‘bek', 'Nodira', 'Javlon', 'Feruza', 'Doniyor', 'Madina', 'Islom', 'Sevara'];
+const SAMPLE_LAST = ['Karimov', 'Yusupova', 'Tursunov', 'Ergasheva', 'Xasanov', 'Rashidova', 'Mirzayev', 'Qodirova', 'Normatov', 'Saidova', 'Hamidov', 'Abdullayeva', 'Ismoilov', 'Raxmonova', 'Toshpulatov', 'Olimova', 'Nurmatov', 'Jo‘rayeva', 'Sobirov', 'Aliyeva'];
+const SAMPLE_GROUPS = ['HMQA-301', 'HMQA-302', 'HMQA-303', 'HMQA-304'];
+
+function sampleRank(score: number): StudentLeaderboardEntry['rankTitle'] {
+  if (score >= 130) return 'O\'ta muhim ishlar bo\'yicha tergovchi' as StudentLeaderboardEntry['rankTitle'];
+  if (score >= 105) return 'Katta tergovchi' as StudentLeaderboardEntry['rankTitle'];
+  if (score >= 80) return 'Tergovchi' as StudentLeaderboardEntry['rankTitle'];
+  return 'Stajyor' as StudentLeaderboardEntry['rankTitle'];
+}
+
+const GENERATED_SAMPLE: StudentLeaderboardEntry[] = Array.from({ length: 40 }, (_, i) => {
+  const seed = (i * 37 + 11) % 97;
+  const pa = 62 + (seed % 33);
+  const dc = 66 + ((seed * 7) % 31);
+  const es = 58 + ((seed * 3) % 37);
+  const cc = 55 + ((seed * 5) % 38);
+  const total = Math.round((pa + dc + es + cc) / 4 * 1.45 - 20);
+  return {
+    id: `ns-${i + 1}`,
+    name: `${SAMPLE_LAST[(i * 3) % SAMPLE_LAST.length]} ${SAMPLE_FIRST[(i * 7 + 3) % SAMPLE_FIRST.length]}`,
+    group: SAMPLE_GROUPS[i % SAMPLE_GROUPS.length],
+    rankTitle: sampleRank(total),
+    proceduralAccuracy: pa,
+    deadlineCompliance: dc,
+    evidenceStrength: es,
+    cleanCourtRate: cc,
+    totalScore: total,
+    casesCompleted: 1 + (seed % 6),
+  };
+});
+
+export const INITIAL_LEADERBOARD: StudentLeaderboardEntry[] = [...BASE_LEADERBOARD, ...GENERATED_SAMPLE];
 
 export const INSTRUCTOR_ERROR_HOTSPOTS = [
   { stage: 'Dalillarni rasmiylashtirish', errorRate: 62, jpkArticle: 'JPK 81, 95-m' },

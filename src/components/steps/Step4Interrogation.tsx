@@ -566,6 +566,22 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 <button
                   type="button"
                   disabled={isSending}
+                  onClick={() => onSendQuestion('Tan ol, aks holda qamalasan! Advokatsiz gaplashamiz, o‘zing qilgansan.')}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-300 text-red-900 text-[12px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  <span>🔴 Noto‘g‘ri savol (bosim)</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isSending}
+                  onClick={() => onSendQuestion(DEMO_INTERROGATION_SAMPLES[0])}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[12px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  <span>🟢 To‘g‘ri savol (dalil bilan)</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isSending}
                   onClick={() => onSendQuestion(DEMO_INTERROGATION_SAMPLES[0])}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#DDEAE5] hover:bg-[#CEE1DA] border border-[#AFC8BF] text-teal-950 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >

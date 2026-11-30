@@ -306,6 +306,22 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             </div>
 
             <div className="grid grid-cols-1 gap-2">
+              {!text.trim() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const draft =
+                      `2026-yil 29-noyabr, Oqtepa tumani.\n\n${task.docSubtitle} ${task.docTitle.toLowerCase()}.\n\n` +
+                      'Men, ish materiallari bilan tanishib, quyidagilarni aniqladim: Oqtepa tuman tibbiyot birlashmasida dori vositalari xaridida qonun buzilishi holatlari bor. ' +
+                      'Mas’ul shaxslar tushuntirish berdi, hujjatlar o‘rganildi. Shu sababli tegishli chora ko‘rish zarur deb hisoblayman.';
+                    setText(draft);
+                    onChangeText(draft);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 cursor-pointer"
+                >
+                  Demo: chala hujjat namunasini qo‘yish
+                </button>
+              )}
               <button
                 type="button"
                 disabled={!enoughText || reviewing}

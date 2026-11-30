@@ -186,6 +186,36 @@ p{font-size:32px;line-height:1.35}
 #app .top .back{background:#F2F4F3;color:#0E2A27;border-color:#F2F4F3;margin-right:10px}
 #app .top .hk{margin-left:auto;font:500 13px "JetBrains Mono",monospace;color:#8FB3AE}
 #app iframe{flex:1;width:100%;border:0;background:#fff}
+/* ===== bosqichma-bosqich ochilish ===== */
+[data-step]{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+[data-step].shown{opacity:1;transform:none}
+.psr .ss[data-step]{transform:translateX(30px)} .psr .ss[data-step].shown{transform:none}
+.psr .arrow[data-step]{transform:translateX(-20px)} .psr .arrow[data-step].shown{transform:none}
+/* trenajyor: qizil -> yashil */
+.tcw{position:relative}
+.tcw .tc{height:100%}
+.tc.good{position:absolute;inset:0;background:var(--teal);color:#fff;transform:rotateY(90deg) scale(.95)!important;transition:opacity .4s,transform .7s cubic-bezier(.2,.7,.2,1)!important}
+.tc.good.shown{transform:none!important}
+.tc.good p{color:#DDF3EE}
+/* 12 yil vaqt chizig'i */
+.tlbar{margin-top:22px;height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden}
+.tlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#F0D58F);border-radius:5px}
+.on .tlbar i{animation:tl 2.4s cubic-bezier(.3,.6,.2,1) 1s forwards}
+@keyframes tl{to{width:100%}}
+.tly{display:flex;justify-content:space-between;margin-top:8px;font:600 22px "JetBrains Mono",monospace;color:var(--gold)}
+/* muqova: kinematografik kirish */
+.on .halo img{animation:emb 1.6s cubic-bezier(.2,.7,.2,1) .2s both,float 6s ease-in-out 2s infinite}
+@keyframes emb{0%{opacity:0;transform:scale(.55) rotate(-8deg);filter:blur(14px) brightness(2)}60%{opacity:1;filter:blur(0) brightness(1.4)}100%{opacity:1;transform:none;filter:none}}
+.on .halo::after{animation:ring 1.8s cubic-bezier(.2,.7,.2,1) .1s both}
+@keyframes ring{from{transform:scale(.4) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+.on .halo::before{animation:glowp 4s ease-in-out 1.5s infinite alternate}
+@keyframes glowp{to{opacity:.55;transform:scale(1.08)}}
+/* yakun: emblema nuri */
+.endglow{position:absolute;right:120px;top:50%;width:560px;height:560px;transform:translateY(-50%);opacity:.18;pointer-events:none;z-index:0}
+.endglow img{width:100%;filter:blur(2px)}
+.on .endglow{animation:eg 6s ease-in-out infinite alternate}
+@keyframes eg{to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}[data-step],.a{opacity:1!important;transform:none!important}}
 /* overlays */
 #bar{position:fixed;left:0;bottom:0;height:5px;background:var(--gold);transition:width .4s}
 #num{position:fixed;right:18px;bottom:14px;font:600 15px "JetBrains Mono",monospace;color:#8FB3AE;opacity:.7}
@@ -220,9 +250,9 @@ body:hover #help{opacity:.6}
   <div class="stats">
     <div class="stat a" style="--d:.35"><div class="n" data-to="422">422</div><p>kishi 2025-yilda oqlandi. Byudjetdan 24 mlrd so'mdan ortiq to'lanadi</p></div>
     <div class="stat a" style="--d:.5"><div class="n" data-to="15992">15 992</div><p>kishiga qo'yilgan ayblovning bir qismi asossiz deb topildi (2025)</p></div>
-    <div class="stat hl a shine" style="--d:.65"><div class="n"><span data-to="12">12</span> yil</div><p>Bitta nohaq hukm. Oliy sud oqladi, 941,7 mln so'm zarar to'landi</p></div>
+    <div class="stat hl a shine" style="--d:.65"><div class="n"><span data-to="12">12</span> yil</div><div class="tlbar"><i></i></div><div class="tly"><span>2014</span><span>2026</span></div><p>Bitta nohaq hukm. Oliy sud oqladi, 941,7 mln so'm to'landi</p></div>
   </div>
-  <p class="say a" style="--d:.9">Har bir xatoning ortida haqiqiy odam turadi.</p>
+  <p class="say" data-step="1">Har bir xatoning ortida haqiqiy odam turadi.</p>
   <p class="src">Manbalar: <a href="https://qalampir.uz/news/2025-yilda-k-ariyb-422-nafar-shakhs-ok-landi-video-131353">qalampir.uz</a>, <a href="https://anhor.uz/uzl/news/2025-yil-sud/">anhor.uz</a>, <a href="https://sud.uz/news-2026-07-08-1/">sud.uz</a></p>
 </section>
 
@@ -233,9 +263,9 @@ body:hover #help{opacity:.6}
   <div class="trio">
     <div class="tc a" style="--d:.35"><div class="ic">✈️</div><h3>Uchuvchi</h3><p>Avval trenajyorda uchadi, keyin yo'lovchi bilan</p></div>
     <div class="tc a" style="--d:.5"><div class="ic">🩺</div><h3>Jarroh</h3><p>Avval mulyajda mashq qiladi, keyin bemorda</p></div>
-    <div class="tc bad a" style="--d:.7"><div class="ic">⚖️</div><h3>Tergovchi</h3><p>Birinchi ishini darhol haqiqiy odamning taqdiri ustida qiladi</p></div>
+    <div class="tcw a" style="--d:.7"><div class="tc bad"><div class="ic">⚖️</div><h3>Tergovchi</h3><p>Birinchi ishini darhol haqiqiy odamning taqdiri ustida qiladi</p></div><div class="tc good" data-step="1"><div class="ic">✅</div><h3>E-Poligon bilan</h3><p>Avval virtual ishda mashq qiladi, keyin haqiqiy ishga chiqadi</p></div></div>
   </div>
-  <p class="say a" style="--d:1;font-size:56px">E-Poligon — tergovchi va prokuror uchun <span class="acc">trenajyor</span>.</p>
+  <p class="say" data-step="2" style="font-size:56px">E-Poligon — tergovchi va prokuror uchun <span class="acc">trenajyor</span>.</p>
 </section>
 
 <!-- 4. Muammo -> yechim -->
@@ -243,9 +273,9 @@ body:hover #help{opacity:.6}
   <p class="k a" style="--d:.05">Qanday yordam beradi</p>
   <h2 class="a" style="--d:.15">Muammo → <span class="acc">yechim</span></h2>
   <div class="ps">
-    <div class="psr a" style="--d:.35"><div class="pp"><div class="m">Muammo</div><div class="t">Hujjat noto'g'ri yoziladi, ish suddan qaytadi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">Dastur nima yetishmayotganini <b>darhol ko'rsatadi</b></div></div></div>
-    <div class="psr a" style="--d:.6"><div class="pp"><div class="m">Muammo</div><div class="t">So'roqda bosim qilinadi, odam huquqi buziladi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">Virtual so'roq: noto'g'ri savolga <b>qizil chiroq</b> yonadi</div></div></div>
-    <div class="psr a" style="--d:.85"><div class="pp"><div class="m">Muammo</div><div class="t">Hodisa joyida muhim dalil ko'rilmay qoladi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">3D xonada talaba <b>o'zi qidirib topadi</b></div></div></div>
+    <div class="psr a" style="--d:.35"><div class="pp"><div class="m">Muammo</div><div class="t">Hujjat noto'g'ri yoziladi, ish suddan qaytadi</div></div><div class="arrow" data-step="1">→</div><div class="ss" data-step="1"><div class="m">Yechim</div><div class="t">Dastur nima yetishmayotganini <b>darhol ko'rsatadi</b></div></div></div>
+    <div class="psr a" style="--d:.6"><div class="pp"><div class="m">Muammo</div><div class="t">So'roqda bosim qilinadi, odam huquqi buziladi</div></div><div class="arrow" data-step="2">→</div><div class="ss" data-step="2"><div class="m">Yechim</div><div class="t">Virtual so'roq: noto'g'ri savolga <b>qizil chiroq</b> yonadi</div></div></div>
+    <div class="psr a" style="--d:.85"><div class="pp"><div class="m">Muammo</div><div class="t">Hodisa joyida muhim dalil ko'rilmay qoladi</div></div><div class="arrow" data-step="3">→</div><div class="ss" data-step="3"><div class="m">Yechim</div><div class="t">3D xonada talaba <b>o'zi qidirib topadi</b></div></div></div>
   </div>
 </section>
 
@@ -299,18 +329,19 @@ body:hover #help{opacity:.6}
     <div class="bc a" style="--d:.5"><div class="ic">📊</div><h3>O'qituvchi</h3><p>Har bir talabaning xatosini ko'radi, yangi vazifani o'zi qo'shadi</p></div>
     <div class="bc k2 a" style="--d:.65"><div class="ic">🤝</div><h3>Jamiyat</h3><p>Nohaq ayblov va byudjetdan to'lanadigan zarar kamayadi</p></div>
   </div>
-  <p class="k a" style="--d:.85;margin-top:10px">Natijani qanday bilamiz</p>
+  <p class="k" data-step="1" style="margin-top:10px">Natijani qanday bilamiz</p>
   <div class="flow3">
-    <div class="f3 a" style="--d:.95"><div class="h">1</div><b>Birinchi urinish</b><p>Talaba vazifani mashqsiz bajaradi</p></div>
-    <div class="ar a" style="--d:1.05">→</div>
-    <div class="f3 a" style="--d:1.1"><div class="h">2</div><b>Mashq</b><p>Platformada xatolarini tuzatadi</p></div>
-    <div class="ar a" style="--d:1.2">→</div>
-    <div class="f3 end a" style="--d:1.25"><div class="h">3</div><b>Qayta urinish</b><p>Xatolar soni farqi — natija</p></div>
+    <div class="f3" data-step="1"><div class="h">1</div><b>Birinchi urinish</b><p>Talaba vazifani mashqsiz bajaradi</p></div>
+    <div class="ar" data-step="2">→</div>
+    <div class="f3" data-step="2"><div class="h">2</div><b>Mashq</b><p>Platformada xatolarini tuzatadi</p></div>
+    <div class="ar" data-step="3">→</div>
+    <div class="f3 end" data-step="3"><div class="h">3</div><b>Qayta urinish</b><p>Xatolar soni farqi — natija</p></div>
   </div>
 </section>
 
 <!-- 8. Reja va yakun -->
 <section class="slide dark" data-note="Platformaning ishlaydigan nusxasi bor. Xakaton davomida uni yanada rivojlantiramiz: alohida loginlar, prokuror va tergovchi kabinetlari, yangi jinoyat turlari, talabalar bilan sinov. Oxirgi fikrimiz: talaba birinchi bayonnomasini haqiqiy ishda emas, virtual poligonda yozsin. E'tiboringiz uchun rahmat.">
+  <div class="endglow"><img src="img/emblema.png" alt=""></div>
   <p class="k a" style="--d:.05">Ishlaydigan nusxa bor · xakatonda rivojlantiramiz</p>
   <div class="plan">
     <div class="pc a" style="--d:.2"><div class="h">1-qadam</div><h3>Loginlar</h3><p>Har bir rol uchun alohida kirish</p></div>
@@ -369,7 +400,13 @@ body:hover #help{opacity:.6}
   var showReserve=false, i=0;
   function list(){return all.filter(function(s){return showReserve||!s.dataset.reserve})}
   function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')';fitFrame()}
-  function go(n){var L=list();i=Math.max(0,Math.min(L.length-1,n));all.forEach(function(s){s.classList.remove('on')});
+  function steps(sl){return [].slice.call(sl.querySelectorAll('[data-step]'))}
+  function next(){var cur=list()[i];var hidden=steps(cur).filter(function(x){return !x.classList.contains('shown')});
+    if(hidden.length){var lo=Math.min.apply(null,hidden.map(function(x){return +x.dataset.step}));hidden.forEach(function(x){if(+x.dataset.step===lo)x.classList.add('shown')})}else go(i+1)}
+  function prev(){var cur=list()[i];var sh=steps(cur).filter(function(x){return x.classList.contains('shown')});
+    if(sh.length){var hi=Math.max.apply(null,sh.map(function(x){return +x.dataset.step}));sh.forEach(function(x){if(+x.dataset.step===hi)x.classList.remove('shown')})}else go(i-1,true)}
+  function go(n,showAll){var L=list();i=Math.max(0,Math.min(L.length-1,n));
+    steps(L[i]).forEach(function(x){x.classList.toggle('shown',!!showAll)});all.forEach(function(s){s.classList.remove('on')});
     var cur=L[i];void cur.offsetWidth;cur.classList.add('on');
     document.getElementById('bar').style.width=((i+1)/L.length*100)+'%';
     document.getElementById('num').textContent=(i+1)+' / '+L.length+(cur.dataset.reserve?' · zaxira':'');
@@ -383,8 +420,8 @@ body:hover #help{opacity:.6}
   var origin=location.protocol==='file:'?'http://localhost:3000':location.origin, cur=null, sameOrigin=location.protocol!=='file:';
   function warm(){if(!appF.src){appF.src=origin+'/?view=practice';cur='practice'}}
   function navTo(v){
-    try{ if(sameOrigin&&appF.contentWindow&&appF.contentWindow.__epoligonNavigate){appF.contentWindow.__epoligonNavigate(v);cur=v;return} }catch(e){}
-    if(cur!==v){appF.src=origin+'/?view='+v;cur=v}
+    try{ if(sameOrigin&&appF.contentWindow&&appF.contentWindow.__epoligonNavigate){appF.contentWindow.__epoligonNavigate(v,v==='investigation'?4:undefined);cur=v;return} }catch(e){}
+    if(cur!==v){appF.src=origin+'/?view='+v+(v==='investigation'?'&step=4':'');cur=v}
   }
   function openApp(v){warm();navTo(v);appEl.classList.add('show');
     [].forEach.call(appEl.querySelectorAll('[data-v]'),function(b){b.classList.toggle('sel',b.dataset.v===v)});setTimeout(function(){appF.focus()},350)}
@@ -400,17 +437,17 @@ body:hover #help{opacity:.6}
     if(appEl.classList.contains('show')){if(e.key==='Escape')closeApp();return}
     if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
     var k=e.key;
-    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(i+1)}
-    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(i-1)}
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();next()}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
     else if(k==='Home')go(0); else if(k==='End')go(list().length-1);
     else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){})}
     else if(k==='n'||k==='N')document.getElementById('notes').classList.toggle('show');
     else if(k==='t'||k==='T'){t0=Date.now()}
-    else if(k==='z'||k==='Z'){var cur=list()[i];showReserve=!showReserve;var L=list();go(Math.max(0,L.indexOf(cur)))}
+    else if(k==='z'||k==='Z'){var cur=list()[i];showReserve=!showReserve;var L=list();go(Math.max(0,L.indexOf(cur)),true)}
     else if(k==='Escape'){document.getElementById('zoom').classList.remove('show');if(document.activeElement&&document.activeElement.tagName==='IFRAME')document.activeElement.blur()}
   });
   // click to advance (not on live/frame/buttons)
-  stage.addEventListener('click',function(e){if(e.target.closest('button,a,.frame,.zoomable'))return;var r=innerWidth/2;go(e.clientX>r/3?i+1:i-1)});
+  stage.addEventListener('click',function(e){if(e.target.closest('button,a,.frame,.zoomable'))return;var r=innerWidth/2;if(e.clientX>r/3)next();else prev()});
   // zoom
   [].forEach.call(document.querySelectorAll('.zoomable'),function(im){im.addEventListener('click',function(){var z=document.getElementById('zoom');z.querySelector('img').src=im.src;z.classList.add('show')})});
   document.getElementById('zoom').addEventListener('click',function(){this.classList.remove('show')});

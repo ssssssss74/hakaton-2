@@ -76,7 +76,16 @@ export default function App() {
     } catch (e) {
       console.error('Failed to load state from localStorage', e);
     }
-    return linkedView ? { ...base, activeView: linkedView } : base;
+    const linkedStep = (() => {
+      try {
+        const n = Number(new URLSearchParams(window.location.search).get('step'));
+        return n >= 1 && n <= 6 ? n : null;
+      } catch {
+        return null;
+      }
+    })();
+    if (!linkedView) return base;
+    return linkedStep ? { ...base, activeView: linkedView, currentStep: linkedStep } : { ...base, activeView: linkedView };
   });
 
   const [isSendingInterrogation, setIsSendingInterrogation] = useState(false);
@@ -97,12 +106,19 @@ export default function App() {
     const fresh = createInitialState();
     setState(fresh);
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('e_poligon_amaliyot_v1');
+    window.dispatchEvent(new Event('epoligon-practice-reset'));
   };
 
   // Taqdimot ichida ochilganda: tezkor bo'lim almashtirish va Esc bilan taqdimotga qaytish
   useEffect(() => {
-    const w = window as unknown as { __epoligonNavigate?: (v: SimulationState['activeView']) => void };
-    w.__epoligonNavigate = (v) => setState((prev) => ({ ...prev, activeView: v }));
+    const w = window as unknown as { __epoligonNavigate?: (v: SimulationState['activeView'], step?: number) => void };
+    w.__epoligonNavigate = (v, step) =>
+      setState((prev) => ({
+        ...prev,
+        activeView: v,
+        ...(step ? { currentStep: step, maxUnlockedStep: Math.max(prev.maxUnlockedStep, step) } : {}),
+      }));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && window.parent !== window) {
         const t = e.target as HTMLElement | null;
