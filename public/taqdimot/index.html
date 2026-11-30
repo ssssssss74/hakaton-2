@@ -178,6 +178,14 @@ p{font-size:32px;line-height:1.35}
 .f3 p{font-size:28px;color:var(--muted)}
 .f3.end{background:var(--dark);border-color:var(--dark)} .f3.end .h{color:var(--gold)} .f3.end b{color:var(--white)} .f3.end p{color:var(--soft)}
 .ar{font-size:54px;color:var(--teal);text-align:center}
+#app{position:fixed;inset:0;z-index:20;background:#071715;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s ease}
+#app.show{opacity:1;pointer-events:auto}
+#app .top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0E2A27;border-bottom:1px solid #2F5E57}
+#app .top button{font:600 16px "Plus Jakarta Sans",sans-serif;padding:9px 16px;border-radius:10px;border:1px solid #2F5E57;background:#163A36;color:#BFD8D5;cursor:pointer}
+#app .top button.sel{background:#D4B26A;border-color:#D4B26A;color:#0E2A27}
+#app .top .back{background:#F2F4F3;color:#0E2A27;border-color:#F2F4F3;margin-right:10px}
+#app .top .hk{margin-left:auto;font:500 13px "JetBrains Mono",monospace;color:#8FB3AE}
+#app iframe{flex:1;width:100%;border:0;background:#fff}
 /* overlays */
 #bar{position:fixed;left:0;bottom:0;height:5px;background:var(--gold);transition:width .4s}
 #num{position:fixed;right:18px;bottom:14px;font:600 15px "JetBrains Mono",monospace;color:#8FB3AE;opacity:.7}
@@ -270,7 +278,7 @@ body:hover #help{opacity:.6}
 </section>
 
 <!-- 6. Jonli platforma -->
-<section class="slide dark" id="live" data-note="Endi platformaning o'zini ko'rsataman. Har bir kartani bosganimda platformaning shu bo'limi ochiladi. Amaliyot bo'limida talaba hujjatni o'zi yozadi. Tergov jarayonida virtual so'roq bor. 3D bo'limda hodisa joyini aylanib chiqamiz. O'qituvchi panelida esa guruhning xatolari ko'rinadi. Ko'rsatib bo'lgach, Alt+Tab bilan taqdimotga qaytaman.">
+<section class="slide dark" id="live" data-note="Endi platformaning o'zini ko'rsataman. Har bir kartani bosganimda platformaning shu bo'limi ochiladi. Amaliyot bo'limida talaba hujjatni o'zi yozadi. Tergov jarayonida virtual so'roq bor. 3D bo'limda hodisa joyini aylanib chiqamiz. O'qituvchi panelida esa guruhning xatolari ko'rinadi. Ko'rsatib bo'lgach, Esc bilan taqdimotga qaytaman.">
   <p class="k a" style="--d:.05">Platforma</p>
   <h2 class="a" style="--d:.15">Endi <span class="acc">jonli</span> ko'rsatamiz</h2>
   <div class="launch">
@@ -279,7 +287,7 @@ body:hover #help{opacity:.6}
     <a class="lc a" style="--d:.5" data-view="crime_scene_3d" href="https://tergovlabai.netlify.app/" target="_blank" rel="noopener"><span class="li">🔎</span><b>3D hodisa joyi</b><span>Dalilni o'zi qidirib topadi</span></a>
     <a class="lc a" style="--d:.6" data-view="analytics" href="https://tergovlabai.netlify.app/" target="_blank" rel="noopener"><span class="li">📊</span><b>O'qituvchi paneli</b><span>Guruh xatolari va yangi vazifa</span></a>
   </div>
-  <p class="hint a" style="--d:.8">Kartani bosing: platforma yangi oynada ochiladi. Taqdimotga qaytish: Alt+Tab.</p>
+  <p class="hint a" style="--d:.8">Kartani bosing: platforma shu yerning o'zida ochiladi. Qaytish: Esc yoki «← Taqdimotga qaytish».</p>
 </section>
 
 <!-- 7. Foyda -->
@@ -351,6 +359,7 @@ body:hover #help{opacity:.6}
 </div>
 <div id="bar"></div><div id="num"></div>
 <div id="notes"><span class="tm" id="tm">00:00</span><div id="nt"></div></div>
+<div id="app"><div class="top"><button class="back" id="appback">← Taqdimotga qaytish</button><button data-v="practice">Hujjat yozish</button><button data-v="investigation">Virtual so'roq</button><button data-v="crime_scene_3d">3D hodisa joyi</button><button data-v="analytics">O'qituvchi paneli</button><span class="hk">Esc — taqdimotga qaytish</span></div><iframe id="appframe" title="E-Poligon platformasi" allow="fullscreen; microphone; autoplay"></iframe></div>
 <div id="zoom"><img alt=""></div>
 <div id="help">← → slayd · F to'liq ekran · N nutq · T taymer · Z zaxira</div>
 <script>
@@ -368,16 +377,27 @@ body:hover #help{opacity:.6}
     if(cur.id==='live')loadFrame();
     [].forEach.call(cur.querySelectorAll('[data-to]'),function(el){var to=+el.dataset.to,t0=null;function f(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/1400),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('ru-RU').replace(/\u00a0/g,' ');if(p<1)requestAnimationFrame(f)}setTimeout(function(){requestAnimationFrame(f)},400)});
     try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
-  // platforma havolalari: noutbukdagi server (yangi versiya) bo'lsa o'sha, bo'lmasa internetdagi sayt
+  // platforma: shu sahifaning o'zida, oldindan yuklab qo'yilgan oynada ochiladi
   var links=[].slice.call(document.querySelectorAll('.lc'));
-  function setBase(b){links.forEach(function(a){a.href=b+(b.indexOf('netlify')>0?'/':'/?view='+a.dataset.view)})}
-  if(location.protocol==='file:'){setBase('https://tergovlabai.netlify.app');
-    fetch('http://localhost:3000/taqdimot/',{mode:'no-cors'}).then(function(){setBase('http://localhost:3000')}).catch(function(){})}
-  else setBase(location.origin);
-  links.forEach(function(a){a.addEventListener('click',function(e){e.stopPropagation()})});
+  var appEl=document.getElementById('app'),appF=document.getElementById('appframe');
+  var origin=location.protocol==='file:'?'http://localhost:3000':location.origin, cur=null, sameOrigin=location.protocol!=='file:';
+  function warm(){if(!appF.src){appF.src=origin+'/?view=practice';cur='practice'}}
+  function navTo(v){
+    try{ if(sameOrigin&&appF.contentWindow&&appF.contentWindow.__epoligonNavigate){appF.contentWindow.__epoligonNavigate(v);cur=v;return} }catch(e){}
+    if(cur!==v){appF.src=origin+'/?view='+v;cur=v}
+  }
+  function openApp(v){warm();navTo(v);appEl.classList.add('show');
+    [].forEach.call(appEl.querySelectorAll('[data-v]'),function(b){b.classList.toggle('sel',b.dataset.v===v)});setTimeout(function(){appF.focus()},350)}
+  function closeApp(){appEl.classList.remove('show');window.focus()}
+  links.forEach(function(a){a.href=origin+'/?view='+a.dataset.view;a.removeAttribute('target');a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openApp(a.dataset.view)})});
+  [].forEach.call(appEl.querySelectorAll('[data-v]'),function(b){b.addEventListener('click',function(){openApp(b.dataset.v)})});
+  document.getElementById('appback').addEventListener('click',closeApp);
+  setTimeout(warm,1500);
+  addEventListener('message',function(e){if(e.data==='epoligon-close')closeApp()});
   function loadFrame(){} function fitFrame(){}
   // keys
   addEventListener('keydown',function(e){
+    if(appEl.classList.contains('show')){if(e.key==='Escape')closeApp();return}
     if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
     var k=e.key;
     if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(i+1)}

@@ -99,6 +99,25 @@ export default function App() {
     localStorage.removeItem(STORAGE_KEY);
   };
 
+  // Taqdimot ichida ochilganda: tezkor bo'lim almashtirish va Esc bilan taqdimotga qaytish
+  useEffect(() => {
+    const w = window as unknown as { __epoligonNavigate?: (v: SimulationState['activeView']) => void };
+    w.__epoligonNavigate = (v) => setState((prev) => ({ ...prev, activeView: v }));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && window.parent !== window) {
+        const t = e.target as HTMLElement | null;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if (document.pointerLockElement) return;
+        window.parent.postMessage('epoligon-close', '*');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      delete w.__epoligonNavigate;
+    };
+  }, []);
+
   const handleNavigate = (view: SimulationState['activeView']) => {
     setState((prev) => ({ ...prev, activeView: view }));
   };
