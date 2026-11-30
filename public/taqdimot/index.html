@@ -52,16 +52,17 @@ p{font-size:32px;line-height:1.35}
 .dark .say{border-color:var(--gold)}
 /* analogy */
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
-.tc{border-radius:26px;padding:34px 40px;background:var(--card)}
+.tc{border-radius:28px;padding:46px 44px;background:var(--card)}
+.tc h3{font-size:48px}.tc p{font-size:34px}.tc .ic{font-size:90px}
 .tc .ic{font-size:76px;line-height:1}
 .tc h3{margin:20px 0 10px}
 .tc p{color:var(--muted)}
 .tc.bad{background:#3A1F1A;color:#F6E7E2} .tc.bad p{color:#F0C9BE}
 /* problem -> solution */
-.ps{display:flex;flex-direction:column;gap:20px}
-.psr{display:grid;grid-template-columns:420px 1fr 80px 1fr;gap:30px;align-items:center;background:var(--dark2);border-radius:24px;padding:18px 34px 18px 18px}
+.ps{display:flex;flex-direction:column;gap:26px}
+.psr{display:grid;grid-template-columns:1fr 100px 1fr;gap:30px;align-items:center;background:var(--dark2);border-radius:26px;padding:38px 48px;border-left:8px solid var(--gold)}
 .psr img{width:420px;height:200px;object-fit:cover;object-position:center top;border-radius:12px;border:1px solid #ffffff22}
-.psr .t{font-size:34px;font-weight:600;line-height:1.3}
+.psr .t{font-size:40px;font-weight:600;line-height:1.3}
 .psr .m{font-family:"JetBrains Mono",monospace;font-size:24px;margin-bottom:6px}
 .psr .pp .m{color:#8FB3AE} .psr .pp .t{color:var(--soft)}
 .psr .ss .m{color:var(--gold)} .psr .ss b{color:var(--gold)}
@@ -98,7 +99,7 @@ p{font-size:32px;line-height:1.35}
 .cab p{color:var(--soft);font-size:30px}
 /* benefits */
 .ben{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
-.bc{background:var(--card);border-radius:26px;padding:32px 36px;border-top:8px solid var(--teal)}
+.bc{background:var(--card);border-radius:26px;padding:34px 38px;border-top:8px solid var(--teal)}
 .bc .ic{font-size:58px}
 .bc h3{margin:18px 0 12px;font-size:46px}
 .bc p{color:var(--muted)}
@@ -164,6 +165,19 @@ p{font-size:32px;line-height:1.35}
 @keyframes pl{50%{box-shadow:0 0 0 14px #D4B26A00}0%{box-shadow:0 0 0 0 #D4B26A66}}
 .twoc{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .live-off{position:absolute;inset:0;display:grid;grid-template-columns:1.4fr 1fr;gap:0}
+.launch{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+.lc{all:unset;cursor:pointer;display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto auto;column-gap:26px;align-items:center;background:var(--dark2);border:2px solid var(--line);border-radius:28px;padding:38px 42px;transition:transform .2s,border-color .2s,background .2s}
+.lc:hover{transform:translateY(-6px);border-color:var(--gold);background:#1c4842}
+.lc .li{grid-row:1/3;font-size:84px;line-height:1;text-align:center}
+.lc b{font-size:46px;color:var(--white)}
+.lc span:last-child{font-size:30px;color:var(--soft);margin-top:6px}
+.flow3{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;gap:14px;align-items:center}
+.f3{border-radius:22px;padding:26px 30px;background:var(--card);border:2px solid #CAD4CF}
+.f3 .h{font-family:"JetBrains Mono",monospace;font-size:24px;color:var(--teal)}
+.f3 b{display:block;font-size:36px;margin:6px 0 4px;color:var(--dark)}
+.f3 p{font-size:28px;color:var(--muted)}
+.f3.end{background:var(--dark);border-color:var(--dark)} .f3.end .h{color:var(--gold)} .f3.end b{color:var(--white)} .f3.end p{color:var(--soft)}
+.ar{font-size:54px;color:var(--teal);text-align:center}
 /* overlays */
 #bar{position:fixed;left:0;bottom:0;height:5px;background:var(--gold);transition:width .4s}
 #num{position:fixed;right:18px;bottom:14px;font:600 15px "JetBrains Mono",monospace;color:#8FB3AE;opacity:.7}
@@ -213,7 +227,7 @@ body:hover #help{opacity:.6}
     <div class="tc a" style="--d:.5"><div class="ic">🩺</div><h3>Jarroh</h3><p>Avval mulyajda mashq qiladi, keyin bemorda</p></div>
     <div class="tc bad a" style="--d:.7"><div class="ic">⚖️</div><h3>Tergovchi</h3><p>Birinchi ishini darhol haqiqiy odamning taqdiri ustida qiladi</p></div>
   </div>
-  <div class="twoc"><p class="say a" style="--d:1">E-Poligon — tergovchi va prokuror uchun trenajyor.</p><div class="shot a" style="--d:1.1;height:240px"><img src="img/p3d_c.jpg" alt="3D hodisa joyi"></div></div>
+  <p class="say a" style="--d:1;font-size:56px">E-Poligon — tergovchi va prokuror uchun <span class="acc">trenajyor</span>.</p>
 </section>
 
 <!-- 4. Muammo -> yechim -->
@@ -221,9 +235,9 @@ body:hover #help{opacity:.6}
   <p class="k a" style="--d:.05">Qanday yordam beradi</p>
   <h2 class="a" style="--d:.15">Muammo → <span class="acc">yechim</span></h2>
   <div class="ps">
-    <div class="psr a" style="--d:.35"><img src="img/kp_c.jpg" alt=""><div class="pp"><div class="m">Muammo</div><div class="t">Hujjat noto'g'ri yoziladi, ish suddan qaytadi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">Dastur nima yetishmayotganini <b>darhol ko'rsatadi</b></div></div></div>
-    <div class="psr a" style="--d:.6"><img src="img/pai_c.jpg" alt=""><div class="pp"><div class="m">Muammo</div><div class="t">So'roqda bosim qilinadi, odam huquqi buziladi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">Virtual so'roq: noto'g'ri savolga <b>qizil chiroq</b> yonadi</div></div></div>
-    <div class="psr a" style="--d:.85"><img src="img/p3d_c.jpg" alt=""><div class="pp"><div class="m">Muammo</div><div class="t">Hodisa joyida muhim dalil ko'rilmay qoladi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">3D xonada talaba <b>o'zi qidirib topadi</b></div></div></div>
+    <div class="psr a" style="--d:.35"><div class="pp"><div class="m">Muammo</div><div class="t">Hujjat noto'g'ri yoziladi, ish suddan qaytadi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">Dastur nima yetishmayotganini <b>darhol ko'rsatadi</b></div></div></div>
+    <div class="psr a" style="--d:.6"><div class="pp"><div class="m">Muammo</div><div class="t">So'roqda bosim qilinadi, odam huquqi buziladi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">Virtual so'roq: noto'g'ri savolga <b>qizil chiroq</b> yonadi</div></div></div>
+    <div class="psr a" style="--d:.85"><div class="pp"><div class="m">Muammo</div><div class="t">Hodisa joyida muhim dalil ko'rilmay qoladi</div></div><div class="arrow">→</div><div class="ss"><div class="m">Yechim</div><div class="t">3D xonada talaba <b>o'zi qidirib topadi</b></div></div></div>
   </div>
 </section>
 
@@ -256,19 +270,16 @@ body:hover #help{opacity:.6}
 </section>
 
 <!-- 6. Jonli platforma -->
-<section class="slide dark live" id="live" data-note="Endi platformaning o'zini ko'rsataman. Bu tugmalar orqali bo'limlarni almashtiraman. Amaliyot bo'limida talaba hujjatni o'zi yozadi. Tergov jarayonida virtual so'roq bor. 3D bo'limda hodisa joyini aylanib chiqamiz. O'qituvchi panelida esa guruhning xatolari ko'rinadi. Ichida ishlash uchun ekranga bosing, slaydga qaytish uchun pastdagi bo'sh joyga yoki Esc.">
-  <div class="livebar">
-    <h2>Jonli ko'rsatamiz</h2>
-    <button class="tab sel" data-view="practice">Amaliyot</button>
-    <button class="tab" data-view="investigation">Tergov va so'roq</button>
-    <button class="tab" data-view="crime_scene_3d">3D hodisa joyi</button>
-    <button class="tab" data-view="analytics">O'qituvchi</button>
-    <button class="tab" data-view="dashboard">Bosh sahifa</button>
-    <button class="tab" id="openwin" title="Brauzerning yangi oynasida ochish">↗ Yangi oyna</button>
+<section class="slide dark" id="live" data-note="Endi platformaning o'zini ko'rsataman. Har bir kartani bosganimda platformaning shu bo'limi ochiladi. Amaliyot bo'limida talaba hujjatni o'zi yozadi. Tergov jarayonida virtual so'roq bor. 3D bo'limda hodisa joyini aylanib chiqamiz. O'qituvchi panelida esa guruhning xatolari ko'rinadi. Ko'rsatib bo'lgach, Alt+Tab bilan taqdimotga qaytaman.">
+  <p class="k a" style="--d:.05">Platforma</p>
+  <h2 class="a" style="--d:.15">Endi <span class="acc">jonli</span> ko'rsatamiz</h2>
+  <div class="launch">
+    <button class="lc a" style="--d:.3" data-view="practice"><span class="li">📝</span><b>Hujjat yozish</b><span>Prokuror yordamchisi va tergovchi kabineti</span></button>
+    <button class="lc a" style="--d:.4" data-view="investigation"><span class="li">🎙️</span><b>Virtual so'roq</b><span>Noto'g'ri savolga qizil chiroq</span></button>
+    <button class="lc a" style="--d:.5" data-view="crime_scene_3d"><span class="li">🔎</span><b>3D hodisa joyi</b><span>Dalilni o'zi qidirib topadi</span></button>
+    <button class="lc a" style="--d:.6" data-view="analytics"><span class="li">📊</span><b>O'qituvchi paneli</b><span>Guruh xatolari va yangi vazifa</span></button>
   </div>
-  <div class="frame" id="frame"><div class="ph">Platforma yuklanmoqda…</div></div>
-  <p class="hint">Platforma ichida ishlash uchun ekranga bosing. Slaydga qaytish: Esc, keyin → tugmasi. Oyna ochilmasa: «↗ Yangi oyna».</p>
-  <p class="hint" id="lnote" style="display:none;color:var(--gold)">Internetdagi eski versiya ochildi: bo'limni chap menyudan tanlang. To'liq versiya uchun noutbukda <b>npm start</b> qiling.</p>
+  <p class="hint a" style="--d:.8">Kartani bosing: platforma yangi oynada ochiladi. Taqdimotga qaytish: Alt+Tab.</p>
 </section>
 
 <!-- 7. Foyda -->
@@ -280,7 +291,14 @@ body:hover #help{opacity:.6}
     <div class="bc a" style="--d:.5"><div class="ic">📊</div><h3>O'qituvchi</h3><p>Har bir talabaning xatosini ko'radi, yangi vazifani o'zi qo'shadi</p></div>
     <div class="bc k2 a" style="--d:.65"><div class="ic">🤝</div><h3>Jamiyat</h3><p>Nohaq ayblov va byudjetdan to'lanadigan zarar kamayadi</p></div>
   </div>
-  <div class="twoc"><p class="say a" style="--d:.9">Qanday bilamiz: talaba bir vazifani mashqdan oldin va keyin bajaradi. Farq ko'rinadi.</p><div class="shot a" style="--d:1;height:260px"><img src="img/teacher_c.jpg" alt="O'qituvchi paneli"></div></div>
+  <p class="k a" style="--d:.85;margin-top:10px">Natijani qanday bilamiz</p>
+  <div class="flow3">
+    <div class="f3 a" style="--d:.95"><div class="h">1</div><b>Birinchi urinish</b><p>Talaba vazifani mashqsiz bajaradi</p></div>
+    <div class="ar a" style="--d:1.05">→</div>
+    <div class="f3 a" style="--d:1.1"><div class="h">2</div><b>Mashq</b><p>Platformada xatolarini tuzatadi</p></div>
+    <div class="ar a" style="--d:1.2">→</div>
+    <div class="f3 end a" style="--d:1.25"><div class="h">3</div><b>Qayta urinish</b><p>Xatolar soni farqi — natija</p></div>
+  </div>
 </section>
 
 <!-- 8. Reja va yakun -->
@@ -350,21 +368,12 @@ body:hover #help{opacity:.6}
     if(cur.id==='live')loadFrame();
     [].forEach.call(cur.querySelectorAll('[data-to]'),function(el){var to=+el.dataset.to,t0=null;function f(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/1400),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('ru-RU').replace(/\u00a0/g,' ');if(p<1)requestAnimationFrame(f)}setTimeout(function(){requestAnimationFrame(f)},400)});
     try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
-  // live platform
-  var base='', localOK=location.protocol!=='file:';
-  // Fayl sifatida ochilganda: avval noutbukdagi serverni (localhost:3000) qidiramiz, bo'lmasa internetdagi sayt
-  if(!localOK){base='https://tergovlabai.netlify.app';
-    fetch('http://localhost:3000/taqdimot/',{mode:'no-cors'}).then(function(){base='http://localhost:3000';localOK=true;if(ifr){ifr.src=base+'/?view='+view}}).catch(function(){})}
-  var frameBox=document.getElementById('frame'),ifr=null,view='practice';
-  function loadFrame(){if(ifr)return;ifr=document.createElement('iframe');ifr.src=base+'/?view='+view;ifr.title='E-Poligon platformasi';ifr.allow='fullscreen; microphone; autoplay';
-    ifr.onload=function(){var ph=frameBox.querySelector('.ph');if(ph)ph.remove()};frameBox.appendChild(ifr);fitFrame()}
-  function fitFrame(){if(!ifr)return;var w=frameBox.clientWidth,h=frameBox.clientHeight;var s=Math.min(w/1600,h/900);
-    ifr.style.width=(w/s)+'px';ifr.style.height=(h/s)+'px';ifr.style.transform='scale('+s+')'}
-  document.getElementById('openwin').addEventListener('click',function(e){e.stopPropagation();window.open(base+'/?view='+view,'_blank')});
-  [].forEach.call(document.querySelectorAll('.tab[data-view]'),function(b){b.addEventListener('click',function(){
-    [].forEach.call(document.querySelectorAll('.tab[data-view]'),function(x){x.classList.remove('sel')});b.classList.add('sel');view=b.dataset.view;
-    if(ifr){ifr.src=base+'/?view='+view}else loadFrame();
-    document.getElementById('lnote').style.display=localOK?'none':'block';})});
+  // platforma: yangi oynada ochish
+  var base=location.protocol==='file:'?'http://localhost:3000':'';
+  [].forEach.call(document.querySelectorAll('.lc'),function(b){b.addEventListener('click',function(e){e.stopPropagation();
+    var w=window.open(base+'/?view='+b.dataset.view,'epoligon');
+    if(location.protocol==='file:'){setTimeout(function(){try{if(w&&w.location&&w.location.href==='about:blank'){}}catch(x){}},1500)}})});
+  function loadFrame(){} function fitFrame(){}
   // keys
   addEventListener('keydown',function(e){
     if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
