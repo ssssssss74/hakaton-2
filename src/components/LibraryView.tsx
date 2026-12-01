@@ -38,7 +38,7 @@ const Cover: React.FC<{ item: LibraryItem }> = ({ item }) => {
         <div className="absolute inset-0 flex flex-col justify-between p-5 pl-6 text-white">
           <BookOpen className="h-6 w-6 opacity-70" />
           <div className="font-serif text-[18px] leading-snug break-words">{item.title}</div>
-          <div className="text-[12px] uppercase tracking-wide opacity-60">PDF · {item.script}</div>
+          <div className="text-[12px] uppercase tracking-wide opacity-60">PDF</div>
         </div>
       )}
       <div className="absolute inset-y-0 left-0 w-2 bg-black/25" aria-hidden="true" />
@@ -155,7 +155,7 @@ export const LibraryView: React.FC = () => {
                         {LIBRARY_CATEGORIES.find((x) => x.id === item.category)?.title.split(' ')[0]}
                       </span>
                       <span className="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[12px] text-slate-600">
-                        PDF · {item.script}
+                        PDF
                       </span>
                     </div>
                     <h3 className="mt-2 text-[16px] font-bold leading-snug text-slate-900">{item.title}</h3>
