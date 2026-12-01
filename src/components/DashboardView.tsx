@@ -170,8 +170,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               img: VISUAL_ASSETS.crimeSceneLab,
               go: () => onNavigate('crime_scene_3d'),
               accent: 'bg-slate-900 hover:bg-slate-800 text-white',
+              only: ['tergovchi'],
             },
-          ].map((c) => (
+            {
+              n: '3',
+              title: 'Adabiyotlar',
+              text: 'Darsliklar, JPK sharhlari va protsessual hujjat namunalari — hujjat yozishda tayanch.',
+              btn: 'Kutubxonani ochish',
+              img: VISUAL_ASSETS.courtroomGavel,
+              go: () => onNavigate('library'),
+              accent: 'bg-slate-900 hover:bg-slate-800 text-white',
+              only: ['prokuror'],
+            },
+            {
+              n: '3',
+              title: 'O‘qituvchi paneli',
+              text: 'Har bir talabaning qaysi qadamda xato qilganini ko‘rasiz va yangi vazifa berasiz.',
+              btn: 'Panelni ochish',
+              img: VISUAL_ASSETS.academyDuel,
+              go: () => onNavigate('analytics'),
+              accent: 'bg-slate-900 hover:bg-slate-800 text-white',
+              only: ['oqituvchi', 'none'],
+            },
+          ]
+            .filter((c) => {
+              const only = (c as { only?: string[] }).only;
+              if (!only) return true;
+              let r = 'none';
+              try {
+                r = window.localStorage.getItem('e_poligon_role_v1') || 'none';
+              } catch {
+                /* e'tiborsiz */
+              }
+              return only.includes(r);
+            })
+            .map((c) => (
             <button
               key={c.n}
               type="button"
