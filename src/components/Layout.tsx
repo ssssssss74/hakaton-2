@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Library,
   Shield,
   Clock,
   Award,
@@ -41,6 +42,7 @@ const NAV_ITEMS: Array<{
   { id: 'leaderboard', group: 'Natija', label: 'Reyting', sublabel: 'Kim qanchalik to‘g‘ri bajardi', icon: Trophy },
   { id: 'analytics', group: 'Natija', label: 'O‘qituvchi paneli', sublabel: 'Talabalar xatolari bir joyda', icon: BarChart3 },
   { id: 'presentation', group: 'Natija', label: 'Qisqa taqdimot', sublabel: 'Raqamlar va namoyish', icon: Presentation },
+  { id: 'library', group: 'Kutubxona', label: 'Adabiyotlar', sublabel: 'Darsliklar va hujjat namunalari', icon: Library },
 ];
 
 // Har bo'lim tepasida bir qatorli oddiy izoh: "bu yerda nima qilinadi"
