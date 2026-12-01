@@ -17,7 +17,7 @@ export interface AiResult {
   body: Record<string, unknown>;
 }
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 // Haiku answers well within Netlify's ~10 s function limit; override with CLAUDE_MODEL if needed.
 const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 /** Netlify's synchronous functions stop at ~10 s, so the model call must finish sooner. */
