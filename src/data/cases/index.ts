@@ -15,18 +15,18 @@ import {
   PROSECUTOR_TASK,
 } from '../investigationDocs';
 import {
-  PORA_DRAFTS,
-  PORA_MATERIALS,
-  PORA_ORG,
-  PORA_PROSECUTOR_DRAFT,
-  PORA_PROSECUTOR_ORG,
-  PORA_PROSECUTOR_SAMPLE,
-  PORA_PROSECUTOR_TASK,
-  PORA_SAMPLES,
-  PORA_TASKS,
-} from './pora';
+  OGRILIK_DRAFTS,
+  OGRILIK_MATERIALS,
+  OGRILIK_ORG,
+  OGRILIK_PROSECUTOR_DRAFT,
+  OGRILIK_PROSECUTOR_ORG,
+  OGRILIK_PROSECUTOR_SAMPLE,
+  OGRILIK_PROSECUTOR_TASK,
+  OGRILIK_SAMPLES,
+  OGRILIK_TASKS,
+} from './ogrilik';
 
-export type DocCaseId = 'kiber' | 'pora';
+export type DocCaseId = 'kiber' | 'ogrilik';
 
 export interface CourtScript {
   defendantShort: string; // o'rindiqdagi qisqa ism
@@ -90,37 +90,37 @@ export const DOC_CASES: Record<DocCaseId, DocCase> = {
       guilty: 'Tursunov D.A. JK 168-moddasi 3-qismi bo‘yicha aybli deb topildi. Jabrlanuvchiga yetkazilgan zarar undirilsin.',
     },
   },
-  pora: {
-    id: 'pora',
-    title: 'Bojxona postidagi pora',
-    sub: '30 mln so‘m talab qilingan · JK 210-modda',
-    org: PORA_ORG,
-    prosecutorOrg: PORA_PROSECUTOR_ORG,
-    tasks: PORA_TASKS,
-    materials: PORA_MATERIALS,
-    drafts: PORA_DRAFTS,
-    samples: PORA_SAMPLES,
-    prosecutorTask: PORA_PROSECUTOR_TASK,
-    prosecutorDraft: PORA_PROSECUTOR_DRAFT,
-    prosecutorSample: PORA_PROSECUTOR_SAMPLE,
-    stepTitles: ['Ariza', 'Pulni belgilash', 'Olib qo‘yish', 'Ekspertiza', 'So‘roq', 'Lavozimdan chetlatish'],
+  ogrilik: {
+    id: 'ogrilik',
+    title: 'Xonadondan o‘g‘rilik',
+    sub: 'Qulf buzilgan, 25 mln so‘m zarar · JK 169-modda',
+    org: OGRILIK_ORG,
+    prosecutorOrg: OGRILIK_PROSECUTOR_ORG,
+    tasks: OGRILIK_TASKS,
+    materials: OGRILIK_MATERIALS,
+    drafts: OGRILIK_DRAFTS,
+    samples: OGRILIK_SAMPLES,
+    prosecutorTask: OGRILIK_PROSECUTOR_TASK,
+    prosecutorDraft: OGRILIK_PROSECUTOR_DRAFT,
+    prosecutorSample: OGRILIK_PROSECUTOR_SAMPLE,
+    stepTitles: ['Ariza', 'Hodisa joyi', 'Ish qo‘zg‘atish', 'So‘roq', 'Ekspertiza', 'Ayblov'],
     court: {
-      defendantShort: 'A. Nazarov',
+      defendantShort: 'J. Sobirov',
       opening:
-        'Sud majlisi ochiq deb e’lon qilinadi. Jinoyat ishi 77-2026/TV-0211: sudlanuvchi Nazarov Akmal Rustamovich, JK 210-moddasi (pora olish).',
+        'Sud majlisi ochiq deb e’lon qilinadi. Jinoyat ishi 31-2026/CH-0587: sudlanuvchi Sobirov Jasur Olimovich, JK 169-moddasi (o‘g‘rilik).',
       evidence: [
-        { step: 1, name: 'Arizani ro‘yxatga olish raporti', short: 'Raport', objection: 'Ariza qonun tartibida ro‘yxatga olinmagan. Keyingi barcha harakatlarning qonuniy asosi yo‘q.' },
-        { step: 2, name: 'Pulni ko‘zdan kechirish va belgilash bayonnomasi', short: 'Pulni belgilash', objection: 'Pul xolislar ishtirokida belgilanmagan, seriya raqamlari yozilmagan. Topilgan pul aynan arizachiniki ekanini isbotlab bo‘lmaydi.' },
-        { step: 3, name: 'Olib qo‘yish bayonnomasi', short: 'Olib qo‘yish', objection: 'Pul joyida, xolislar va video ostida olib qo‘yilmagan. Himoya «pulni keyin qo‘yishgan» deydi.' },
-        { step: 4, name: 'Ekspertiza tayinlash qarori', short: 'Ekspertiza', objection: 'Ekspertiza to‘g‘ri tayinlanmagan, ekspertga aniq savollar berilmagan — xulosa dalil bo‘la olmaydi.' },
-        { step: 5, name: 'Gumon qilinuvchini so‘roq qilish bayonnomasi', short: 'So‘roq', objection: 'So‘roq advokatsiz yoki bosim ostida o‘tkazilgan. Bu ko‘rsatuv dalil bo‘la olmaydi.' },
+        { step: 1, name: 'Arizani ro‘yxatga olish raporti', short: 'Raport', objection: 'Ariza qonun tartibida ro‘yxatga olinmagan. Keyingi harakatlarning qonuniy asosi yo‘q.' },
+        { step: 2, name: 'Hodisa joyini ko‘zdan kechirish bayonnomasi', short: 'Hodisa joyi', objection: 'Hodisa joyi xolislarsiz ko‘zdan kechirilgan, qo‘l izlari qadoqlanmagan va muhrlanmagan. Izlar aynan shu xonadondan olingani isbotlanmaydi.' },
+        { step: 3, name: 'Jinoyat ishini qo‘zg‘atish qarori', short: 'Ish qo‘zg‘atish', objection: 'Ish qo‘zg‘atish qarorida sabab, asos yoki JK moddasi ko‘rsatilmagan. Shundan keyingi tergov harakatlari shubha ostida.' },
+        { step: 4, name: 'Gumon qilinuvchini so‘roq qilish bayonnomasi', short: 'So‘roq', objection: 'So‘roq advokatsiz yoki bosim ostida o‘tkazilgan. Bu ko‘rsatuv dalil bo‘la olmaydi.' },
+        { step: 5, name: 'Daktiloskopik ekspertiza tayinlash qarori', short: 'Ekspertiza', objection: 'Ekspertga aniq savollar berilmagan, himoya qaror bilan tanishtirilmagan. Ekspert xulosasi dalil sifatida shubhali.' },
       ],
-      alibi: 'Men pora olmaganman. Rahimov menga ilgari olgan qarzini qaytardi, xolos.',
+      alibi: 'Men u xonadonga kirmaganman. Noutbukni bozordan notanish odamdan sotib olganman.',
       rebuttalStep: 2,
       rebuttal:
-        'Topilgan 300 ta banknotaning seriya raqamlari xolislar ishtirokida tuzilgan belgilash bayonnomasidagi ro‘yxat bilan to‘liq mos keldi, qo‘llarida maxsus kukun izlari bor. «Qarz» haqidagi gap rad etiladi.',
-      noRebuttal: 'Ayblovda pul aynan arizachi bergan pul ekanini isbotlaydigan maqbul dalil yo‘q.',
-      guilty: 'Nazarov A.R. JK 210-moddasi bo‘yicha aybli deb topildi. Pora predmeti davlat daromadiga o‘tkazilsin.',
+        'Xolislar ishtirokida hodisa joyidan olinib, muhrlangan qo‘l izlari ekspert xulosasiga ko‘ra Sobirovga tegishli. Noutbukni lombardga o‘zi topshirgan, kamera uni o‘sha kuni podyezdda yozib olgan. «Bozordan olganman» degan gap rad etiladi.',
+      noRebuttal: 'Ayblovda sudlanuvchi xonadonga kirganini isbotlaydigan maqbul dalil yo‘q: noutbuk unda bo‘lgani o‘g‘irlaganini anglatmaydi.',
+      guilty: 'Sobirov J.O. JK 169-moddasi bo‘yicha aybli deb topildi. Jabrlanuvchiga yetkazilgan 25 000 000 so‘m zarar undirilsin.',
     },
   },
 };
@@ -130,7 +130,7 @@ const EVT = 'epoligon-doc-case';
 
 export function getDocCaseId(): DocCaseId {
   try {
-    return window.localStorage.getItem(KEY) === 'pora' ? 'pora' : 'kiber';
+    return window.localStorage.getItem(KEY) === 'ogrilik' ? 'ogrilik' : 'kiber';
   } catch {
     return 'kiber';
   }

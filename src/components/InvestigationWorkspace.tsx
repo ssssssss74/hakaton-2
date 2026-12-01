@@ -207,7 +207,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
   };
 
   const docCase = useDocCase();
-  const isPora = docCase.id === 'pora';
+  const isPora = docCase.id !== 'kiber';
   const stepName = (id: number, fallback: string) => (isPora ? docCase.stepTitles[id - 1] : fallback);
   const poraGuide = isPora
     ? {

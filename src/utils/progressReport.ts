@@ -7,7 +7,7 @@ import { runChecks } from './practiceEngine';
 
 const STORE_KEY = 'e_poligon_amaliyot_v1';
 
-export type ProgressArea = 'Virtual amaliyot' | 'Ish: kiberfiribgarlik' | 'Ish: pora';
+export type ProgressArea = 'Virtual amaliyot' | 'Ish: kiberfiribgarlik' | 'Ish: o‘g‘rilik';
 
 export interface ProgressDoc {
   taskId: string;
@@ -41,7 +41,7 @@ function registry(): Map<string, Entry> {
   const m = new Map<string, Entry>();
   PRACTICE_TASKS.forEach((task) => m.set(task.id, { task, area: 'Virtual amaliyot' }));
   for (const c of Object.values(DOC_CASES)) {
-    const area: ProgressArea = c.id === 'pora' ? 'Ish: pora' : 'Ish: kiberfiribgarlik';
+    const area: ProgressArea = c.id === 'ogrilik' ? 'Ish: o‘g‘rilik' : 'Ish: kiberfiribgarlik';
     Object.values(c.tasks).forEach((task) => m.set(task.id, { task, area }));
     m.set(c.prosecutorTask.id, { task: c.prosecutorTask, area });
   }
@@ -87,7 +87,7 @@ export function buildProgressReport(): ProgressReport {
   const byArea = {
     'Virtual amaliyot': { written: 0, accepted: 0 },
     'Ish: kiberfiribgarlik': { written: 0, accepted: 0 },
-    'Ish: pora': { written: 0, accepted: 0 },
+    'Ish: o‘g‘rilik': { written: 0, accepted: 0 },
   } as ProgressReport['byArea'];
   docs.forEach((d) => {
     byArea[d.area].written++;
