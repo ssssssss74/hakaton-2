@@ -250,14 +250,14 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
     <div className="space-y-6">
       {/* Dynamic Plot Twist Alert Banner */}
       {state.twistTriggered && (
-        <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-ds-warning/10 border border-ds-warning/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-ds-warning shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
-              <div className="font-bold text-amber-950 text-sm">
+              <div className="font-bold text-ds-warning text-sm">
                 Kutilmagan burilish: Gumonlanuvchi yangi alibi ilgari surdi!
               </div>
-              <p className="text-amber-900 leading-relaxed">
+              <p className="text-ds-warning leading-relaxed">
                 {activeCase.isKnifeNote ? (
                   <>
                     {activeCase.suspectName} soat 21:00–22:00 da restoranda bo‘lganini da’vo qilmoqda.{' '}
@@ -281,8 +281,8 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
             </div>
           </div>
           {state.alibiConfronted && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 whitespace-nowrap shrink-0">
-              <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ds-success whitespace-nowrap shrink-0">
+              <CheckCircle2 className="w-4 h-4 text-ds-success" />
               <span>Alibi rad etildi</span>
             </span>
           )}
@@ -293,18 +293,18 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
         {/* Main Interrogation Chat Console */}
         <div className="xl:col-span-8 surface-card rounded-2xl flex flex-col overflow-hidden">
           {/* Virtual Interrogation Chamber Live Visual Viewport */}
-          <div className="relative h-36 sm:h-40 overflow-hidden bg-[#0B1F20] border-b border-[#1E4B45]">
+          <div data-theme="dark" className="relative h-36 sm:h-40 overflow-hidden bg-[#090E18] border-b border-[#1E4B45]">
             <img
               src={VISUAL_ASSETS.aiPolygraph}
               alt="Virtual so‘roq xonasi va biometrik kuzatuv"
               referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover object-center opacity-50"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#071819]/95 via-[#0B2324]/75 to-[#071819]/55" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#090E18]/95 via-[#151F30]/75 to-[#090E18]/55" />
             <div className="relative z-10 h-full px-6 py-4 flex flex-col justify-between text-white">
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="inline-flex items-center gap-2 text-emerald-300 font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                  <span className="w-2 h-2 rounded-full bg-ds-danger animate-ping" />
                   <span>KAMERA #02 · VIDEO-SO‘ROQ (JPK 91-M)</span>
                 </span>
                 <span className="text-slate-300 tabular-nums">{activeCase.caseNumber}</span>
@@ -312,7 +312,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
 
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-mono text-teal-200 uppercase tracking-wider">
+                  <div className="text-[11px] font-mono text-ds-on-primary/80 uppercase tracking-wider">
                     4-bosqich · Virtual So‘roq Xonasi
                   </div>
                   <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-white">
@@ -321,7 +321,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 </div>
 
                 {/* Live Audio Signal Equalizer */}
-                <div className="flex items-center gap-2 bg-[#071617]/80 border border-teal-500/35 px-3 py-1.5 rounded-lg">
+                <div className="flex items-center gap-2 bg-[#090E18]/80 border border-ds-accent/35 px-3 py-1.5 rounded-lg">
                   <div className="flex items-end gap-0.5 h-4" aria-hidden="true">
                     {[35, 80, 55, 95, 45, 75, 40].map((barH, i) => (
                       <motion.span
@@ -354,8 +354,8 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
             </div>
           </div>
 
-          <div className="px-6 py-3 border-b border-[#C0CEC8] flex flex-wrap items-center justify-between gap-3 bg-[#E6ECE9] text-slate-900">
-            <div className="text-xs font-semibold text-teal-900">
+          <div className="px-6 py-3 border-b border-ds-border-strong flex flex-wrap items-center justify-between gap-3 bg-ds-surface-2 text-ds-fg">
+            <div className="text-xs font-semibold text-ds-accent">
               Audio-vizual boshqaruv paneli
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -363,17 +363,17 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={handleCopyTranscript}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#B8C7C0] bg-[#F2F4F3] hover:bg-[#E2EAE6] text-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 text-ds-fg transition-colors cursor-pointer whitespace-nowrap"
                 title="So‘roq bayonnomasini nusxalash"
               >
                 {copiedTranscript ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-teal-700" />
-                    <span className="text-teal-800">Nusxalandi</span>
+                    <Check className="w-3.5 h-3.5 text-ds-accent" />
+                    <span className="text-ds-accent">Nusxalandi</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-teal-700" />
+                    <Copy className="w-3.5 h-3.5 text-ds-accent" />
                     <span>Bayonnomani nusxalash</span>
                   </>
                 )}
@@ -388,8 +388,8 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                     isAudioEnabled
-                      ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                      : 'bg-[#E9EEEC] border-[#C2CFC9] text-slate-600'
+                      ? 'bg-ds-primary border-ds-primary text-white'
+                      : 'bg-ds-surface-2 border-ds-border-strong text-ds-muted'
                   }`}
                   title={isAudioEnabled ? "Gumonlanuvchi javoblarini ovozda o'qishni o'chirish" : "Ovozda o'qishni yoqish"}
                 >
@@ -412,15 +412,15 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 onClick={() => setShowVoiceInfo(!showVoiceInfo)}
                 className={`p-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
                   showVoiceInfo
-                    ? 'bg-amber-400 border-amber-500 text-slate-900'
-                    : 'bg-[#F2F4F3] border-[#B8C7C0] text-slate-700 hover:bg-[#E2EAE6]'
+                    ? 'bg-amber-400 border-ds-warning/60 text-ds-fg'
+                    : 'bg-ds-surface border-ds-border-strong text-ds-fg/85 hover:bg-ds-surface-2'
                 }`}
                 title="Ovoz sifati va aksent haqida ma'lumot"
               >
                 <Info className="w-3.5 h-3.5" />
               </button>
 
-              <div className="text-xs font-mono tabular-nums text-slate-700 font-semibold pl-1">
+              <div className="text-xs font-mono tabular-nums text-ds-fg/85 font-semibold pl-1">
                 Savollar: {investigatorQuestionsCount}/3+
               </div>
             </div>
@@ -434,14 +434,14 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="bg-[#E4EFEA] border-b border-[#B9CEC5] px-6 py-3 text-xs text-slate-700 flex items-start gap-2.5"
+                className="bg-ds-surface-2 border-b border-ds-border-strong px-6 py-3 text-xs text-ds-fg/85 flex items-start gap-2.5"
               >
-                <Info className="w-4 h-4 text-teal-800 shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-ds-accent shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <div className="font-semibold text-slate-900">
+                  <div className="font-semibold text-ds-fg">
                     Nega brauzer ovozi o‘zbekcha so‘zlarni aksent bilan o‘qiydi?
                   </div>
-                <p className="leading-relaxed text-slate-600">
+                <p className="leading-relaxed text-ds-muted">
                   Windows va macOS kompyuterlarida sukut bo‘yicha rasmiy o‘zbek tili ovoz paketi (uz-UZ) o‘rnatilmagan bo‘ladi.
                   Shuning uchun brauzerning ichki sintezatori matnni eng yaqin turkiy/ingliz fonetikasida talaffuz qiladi.
                   Agar bu sizga xalaqit bersa, yuqoridagi <strong>«Ovoz: O‘chirilgan»</strong> tugmasini bosib, tergovni to‘liq matnli rejimda olib borishingiz mumkin.
@@ -452,7 +452,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
           </AnimatePresence>
 
           {/* Chat Feed */}
-          <div className="p-5 space-y-4 max-h-[470px] overflow-y-auto bg-[#E9EEEC]">
+          <div className="p-5 space-y-4 max-h-[470px] overflow-y-auto bg-ds-surface-2">
             {state.interrogationMessages.map((msg) => {
               if (msg.role === 'system') {
                 return (
@@ -461,7 +461,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2 }}
-                    className="text-center text-xs text-slate-600 py-1.5 px-4 bg-[#F4F6F5] border border-[#C6D1CC] rounded-lg"
+                    className="text-center text-xs text-ds-muted py-1.5 px-4 bg-ds-surface border border-ds-border-strong rounded-lg"
                   >
                     {msg.text}
                   </motion.div>
@@ -480,13 +480,13 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                   <div
                     className={`max-w-[88%] rounded-xl p-4 text-sm leading-relaxed border ${
                       isInvestigator
-                        ? 'bg-[#0F766E] text-white border-[#0F766E] shadow-xs'
-                        : 'bg-[#F5F7F6] text-slate-900 border-[#C6D1CC]'
+                        ? 'bg-ds-primary text-white border-ds-primary shadow-xs'
+                        : 'bg-ds-surface text-ds-fg border-ds-border-strong'
                     }`}
                   >
                     <div
                       className={`flex items-center justify-between gap-4 text-[11px] mb-1.5 ${
-                        isInvestigator ? 'text-teal-100' : 'text-slate-600'
+                        isInvestigator ? 'text-ds-on-primary/80' : 'text-ds-muted'
                       }`}
                     >
                       <span className="font-semibold">
@@ -498,9 +498,9 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                             type="button"
                             title="Ovozda eshitish"
                             onClick={() => handleSpeakMessage(msg.id, msg.text)}
-                            className="p-1 rounded hover:bg-[#E2EAE6] text-slate-600 hover:text-teal-800 transition-colors cursor-pointer"
+                            className="p-1 rounded hover:bg-ds-surface-2 text-ds-muted hover:text-ds-accent transition-colors cursor-pointer"
                           >
-                            <Volume2 className={`w-3.5 h-3.5 ${activeSpeakingId === msg.id ? 'text-teal-700 animate-pulse' : ''}`} />
+                            <Volume2 className={`w-3.5 h-3.5 ${activeSpeakingId === msg.id ? 'text-ds-accent animate-pulse' : ''}`} />
                           </button>
                         )}
                         <span className="font-mono tabular-nums">{msg.timestamp}</span>
@@ -514,19 +514,19 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                     <div
                       className={`mt-2 max-w-[88%] rounded-lg border px-3.5 py-2.5 text-xs ${
                         msg.evaluation.trafficLight === 'green'
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                          ? 'bg-ds-success/10 border-ds-success/30 text-ds-success'
                           : msg.evaluation.trafficLight === 'yellow'
-                            ? 'bg-amber-50 border-amber-200 text-amber-950'
-                            : 'bg-red-50 border-red-200 text-red-950'
+                            ? 'bg-ds-warning/10 border-ds-warning/30 text-ds-warning'
+                            : 'bg-ds-danger/10 border-ds-danger/30 text-ds-danger'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                         <span className="inline-flex items-center gap-1.5">
                           {msg.evaluation.trafficLight === 'green' && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-ds-success" />
                           )}
                           {msg.evaluation.trafficLight === 'yellow' && (
-                            <AlertTriangle className="w-3.5 h-3.5 text-[#F59E0B]" />
+                            <AlertTriangle className="w-3.5 h-3.5 text-ds-warning" />
                           )}
                           {msg.evaluation.trafficLight === 'red' && (
                             <XCircle className="w-3.5 h-3.5 text-[#EF4444]" />
@@ -551,8 +551,8 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
             })}
 
             {isSending && (
-              <div className="flex items-center gap-2 text-xs text-slate-600 pl-2">
-                <Loader2 className="w-4 h-4 animate-spin text-teal-700" />
+              <div className="flex items-center gap-2 text-xs text-ds-muted pl-2">
+                <Loader2 className="w-4 h-4 animate-spin text-ds-accent" />
                 <span>Gumonlanuvchi javob tayyorlamoqda va Svetofor tahlil qilmoqda...</span>
               </div>
             )}
@@ -560,9 +560,9 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
           </div>
 
           {/* Quick-Suggest Questions */}
-          <div className="px-5 pt-3 pb-2 border-t border-[#C6D1CC] bg-[#F2F4F3] space-y-2">
+          <div className="px-5 pt-3 pb-2 border-t border-ds-border-strong bg-ds-surface space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[11px] font-semibold text-slate-600">
+              <div className="text-[11px] font-semibold text-ds-muted">
                 Tavsiya etilgan tergov savollari (bosib yuborish):
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -570,7 +570,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                   type="button"
                   disabled={isSending}
                   onClick={() => onSendQuestion('Tan ol, aks holda qamalasan! Advokatsiz gaplashamiz, o‘zing qilgansan.')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-300 text-red-900 text-[12px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-ds-danger/10 hover:bg-ds-danger/10 border border-ds-danger/30 text-ds-danger text-[12px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <span>🔴 Noto‘g‘ri savol (bosim)</span>
                 </button>
@@ -578,7 +578,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                   type="button"
                   disabled={isSending}
                   onClick={() => onSendQuestion(DEMO_INTERROGATION_SAMPLES[0])}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[12px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-ds-success/10 hover:bg-ds-success/10 border border-ds-success/30 text-ds-success text-[12px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <span>🟢 To‘g‘ri savol (dalil bilan)</span>
                 </button>
@@ -586,25 +586,25 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                   type="button"
                   disabled={isSending}
                   onClick={() => onSendQuestion(DEMO_INTERROGATION_SAMPLES[0])}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#DDEAE5] hover:bg-[#CEE1DA] border border-[#AFC8BF] text-teal-950 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong text-ds-accent text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
-                  <Wand2 className="w-3 h-3 text-teal-800" />
+                  <Wand2 className="w-3 h-3 text-ds-accent" />
                   <span>Demo savol (1-kazus)</span>
                 </button>
                 <button
                   type="button"
                   disabled={isSending}
                   onClick={() => onSendQuestion(DEMO_INTERROGATION_SAMPLES[1])}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-ds-warning/10 hover:bg-ds-warning/10 border border-ds-warning/30 text-ds-warning text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
-                  <Wand2 className="w-3 h-3 text-[#D97706]" />
+                  <Wand2 className="w-3 h-3 text-ds-warning" />
                   <span>Demo savol (2-kazus: 21:22)</span>
                 </button>
                 <button
                   type="button"
                   disabled={isSending}
                   onClick={handleFillDemoQuestion}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-ds-surface-2 hover:bg-ds-border-strong border border-ds-border-strong text-ds-fg text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   <span>Matnga kiritish</span>
                 </button>
@@ -617,7 +617,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                   type="button"
                   disabled={isSending}
                   onClick={() => onSendQuestion(q)}
-                  className="text-left text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                  className="text-left text-xs px-3 py-1.5 rounded-lg border border-ds-border bg-ds-surface-2 hover:bg-ds-primary/10 hover:border-ds-primary/30 text-ds-fg/85 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {idx + 1}. {q.length > 74 ? `${q.slice(0, 74)}...` : q}
                 </button>
@@ -627,15 +627,15 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
 
           {/* Live Microphone Recording Banner */}
           {isListening && (
-            <div className="px-4 py-2 bg-red-50 border-t border-red-200 flex items-center justify-between text-xs text-red-900 animate-pulse">
+            <div className="px-4 py-2 bg-ds-danger/10 border-t border-ds-danger/30 flex items-center justify-between text-xs text-ds-danger animate-pulse">
               <span className="flex items-center gap-2 font-semibold">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping" />
+                <span className="w-2.5 h-2.5 rounded-full bg-ds-danger animate-ping" />
                 <span>Mikrofon faol: O‘zbek tilida savolingizni ayting...</span>
               </span>
               <button
                 type="button"
                 onClick={handleToggleSpeechRecognition}
-                className="text-red-700 underline font-medium cursor-pointer"
+                className="text-ds-danger underline font-medium cursor-pointer"
               >
                 To‘xtatish
               </button>
@@ -644,17 +644,17 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
 
           {/* Microphone Error Notification */}
           {micError && (
-            <div className="px-4 py-2.5 bg-amber-50 border-t border-amber-300 flex items-start justify-between gap-3 text-xs text-amber-950">
+            <div className="px-4 py-2.5 bg-ds-warning/10 border-t border-ds-warning/30 flex items-start justify-between gap-3 text-xs text-ds-warning">
               <div className="space-y-0.5">
                 <span className="font-semibold">{micError}</span>
-                <p className="text-[11px] text-amber-800">
+                <p className="text-[11px] text-ds-warning">
                   Maslahat: Yuqoridagi tayyor savollardan birini bosib ham so‘roqni davom ettirishingiz mumkin.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setMicError(null)}
-                className="text-amber-700 hover:text-amber-900 font-semibold cursor-pointer shrink-0"
+                className="text-ds-warning hover:text-ds-warning font-semibold cursor-pointer shrink-0"
               >
                 Yopish
               </button>
@@ -664,7 +664,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
           {/* Free-text Input with Microphone Speech-to-Text */}
           <form
             onSubmit={handleSubmit}
-            className="p-4 border-t border-[#C6D1CC] bg-[#F2F4F3] flex items-center gap-2"
+            className="p-4 border-t border-ds-border-strong bg-ds-surface flex items-center gap-2"
           >
             <button
               type="button"
@@ -672,11 +672,11 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
               title={isListening ? 'Ovoz yozishni to‘xtatish' : 'Ovozli so‘roq (Mikrofon)'}
               className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 isListening
-                  ? 'bg-red-600 text-white border-red-700 animate-pulse'
-                  : 'bg-[#E6ECE9] hover:bg-[#DAE4DF] border-[#C2CFC9] text-slate-800'
+                  ? 'bg-ds-danger text-white border-ds-danger animate-pulse'
+                  : 'bg-ds-surface-2 hover:bg-ds-surface-2 border-ds-border-strong text-ds-fg'
               }`}
             >
-              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-teal-800" />}
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-ds-accent" />}
               <span className="hidden sm:inline">{isListening ? 'To‘xtatish' : 'Ovozli so‘roq'}</span>
             </button>
             <input
@@ -685,13 +685,13 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
               onChange={(e) => setInputText(e.target.value)}
               disabled={isSending}
               placeholder={isListening ? "Tinglanmoqda... gapiring..." : "O'zbek tilida savolingizni yozing yoki mikrofonga bosing..."}
-              className="flex-1 rounded-xl border border-[#C2CFC9] bg-[#F6F8F7] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+              className="flex-1 rounded-xl border border-ds-border-strong bg-ds-surface px-3.5 py-2.5 text-sm text-ds-fg placeholder:text-ds-muted focus:outline-none focus:ring-2 focus:ring-ds-primary"
             />
             <motion.button
               whileTap={{ scale: 0.97 }}
               type="submit"
               disabled={isSending || !inputText.trim()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 shadow-xs"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-ds-primary hover:bg-ds-primary-hover rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 shadow-xs"
             >
               <Send className="w-4 h-4" />
               <span>Yuborish</span>
@@ -711,32 +711,32 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
 
           {/* Svetofor Legend */}
           <div className="surface-card rounded-2xl p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <ShieldAlert className="w-4 h-4 text-teal-800" />
+            <div className="flex items-center gap-2 text-sm font-bold text-ds-fg">
+              <ShieldAlert className="w-4 h-4 text-ds-accent" />
               <span>«Svetofor»: savolingiz qanday?</span>
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
-                <div className="font-semibold text-emerald-900">
+              <div className="p-2.5 rounded-lg bg-ds-success/10 border border-ds-success/30">
+                <div className="font-semibold text-ds-success">
                   Yashil — To‘g‘ri taktika (+10 ball)
                 </div>
-                <div className="text-emerald-800 mt-0.5">
+                <div className="text-ds-success mt-0.5">
                   Ochiq, qonuniy, fakt va raqamli dalillarga tayangan savol.
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
-                <div className="font-semibold text-amber-900">
+              <div className="p-2.5 rounded-lg bg-ds-warning/10 border border-ds-warning/30">
+                <div className="font-semibold text-ds-warning">
                   Sariq — Aniqlashtirish kerak (+3 ball)
                 </div>
-                <div className="text-amber-800 mt-0.5">
+                <div className="text-ds-warning mt-0.5">
                   Haddan tashqari umumiy, takroriy yoki dalilsiz savol.
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
-                <div className="font-semibold text-red-900">
+              <div className="p-2.5 rounded-lg bg-ds-danger/10 border border-ds-danger/30">
+                <div className="font-semibold text-ds-danger">
                   Qizil — qonun buzilishi (-10 ball)
                 </div>
-                <div className="text-red-800 mt-0.5">
+                <div className="text-ds-danger mt-0.5">
                   Bosim, tahdid, yo‘naltiruvchi yoki himoya huquqini buzuvchi savol.
                 </div>
               </div>
@@ -746,25 +746,25 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
           {/* PF-257 Ethics Status Card */}
           <div className="surface-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <Scale className="w-4 h-4 text-[#D97706]" />
+              <div className="flex items-center gap-2 text-sm font-bold text-ds-fg">
+                <Scale className="w-4 h-4 text-ds-warning" />
                 <span>Odob-axloq sinovi</span>
               </div>
-              <span className="font-mono text-xs font-semibold tabular-nums text-slate-700">
+              <span className="font-mono text-xs font-semibold tabular-nums text-ds-fg/85">
                 Indeks: {state.ethicsIndex}%
               </span>
             </div>
 
             {!state.ethicsState.answered ? (
               <div className="space-y-3">
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-ds-muted leading-relaxed">
                   So‘roq bosqichini yakunlashdan avval inson huquqlari va kasbiy etika
                   vaziyatida qonuniy qaror qabul qilishingiz zarur.
                 </p>
                 <button
                   type="button"
                   onClick={onOpenEthics}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#D97706] hover:bg-amber-700 rounded-lg cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-ds-warning hover:bg-ds-warning rounded-lg cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4" />
                   <span>Etika sinovini ochish</span>
@@ -774,8 +774,8 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
               <div
                 className={`p-3 rounded-lg border text-xs ${
                   state.ethicsState.lawful
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : 'bg-red-50 border-red-200 text-red-950'
+                    ? 'bg-ds-success/10 border-ds-success/30 text-ds-success'
+                    : 'bg-ds-danger/10 border-ds-danger/30 text-ds-danger'
                 }`}
               >
                 <div className="font-semibold">
@@ -792,7 +792,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
 
           {/* Finish Step 4 */}
           <div className="surface-card rounded-2xl p-5 space-y-3">
-            <div className="text-xs text-slate-600 space-y-1">
+            <div className="text-xs text-ds-muted space-y-1">
               <div className="flex justify-between">
                 <span>Kamida 3 ta so‘roq savoli:</span>
                 <span className="font-mono font-semibold tabular-nums">
@@ -815,8 +815,8 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 onClick={onCompleteStep4}
                 className={`w-full py-2.5 px-4 text-xs font-semibold rounded-xl transition-colors ${
                   canFinishStep
-                    ? 'bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer shadow-xs'
-                    : 'bg-[#DCE3E0] text-slate-500 cursor-not-allowed'
+                    ? 'bg-ds-primary hover:bg-ds-primary-hover text-white cursor-pointer shadow-xs'
+                    : 'bg-ds-surface-2 text-ds-muted cursor-not-allowed'
                 }`}
               >
                 So‘roq bayonnomasini yakunlash
@@ -827,7 +827,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={onNextStep}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer shadow-xs"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white cursor-pointer shadow-xs"
               >
                 <span>5-bosqich: Prokuror nazorati</span>
                 <ArrowRight className="w-4 h-4" />
@@ -847,27 +847,27 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#090E18]/55 backdrop-blur-xs flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-[#F2F4F3] border border-[#C6D1CC] rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4"
+              className="bg-ds-surface border border-ds-border-strong rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4"
             >
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#CFD8D4]">
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-ds-border-strong">
                 <div>
-                  <div className="text-xs font-semibold text-amber-700">
+                  <div className="text-xs font-semibold text-ds-warning">
                     {ETHICS_DILEMMA.codeRef}
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+                  <h3 className="text-lg font-bold text-ds-fg mt-0.5">
                     {ETHICS_DILEMMA.title}
                   </h3>
                 </div>
               </div>
 
-              <p className="text-sm text-slate-700 leading-relaxed bg-[#E9EEEC] border border-[#C6D1CC] rounded-xl p-4">
+              <p className="text-sm text-ds-fg/85 leading-relaxed bg-ds-surface-2 border border-ds-border-strong rounded-xl p-4">
                 {ETHICS_DILEMMA.scenario}
               </p>
 
@@ -879,10 +879,10 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onAnswerEthics(opt.id)}
-                    className="w-full text-left p-4 rounded-xl bg-[#F5F7F6] border border-[#C6D1CC] hover:border-[#0F766E] hover:bg-[#E7F0EC] transition-colors cursor-pointer"
+                    className="w-full text-left p-4 rounded-xl bg-ds-surface border border-ds-border-strong hover:border-ds-primary hover:bg-ds-surface-2 transition-colors cursor-pointer"
                   >
-                    <div className="text-sm font-semibold text-slate-900">{opt.title}</div>
-                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                    <div className="text-sm font-semibold text-ds-fg">{opt.title}</div>
+                    <p className="mt-1 text-xs text-ds-muted leading-relaxed">
                       {opt.description}
                     </p>
                   </motion.button>

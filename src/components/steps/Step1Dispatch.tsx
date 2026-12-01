@@ -69,7 +69,7 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="relative rounded-2xl overflow-hidden border border-[#1C4742] bg-[#0B2021] text-white shadow-lg"
+        className="relative rounded-2xl overflow-hidden border border-[#1C4742] bg-[#151F30] text-white shadow-lg"
       >
         {!heroImgFailed ? (
           <img
@@ -80,21 +80,21 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
             className="absolute inset-0 w-full h-full object-cover object-center opacity-45"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0B2021] via-[#103835] to-[#0F1E28]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#151F30] via-[#103835] to-[#090E18]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#081A1B]/95 via-[#0B2424]/85 to-[#0B2021]/65" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#090E18]/95 via-[#151F30]/85 to-[#151F30]/65" />
 
         <div className="relative z-10 p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Left 8 Cols: Live 102 Call & Interactive Audio Waveform */}
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
               <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-ds-danger animate-ping" />
                 <span>102 KIRUVCHI QO‘NG‘IROQ</span>
               </span>
-              <span className="text-slate-400">·</span>
-              <span className="text-teal-200">{activeCase.caseNumber}</span>
-              <span className="text-slate-400">·</span>
+              <span className="text-ds-muted">·</span>
+              <span className="text-ds-on-primary/80">{activeCase.caseNumber}</span>
+              <span className="text-ds-muted">·</span>
               <span className="text-slate-300 tabular-nums">
                 {activeCase.receivedDate} {activeCase.receivedTime}
               </span>
@@ -105,14 +105,14 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
             </h2>
 
             {/* Live Audio Call Console */}
-            <div className="rounded-xl bg-[#091819]/85 border border-teal-500/30 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 backdrop-blur-xs">
+            <div className="rounded-xl bg-[#090E18]/85 border border-ds-accent/30 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 backdrop-blur-xs">
               <button
                 type="button"
                 onClick={handleToggleCallAudio}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   isPlayingCall
-                    ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                    : 'bg-[#0F766E] hover:bg-[#149187] text-white'
+                    ? 'bg-amber-400 text-ds-fg hover:bg-amber-300'
+                    : 'bg-ds-primary hover:bg-[#149187] text-white'
                 }`}
               >
                 {isPlayingCall ? (
@@ -146,12 +146,12 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
                       }}
                       style={{ height: `${h}%`, transformOrigin: 'bottom' }}
                       className={`flex-1 rounded-full ${
-                        isPlayingCall ? 'bg-emerald-400' : 'bg-teal-600/60'
+                        isPlayingCall ? 'bg-emerald-400' : 'bg-ds-primary/60'
                       }`}
                     />
                   ))}
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-mono text-teal-200/90">
+                <div className="flex items-center justify-between text-[11px] font-mono text-ds-on-primary/80">
                   <span className="inline-flex items-center gap-1.5">
                     <PhoneCall className="w-3 h-3" />
                     <span>{activeCase.victimName}</span>
@@ -162,23 +162,23 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
             </div>
 
             {/* Concise Caller Quote */}
-            <p className="text-sm text-slate-200/95 italic leading-relaxed border-l-2 border-emerald-400/70 pl-4">
+            <p className="text-sm text-slate-200/95 italic leading-relaxed border-l-2 border-ds-success/70 pl-4">
               {activeCase.victimStatement}
             </p>
           </div>
 
           {/* Right 4 Cols: Interactive SVG Sector Radar & Telemetry Strip */}
-          <div className="lg:col-span-4 rounded-xl bg-[#071516]/85 border border-teal-500/30 p-4 space-y-3 backdrop-blur-xs">
+          <div className="lg:col-span-4 rounded-xl bg-[#090E18]/85 border border-ds-accent/30 p-4 space-y-3 backdrop-blur-xs">
             <div className="flex items-center justify-between text-[11px] font-mono text-emerald-300">
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <Radio className="w-3.5 h-3.5" />
                 <span>HUDUDIY RADAR</span>
               </span>
-              <span className="text-slate-400">GPS · 102</span>
+              <span className="text-ds-muted">GPS · 102</span>
             </div>
 
             {/* Animated SVG City Incident Radar */}
-            <div className="relative h-36 rounded-lg overflow-hidden bg-[#061113] border border-teal-800/50 flex items-center justify-center">
+            <div data-theme="dark" className="relative h-36 rounded-lg overflow-hidden bg-[#090E18] border border-ds-accent/50 flex items-center justify-center">
               <svg viewBox="0 0 240 130" className="w-full h-full">
                 {/* Grid lines */}
                 <g stroke="#134E4A" strokeOpacity="0.45" strokeWidth="0.7">
@@ -214,7 +214,7 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
             {/* Compact Telemetry Key-Values */}
             <div className="space-y-2 text-xs pt-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400 inline-flex items-center gap-1">
+                <span className="text-ds-muted inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-teal-400" />
                   Hudud:
                 </span>
@@ -223,19 +223,19 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Zarar / Ob’ekt:</span>
+                <span className="text-ds-muted">Zarar / Ob’ekt:</span>
                 <span className="font-mono font-semibold text-amber-300 tabular-nums text-right">
                   {activeCase.damageAmount}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Gumonlanuvchi:</span>
+                <span className="text-ds-muted">Gumonlanuvchi:</span>
                 <span className="font-semibold text-right text-slate-100 truncate">
                   {activeCase.suspectName}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-teal-800/60">
-                <span className="text-slate-400">JPK muddati:</span>
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-ds-accent/60">
+                <span className="text-ds-muted">JPK muddati:</span>
                 <span className="font-mono text-emerald-300 font-semibold">329-m · 72 soat</span>
               </div>
             </div>

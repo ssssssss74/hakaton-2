@@ -64,28 +64,28 @@ export const Step3RequestsAndDecision: React.FC<Step3Props> = ({
     <div className="space-y-6">
       {/* Part 1: Inter-Agency Electronic Requests */}
       <section className="surface-card rounded-2xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-ds-border">
           <div>
-            <h2 className="text-lg font-bold text-[#0F172A]">
+            <h2 className="text-lg font-bold text-ds-fg">
               Idoralarga so‘rov yuborish
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-ds-muted mt-0.5">
               Tegishli idoralarga rasmiy elektron so‘rov yuboring. Har bir so‘rov protsessual vaqtni sarflaydi va rasmiy javob xati qaytaradi.
             </p>
           </div>
-          <span className="text-xs font-mono tabular-nums font-semibold text-teal-900 bg-[#DCE7E3] border border-[#B2C7C0] px-2.5 py-1 rounded-lg">
+          <span className="text-xs font-mono tabular-nums font-semibold text-ds-accent bg-ds-surface-2 border border-ds-border-strong px-2.5 py-1 rounded-lg">
             Aloqa kanali: {state.sentRequestIds.length} / {AGENCY_REQUESTS.length} faol
           </span>
         </div>
 
         {/* Visual Interactive SVG Inter-Agency Data Exchange Topology */}
-        <div className="rounded-xl bg-[#0B2021] border border-[#1E4A45] p-4 sm:p-5 text-white overflow-hidden">
+        <div data-theme="dark" className="rounded-xl bg-[#151F30] border border-[#1E4A45] p-4 sm:p-5 text-white overflow-hidden">
           <div className="flex items-center justify-between text-[11px] font-mono text-emerald-300 mb-2">
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <Network className="w-3.5 h-3.5" />
               <span>IDORALARARO ELEKTRON ALMASHINUV TARMOG‘I (E-TERGOV HUB)</span>
             </span>
-            <span className="text-slate-400">SSL · JPK 204²</span>
+            <span className="text-ds-muted">SSL · JPK 204²</span>
           </div>
 
           <svg viewBox="0 0 760 175" className="w-full h-auto">
@@ -201,23 +201,23 @@ export const Step3RequestsAndDecision: React.FC<Step3Props> = ({
                 transition={{ duration: 0.24, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                   isSent
-                    ? 'bg-[#DFF0E8] border-teal-500/60'
-                    : 'bg-[#F5F7F6] border-[#C6D1CC] hover:border-teal-600/60'
+                    ? 'bg-ds-surface-2 border-ds-accent/60'
+                    : 'bg-ds-surface border-ds-border-strong hover:border-ds-accent/60'
                 }`}
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-teal-800">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-ds-accent">
                       <Building2 className="w-4 h-4 shrink-0" />
                       <span>{req.agency}</span>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-mono tabular-nums text-slate-600 shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-mono tabular-nums text-ds-muted shrink-0">
                       <Clock className="w-3.5 h-3.5" />
                       <span>{req.hoursCost} soat</span>
                     </span>
                   </div>
-                  <div className="text-sm font-bold text-slate-900">{req.shortTitle}</div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <div className="text-sm font-bold text-ds-fg">{req.shortTitle}</div>
+                  <p className="text-xs text-ds-muted leading-relaxed">
                     {req.description}
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export const Step3RequestsAndDecision: React.FC<Step3Props> = ({
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => onSendAgencyRequest(req.id)}
-                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl transition-colors cursor-pointer shadow-xs"
+                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-ds-primary hover:bg-ds-primary-hover rounded-xl transition-colors cursor-pointer shadow-xs"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Elektron so‘rov yuborish</span>
@@ -238,17 +238,17 @@ export const Step3RequestsAndDecision: React.FC<Step3Props> = ({
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22 }}
-                    className="pt-3 border-t border-teal-500/30 space-y-1.5 text-xs"
+                    className="pt-3 border-t border-ds-accent/30 space-y-1.5 text-xs"
                   >
-                    <div className="flex items-center justify-between text-teal-900 font-semibold">
+                    <div className="flex items-center justify-between text-ds-accent font-semibold">
                       <span className="inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-teal-700" />
+                        <CheckCircle2 className="w-4 h-4 text-ds-accent" />
                         <span>Rasmiy javob keldi</span>
                       </span>
                       <span className="font-mono">{req.responseCode}</span>
                     </div>
-                    <p className="text-slate-800 font-medium">{req.responseSummary}</p>
-                    <ul className="list-disc pl-4 text-slate-600 space-y-0.5">
+                    <p className="text-ds-fg font-medium">{req.responseSummary}</p>
+                    <ul className="list-disc pl-4 text-ds-muted space-y-0.5">
                       {req.responseFacts.map((fact, fIdx) => (
                         <li key={fIdx}>{fact}</li>
                       ))}

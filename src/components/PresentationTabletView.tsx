@@ -178,16 +178,16 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
         {/* ================================================================= */}
         <section
           ref={topStandSectionRef}
-          className="w-full rounded-2xl overflow-hidden border border-[#BCCAC4] bg-[#E8EEEC] shadow-md"
+          className="w-full rounded-2xl overflow-hidden border border-ds-border-strong bg-ds-surface-2 shadow-md"
         >
-          <div className="px-5 py-3.5 bg-[#E2EAE7] border-b border-[#C0CEC8] flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 py-3.5 bg-ds-surface-2 border-b border-ds-border-strong flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <EPoligonLogo size="sm" />
               <div className="min-w-0">
-                <div className="text-[11px] font-mono font-semibold text-teal-800 uppercase tracking-wider">
+                <div className="text-[11px] font-mono font-semibold text-ds-accent uppercase tracking-wider">
                   1-qism · Kirish va Ovozli Taqdimot
                 </div>
-                <h1 className="text-base sm:text-lg font-bold text-slate-950 truncate">
+                <h1 className="text-base sm:text-lg font-bold text-ds-fg truncate">
                   E-Poligon Ovozli Interaktiv Taqdimot Stendi
                 </h1>
               </div>
@@ -197,7 +197,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               <button
                 type="button"
                 onClick={openEpoligonFullscreen}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span>To‘liq ekran (HDMI)</span>
@@ -207,7 +207,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                 href={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#B2C2BC] bg-[#F2F4F3] hover:bg-[#DCE7E3] text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 text-ds-fg text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Alohida oynada</span>
@@ -216,7 +216,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               <button
                 type="button"
                 onClick={scrollToTablet}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-teal-700/40 bg-[#D7EAE3] hover:bg-[#C6E1D7] text-teal-950 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-ds-accent/40 bg-ds-surface-2 hover:bg-ds-surface-2 text-ds-accent text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>2-qism: Tizim Plansheti</span>
                 <ArrowDown className="w-3.5 h-3.5" />
@@ -224,7 +224,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
             </div>
           </div>
 
-          <div className="w-full h-[78vh] min-h-[600px] bg-[#0B1730]">
+          <div data-theme="dark" className="w-full h-[78vh] min-h-[600px] bg-[#090E18]">
             <iframe
               src={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
               title="E-Poligon ovozli interaktiv taqdimot stendi"
@@ -245,21 +245,21 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
           }}
           className={
             tabletFullscreen
-              ? 'fixed inset-0 z-[9990] w-screen h-screen bg-[#E9EEEC] text-slate-950 flex flex-col justify-between overflow-y-auto lg:overflow-hidden p-5 sm:p-7 gap-4'
-              : 'w-full rounded-2xl border border-[#B8C7C1] bg-[#ECEFEB] text-slate-950 shadow-lg flex flex-col justify-between p-5 sm:p-7 gap-5'
+              ? 'fixed inset-0 z-[9990] w-screen h-screen bg-ds-surface-2 text-ds-fg flex flex-col justify-between overflow-y-auto lg:overflow-hidden p-5 sm:p-7 gap-4'
+              : 'w-full rounded-2xl border border-ds-border-strong bg-ds-surface-2 text-ds-fg shadow-lg flex flex-col justify-between p-5 sm:p-7 gap-5'
           }
         >
           {/* ROW 1: EXECUTIVE HEADER + 4 BIG-SCREEN KEY METRICS */}
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-[#C0CEC8] shrink-0">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-ds-border-strong shrink-0">
             <div className="flex items-center gap-3.5 min-w-0">
               <EPoligonLogo size="md" className="shrink-0" />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-semibold text-teal-800 uppercase tracking-wider">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-semibold text-ds-accent uppercase tracking-wider">
                   <span>2-qism · 1-Ekranli Tizim Plansheti</span>
-                  <span className="text-slate-400">·</span>
+                  <span className="text-ds-muted">·</span>
                   <span>Huquqni muhofaza qilish akademiyasi</span>
                 </div>
-                <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-slate-950 leading-tight mt-0.5">
+                <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-ds-fg leading-tight mt-0.5">
                   E-Poligon — 102 dan Sudgacha yagona virtual tergov tizimi
                 </h2>
               </div>
@@ -269,7 +269,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               <button
                 type="button"
                 onClick={scrollToTopStand}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#BCCAC4] bg-[#F2F4F3] hover:bg-[#DFE8E4] text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 text-ds-fg/85 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <ArrowUp className="w-3.5 h-3.5" />
                 <span>Ovozli stend</span>
@@ -279,8 +279,8 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                 onClick={() => setShowSpeakerNote((v) => !v)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                   showSpeakerNote
-                    ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                    : 'border-[#BCCAC4] bg-[#F2F4F3] text-slate-700 hover:bg-[#DFE8E4]'
+                    ? 'bg-ds-primary border-ds-primary text-white'
+                    : 'border-ds-border-strong bg-ds-surface text-ds-fg/85 hover:bg-ds-surface-2'
                 }`}
               >
                 Nutq
@@ -288,7 +288,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               <button
                 type="button"
                 onClick={toggleTabletFullscreen}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 {tabletFullscreen ? (
                   <Minimize2 className="w-3.5 h-3.5" />
@@ -309,14 +309,14 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                 exit={{ opacity: 0, height: 0 }}
                 className="overflow-hidden shrink-0"
               >
-                <div className="p-3.5 rounded-xl bg-[#DFE8E4] border border-[#B8C7C1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-800">
+                <div className="p-3.5 rounded-xl bg-ds-surface-2 border border-ds-border-strong flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ds-fg">
                   <p className="leading-relaxed">
                     <strong>Asosiy xulosa:</strong> Bo‘lajak tergovchi va prokuror yordamchilari protsessual xatoni real inson taqdirida emas, virtual poligonda o‘rganadi — 102 xabaridan Virtual Sudgacha barcha bosqichlar 1 klikda jonli namoyish etiladi.
                   </p>
                   <button
                     type="button"
                     onClick={handleCopyScript}
-                    className="inline-flex items-center gap-1.5 font-semibold text-teal-900 hover:underline shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-ds-accent hover:underline shrink-0 cursor-pointer"
                   >
                     {copiedScript ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedScript ? 'Nusxalandi' : 'Nutqni nusxalash'}</span>
@@ -327,43 +327,43 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
           </AnimatePresence>
 
           {/* ROW 2: 4-COLUMN HIGH-CLARITY METRIC STRIP */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#C0CEC8] rounded-xl bg-[#F4F6F5] divide-y lg:divide-y-0 lg:divide-x divide-[#C8D4CF] shrink-0">
+          <div className="grid grid-cols-2 lg:grid-cols-4 border border-ds-border-strong rounded-xl bg-ds-surface divide-y lg:divide-y-0 lg:divide-x divide-ds-border-strong shrink-0">
             <div className="px-4 py-3 flex items-baseline justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold text-slate-600">Kiberjinoyat o‘sishi</div>
-                <div className="text-[11px] text-slate-500 font-mono">2021 → 2025</div>
+                <div className="text-[11px] font-semibold text-ds-muted">Kiberjinoyat o‘sishi</div>
+                <div className="text-[11px] text-ds-muted font-mono">2021 → 2025</div>
               </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-950 tabular-nums">
+              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-fg tabular-nums">
                 11×
               </div>
             </div>
 
             <div className="px-4 py-3 flex items-baseline justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold text-slate-600">Fuqarolarga zarar</div>
-                <div className="text-[11px] text-slate-500 font-mono">So‘mda (jami)</div>
+                <div className="text-[11px] font-semibold text-ds-muted">Fuqarolarga zarar</div>
+                <div className="text-[11px] text-ds-muted font-mono">So‘mda (jami)</div>
               </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-red-800 tabular-nums">
+              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-danger tabular-nums">
                 3,73 trln
               </div>
             </div>
 
             <div className="px-4 py-3 flex items-baseline justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold text-slate-600">Fosh etish (Toshkent)</div>
-                <div className="text-[11px] text-slate-500 font-mono">2025 · IIV</div>
+                <div className="text-[11px] font-semibold text-ds-muted">Fosh etish (Toshkent)</div>
+                <div className="text-[11px] text-ds-muted font-mono">2025 · IIV</div>
               </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-amber-800 tabular-nums">
+              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-warning tabular-nums">
                 &lt;8%
               </div>
             </div>
 
             <div className="px-4 py-3 flex items-baseline justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold text-slate-600">Tergov bosqichlari</div>
-                <div className="text-[11px] text-teal-800 font-mono font-semibold">102 → Sud</div>
+                <div className="text-[11px] font-semibold text-ds-muted">Tergov bosqichlari</div>
+                <div className="text-[11px] text-ds-accent font-mono font-semibold">102 → Sud</div>
               </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-teal-800 tabular-nums">
+              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-accent tabular-nums">
                 6
               </div>
             </div>
@@ -374,10 +374,10 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
             {/* LEFT 7 COLS: 6-STAGE VIRTUAL INVESTIGATION MATRIX (2x3) */}
             <div className="lg:col-span-7 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-mono font-bold uppercase tracking-wider text-teal-900">
+                <div className="text-xs font-mono font-bold uppercase tracking-wider text-ds-accent">
                   6 Bosqichli Virtual Tergov Zanjiri (1 klikda jonli ochish)
                 </div>
-                <span className="text-[11px] font-mono text-slate-600">102 → Sud</span>
+                <span className="text-[11px] font-mono text-ds-muted">102 → Sud</span>
               </div>
 
               <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -386,23 +386,23 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                     key={item.step}
                     type="button"
                     onClick={() => onStartInvestigation(item.step)}
-                    className="group text-left p-3.5 rounded-xl bg-[#F5F7F6] hover:bg-[#DFF0E8] border border-[#C2CFC9] hover:border-[#0F766E] transition-all flex flex-col justify-between gap-2 cursor-pointer"
+                    className="group text-left p-3.5 rounded-xl bg-ds-surface hover:bg-ds-surface-2 border border-ds-border-strong hover:border-ds-primary transition-all flex flex-col justify-between gap-2 cursor-pointer"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-[#0F766E] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-ds-primary text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
                           {item.num}
                         </span>
-                        <span className="font-mono text-[10px] font-semibold text-teal-800">
+                        <span className="font-mono text-[10px] font-semibold text-ds-accent">
                           {item.jpk}
                         </span>
                       </div>
-                      <div className="text-sm font-bold text-slate-950 group-hover:text-teal-950">
+                      <div className="text-sm font-bold text-ds-fg group-hover:text-ds-accent">
                         {item.title}
                       </div>
-                      <p className="text-xs text-slate-600 leading-snug">{item.desc}</p>
+                      <p className="text-xs text-ds-muted leading-snug">{item.desc}</p>
                     </div>
-                    <div className="pt-1.5 border-t border-[#D6E0DC] flex items-center justify-between text-[11px] font-semibold text-teal-800">
+                    <div className="pt-1.5 border-t border-ds-border flex items-center justify-between text-[11px] font-semibold text-ds-accent">
                       <span>Jonli ochish</span>
                       <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
@@ -415,7 +415,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
             <div className="lg:col-span-5 flex flex-col justify-between gap-3">
               {/* 3 Visual Quick-Launch Plates */}
               <div className="space-y-2">
-                <div className="text-xs font-mono font-bold uppercase tracking-wider text-teal-900">
+                <div className="text-xs font-mono font-bold uppercase tracking-wider text-ds-accent">
                   Asosiy Vizual Modullar
                 </div>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -442,11 +442,11 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                       onClick: () => onStartInvestigation(6),
                     },
                   ].map((plate) => (
-                    <button
+                    <button data-theme="dark"
                       key={plate.key}
                       type="button"
                       onClick={plate.onClick}
-                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-[#B0C2BA] bg-[#122625] text-left cursor-pointer"
+                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-ds-border-strong bg-[#151F30] text-left cursor-pointer"
                     >
                       {!imgErrors[plate.key] && (
                         <img
@@ -457,7 +457,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                           className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300"
                         />
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#081617]/95 via-[#081617]/40 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#090E18]/95 via-[#090E18]/40 to-transparent" />
                       <div className="relative z-10 h-full p-2.5 flex flex-col justify-end">
                         <div className="text-xs font-bold text-white leading-tight">
                           {plate.title}
@@ -472,22 +472,22 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               </div>
 
               {/* Compact Comparison Table + Mission Statement */}
-              <div className="flex-1 rounded-xl border border-[#C0CEC8] bg-[#F5F7F6] p-3.5 flex flex-col justify-between gap-2.5">
+              <div className="flex-1 rounded-xl border border-ds-border-strong bg-ds-surface p-3.5 flex flex-col justify-between gap-2.5">
                 <div className="space-y-2">
-                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-ds-fg/85">
                     An’anaviy o‘qitish vs E-Poligon
                   </div>
-                  <div className="divide-y divide-[#D6DFDB] text-xs">
+                  <div className="divide-y divide-ds-border text-xs">
                     {COMPARE_ROWS.map((row) => (
                       <div
                         key={row.label}
                         className="py-1.5 grid grid-cols-12 gap-2 items-baseline"
                       >
-                        <span className="col-span-4 font-semibold text-slate-900">
+                        <span className="col-span-4 font-semibold text-ds-fg">
                           {row.label}
                         </span>
-                        <span className="col-span-4 text-slate-500">{row.oldVal}</span>
-                        <span className="col-span-4 font-semibold text-teal-800 text-right">
+                        <span className="col-span-4 text-ds-muted">{row.oldVal}</span>
+                        <span className="col-span-4 font-semibold text-ds-accent text-right">
                           {row.newVal}
                         </span>
                       </div>
@@ -495,7 +495,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#CFD9D5] font-editorial italic text-xs sm:text-sm text-slate-800">
+                <div className="pt-2 border-t border-ds-border-strong font-editorial italic text-xs sm:text-sm text-ds-fg">
                   «Tergovchi va prokuror yordamchisi xatoni real fuqaroda emas, virtual poligonda o‘rganadi.»
                 </div>
               </div>
@@ -503,13 +503,13 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
           </div>
 
           {/* ROW 4: CLEAN EXECUTIVE ACTION FOOTER */}
-          <div className="pt-3 border-t border-[#C0CEC8] flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-700">
-              <span className="font-semibold text-teal-900">100% O‘zR JK / JPK · PF-257</span>
-              <span className="text-slate-400">·</span>
+          <div className="pt-3 border-t border-ds-border-strong flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ds-fg/85">
+              <span className="font-semibold text-ds-accent">100% O‘zR JK / JPK · PF-257</span>
+              <span className="text-ds-muted">·</span>
               <span>Oflayn (PWA) barqaror</span>
-              <span className="text-slate-400">·</span>
-              <span className="inline-flex items-center gap-1 text-teal-800 font-semibold">
+              <span className="text-ds-muted">·</span>
+              <span className="inline-flex items-center gap-1 text-ds-accent font-semibold">
                 <Volume2 className="w-3.5 h-3.5" />
                 <span>Ovozli stend tayyor</span>
               </span>
@@ -519,7 +519,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('crime_scene_3d')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#A8BDB5] bg-[#F2F4F3] hover:bg-[#DCE7E3] text-teal-950 text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 text-ds-accent text-xs font-semibold transition-colors cursor-pointer"
               >
                 <span>3D Xonani ochish</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -527,7 +527,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               <button
                 type="button"
                 onClick={() => onStartInvestigation(1)}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Virtual tergovni boshlash</span>
@@ -544,9 +544,9 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[9999] w-screen h-screen bg-[#0B1730] flex flex-col"
+              className="fixed inset-0 z-[9999] w-screen h-screen bg-[#090E18] flex flex-col"
             >
-              <div className="h-[52px] px-5 bg-[#0B1730] border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+              <div data-theme="dark" className="h-[52px] px-5 bg-[#090E18] border-b border-[#1E2C40] flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 text-white text-xs sm:text-sm font-semibold">
                   <EPoligonLogo size="xs" />
                   <span>1-qism · E-Poligon Ovozli Stend (Katta ekran)</span>
@@ -561,7 +561,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                         toggleTabletFullscreen();
                       }, 120);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-ds-fg text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <span>2-qism: 1-Ekranli Planshetga o‘tish</span>
                     <ArrowDown className="w-3.5 h-3.5" />
@@ -569,7 +569,7 @@ export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
                   <button
                     type="button"
                     onClick={closeEpoligonFullscreen}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>Yopish</span>

@@ -30,21 +30,21 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
   const truthProbability = alibiConfronted ? 11 : twistActive ? 46 : 74;
 
   return (
-    <div
-      className={`bg-[#091224] border rounded-2xl p-5 text-slate-100 shadow-xl relative overflow-hidden transition-colors ${
-        isCriticalLieRisk ? 'border-red-500/70 shadow-red-950/50' : 'border-cyan-500/35'
+    <div data-theme="dark"
+      className={`bg-[#090E18] border rounded-2xl p-5 text-slate-100 shadow-xl relative overflow-hidden transition-colors ${
+        isCriticalLieRisk ? 'border-ds-danger/70 shadow-red-950/50' : 'border-ds-accent/35'
       }`}
     >
       {/* Tactical Grid Backdrop */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(34,211,238,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(34,211,238,0.08)_1px,transparent_1px)] bg-[size:24px_24px] opacity-30 pointer-events-none" />
 
-      <div className="relative z-10 flex items-center justify-between gap-2 mb-4 border-b border-slate-800 pb-3">
+      <div className="relative z-10 flex items-center justify-between gap-2 mb-4 border-b border-[#1E2C40] pb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className={`p-2 rounded-lg border shrink-0 ${
               isCriticalLieRisk
-                ? 'bg-red-500/20 border-red-400/50 text-red-300'
-                : 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300'
+                ? 'bg-ds-danger/20 border-ds-danger/50 text-red-300'
+                : 'bg-ds-primary/15 border-ds-accent/40 text-cyan-300'
             }`}
           >
             <Cpu className="w-4 h-4" />
@@ -61,8 +61,8 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-mono font-semibold whitespace-nowrap shrink-0 ${
             isCriticalLieRisk
-              ? 'bg-red-500/20 border-red-400/60 text-red-200 animate-pulse'
-              : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+              ? 'bg-ds-danger/20 border-ds-danger/60 text-red-200 animate-pulse'
+              : 'bg-ds-success/15 border-ds-success/40 text-emerald-300'
           }`}
         >
           <span
@@ -75,7 +75,7 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
       </div>
 
       {/* Main Stress Gauge Bar */}
-      <div className="relative z-10 bg-[#060C18] border border-slate-800 rounded-xl p-3.5 mb-3.5 space-y-2">
+      <div data-theme="dark" className="relative z-10 bg-[#090E18] border border-[#1E2C40] rounded-xl p-3.5 mb-3.5 space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-slate-200 flex items-center gap-1.5">
             {isCriticalLieRisk ? (
@@ -100,7 +100,7 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
           </span>
         </div>
 
-        <div className="h-2.5 w-full bg-slate-800 rounded-full overflow-hidden">
+        <div data-theme="dark" className="h-2.5 w-full bg-[#151F30] rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               isCriticalLieRisk
@@ -122,8 +122,8 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
 
       {/* 2 Sub-Metrics: Pulse & Truth Probability */}
       <div className="relative z-10 grid grid-cols-2 gap-3 mb-3.5">
-        <div className="bg-[#060C18] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">
+        <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-xl p-3 flex items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-ds-danger/15 text-red-400 border border-ds-danger/30 shrink-0">
             <HeartPulse className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -134,8 +134,8 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
           </div>
         </div>
 
-        <div className="bg-[#060C18] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
+        <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-xl p-3 flex items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-ds-primary/15 text-cyan-300 border border-ds-accent/30 shrink-0">
             <Zap className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -151,7 +151,7 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
       </div>
 
       {/* Animated Audio Waveform Equalizer */}
-      <div className="relative z-10 bg-[#060C18] border border-slate-800 rounded-xl p-3 space-y-2">
+      <div data-theme="dark" className="relative z-10 bg-[#090E18] border border-[#1E2C40] rounded-xl p-3 space-y-2">
         <div className="flex items-center justify-between text-[11px]">
           <span className="text-slate-200 font-medium flex items-center gap-1.5">
             <span
@@ -171,7 +171,7 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
                   : 'Tinglashga tayyor'}
           </span>
         </div>
-        <div className="h-8 flex items-end justify-between gap-1 px-2 py-1 bg-slate-950/80 rounded-lg border border-slate-800">
+        <div className="h-8 flex items-end justify-between gap-1 px-2 py-1 bg-[#090E18]/80 rounded-lg border border-[#1E2C40]">
           {EQ_BAR_HEIGHTS.map((h, i) => (
             <div
               key={i}
@@ -179,7 +179,7 @@ export const SuspectBiometricScanner: React.FC<SuspectBiometricScannerProps> = (
                 isSpeaking ? 'animate-eq-bar' : ''
               } ${
                 isCriticalLieRisk
-                  ? 'bg-gradient-to-t from-red-600 to-amber-400'
+                  ? 'bg-gradient-to-t from-ds-danger to-amber-400'
                   : 'bg-gradient-to-t from-cyan-500 to-emerald-400'
               }`}
               style={{

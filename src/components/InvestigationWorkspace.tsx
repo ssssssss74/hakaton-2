@@ -221,23 +221,23 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
     <MotionConfig reducedMotion="user">
       <div className="space-y-5">
         {/* Kazusni tanlash */}
-        <section className="rounded-2xl border border-[#C6D1CC] bg-white px-4 py-3 flex flex-wrap items-center gap-3">
-          <span className="text-[14px] font-semibold text-slate-700">Kazus:</span>
+        <section className="rounded-2xl border border-ds-border bg-ds-surface px-4 py-3 flex flex-wrap items-center gap-3">
+          <span className="text-[14px] font-semibold text-ds-fg/85">Kazus:</span>
           {(Object.values(DOC_CASES)).map((c) => (
             <button
               key={c.id}
               type="button"
               onClick={() => setDocCaseId(c.id)}
               className={`rounded-xl border px-3.5 py-2 text-left cursor-pointer transition-colors ${
-                docCase.id === c.id ? 'bg-[#0F766E] border-[#0F766E] text-white' : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
+                docCase.id === c.id ? 'bg-ds-primary border-ds-primary text-white' : 'bg-ds-surface border-ds-border-strong text-ds-fg hover:bg-ds-surface-2'
               }`}
             >
               <div className="text-[14px] font-bold leading-tight">{c.title}</div>
-              <div className={`text-[12px] ${docCase.id === c.id ? 'text-teal-100' : 'text-slate-500'}`}>{c.sub}</div>
+              <div className={`text-[12px] ${docCase.id === c.id ? 'text-ds-on-primary/80' : 'text-slate-500'}`}>{c.sub}</div>
             </button>
           ))}
           {isPora && (
-            <span className="text-[13px] text-slate-500">Bu kazusda har qadam — talaba o‘zi yozadigan hujjat, oxirida virtual sud.</span>
+            <span className="text-[13px] text-ds-muted">Bu kazusda har qadam — talaba o‘zi yozadigan hujjat, oxirida virtual sud.</span>
           )}
         </section>
         {/* Calm Mist-Sage AI Legal Advisor Strip */}
@@ -245,17 +245,17 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-gradient-to-r from-[#DCE7E3] via-[#E6ECE9] to-[#EBF0EE] text-slate-900 px-5 py-3.5 rounded-2xl border border-[#BACAC3] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          className="bg-gradient-to-r from-ds-surface-2 via-ds-surface-2 to-ds-surface-2 text-ds-fg px-5 py-3.5 rounded-2xl border border-ds-border-strong shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-ds-primary text-white flex items-center justify-center shrink-0 shadow-xs">
               <Scale className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-teal-900">
+              <div className="text-xs font-bold text-ds-accent">
                 Yordamchi: ishingizni tekshirib beradi
               </div>
-              <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
+              <p className="text-xs text-ds-fg/85 mt-0.5 leading-relaxed">
                 Qaysi joyda xato borligini va nimani to‘g‘rilash kerakligini oddiy tilda aytadi.
               </p>
             </div>
@@ -266,9 +266,9 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={() => onNavigate('presentation')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F2F4F3] hover:bg-[#E2EAE6] border border-[#BBCAC3] text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ds-surface hover:bg-ds-surface-2 border border-ds-border-strong text-ds-fg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Presentation className="w-3.5 h-3.5 text-teal-700" />
+              <Presentation className="w-3.5 h-3.5 text-ds-accent" />
               <span>Taqdimot</span>
             </motion.button>
             <motion.button
@@ -276,7 +276,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={() => setShowAiModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shadow-xs"
             >
               <span>Ishimni tekshir</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -301,31 +301,31 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
         >
           {/* Top Bar: Route Context + Live Journal + Progress */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
-            <div className="flex flex-wrap items-center gap-2 text-slate-600">
-              <span className="font-bold text-slate-900">Ish qadamlari</span>
-              <span aria-hidden="true" className="text-slate-400">·</span>
-              <span className="text-teal-800 font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-ds-muted">
+              <span className="font-bold text-ds-fg">Ish qadamlari</span>
+              <span aria-hidden="true" className="text-ds-muted">·</span>
+              <span className="text-ds-accent font-medium">
                 0{currentStep}. {stepName(currentStep, activeStepDef.shortLabel)}
               </span>
-              <span aria-hidden="true" className="text-slate-400 hidden md:inline">·</span>
-              <span className="text-slate-500 hidden md:inline">
+              <span aria-hidden="true" className="text-ds-muted hidden md:inline">·</span>
+              <span className="text-ds-muted hidden md:inline">
                 Hamma 6 qadam ochiq
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 font-mono tabular-nums text-slate-600">
+            <div className="flex items-center gap-2.5 font-mono tabular-nums text-ds-muted">
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => setShowJournalDrawer((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-sans font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   showJournalDrawer
-                    ? 'bg-[#0F766E] border-[#0F766E] text-white shadow-xs'
-                    : 'bg-[#E9EEEC] hover:bg-[#DDE7E3] border-[#C2CFC9] text-slate-800'
+                    ? 'bg-ds-primary border-ds-primary text-white shadow-xs'
+                    : 'bg-ds-surface-2 hover:bg-ds-surface-2 border-ds-border-strong text-ds-fg'
                 }`}
               >
                 <ClipboardList
-                  className={`w-3.5 h-3.5 ${showJournalDrawer ? 'text-teal-100' : 'text-teal-700'}`}
+                  className={`w-3.5 h-3.5 ${showJournalDrawer ? 'text-ds-on-primary/80' : 'text-ds-accent'}`}
                 />
                 <span>Qarorlar jurnali ({state.timeline.length})</span>
                 {showJournalDrawer ? (
@@ -335,18 +335,18 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 )}
               </motion.button>
 
-              <span className="text-slate-700 font-semibold">
+              <span className="text-ds-fg/85 font-semibold">
                 Bajarildi: {completedCount}/6 ({progressPct}%)
               </span>
 
-              <div className="hidden sm:flex items-center gap-1 pl-1 border-l border-[#CAD4CF]">
+              <div className="hidden sm:flex items-center gap-1 pl-1 border-l border-ds-border-strong">
                 <motion.button
                   whileTap={{ scale: 0.92 }}
                   type="button"
                   disabled={currentStep <= 1}
                   onClick={prevStepHandler}
                   aria-label="Oldingi bosqich"
-                  className="p-1.5 rounded-lg bg-[#E9EEEC] hover:bg-[#D8E4DF] border border-[#C2CFC9] text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong text-ds-fg/85 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </motion.button>
@@ -356,7 +356,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                   disabled={currentStep >= 6}
                   onClick={nextStepHandler}
                   aria-label="Keyingi bosqich"
-                  className="p-1.5 rounded-lg bg-[#E9EEEC] hover:bg-[#D8E4DF] border border-[#C2CFC9] text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong text-ds-fg/85 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                 </motion.button>
@@ -373,38 +373,38 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.99 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="rounded-xl border border-[#C4D0CB] bg-[#EAEFEE] p-4 space-y-3"
+                className="rounded-xl border border-ds-border-strong bg-ds-surface-2 p-4 space-y-3"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#CFDAD5]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-ds-border-strong">
                   <div>
-                    <div className="text-xs font-bold text-slate-900">
+                    <div className="text-xs font-bold text-ds-fg">
                       Qarorlar jurnali va protsessual xronologiya (Jonli nazorat)
                     </div>
-                    <div className="text-[11px] text-slate-600">
+                    <div className="text-[11px] text-ds-muted">
                       Har bir tergov harakati vaqti, JPK moddasi va ball ta’siri bilan qayd etiladi
                     </div>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums">
-                    <span className="text-emerald-700 font-semibold">
+                    <span className="text-ds-success font-semibold">
                       To‘g‘ri: {state.timeline.filter((t) => t.status === 'green').length}
                     </span>
-                    <span className="text-slate-400">|</span>
-                    <span className="text-amber-700 font-semibold">
+                    <span className="text-ds-muted">|</span>
+                    <span className="text-ds-warning font-semibold">
                       Ogohlantirish: {state.timeline.filter((t) => t.status === 'yellow').length}
                     </span>
-                    <span className="text-slate-400">|</span>
-                    <span className="text-red-700 font-semibold">
+                    <span className="text-ds-muted">|</span>
+                    <span className="text-ds-danger font-semibold">
                       Xato: {state.timeline.filter((t) => t.status === 'red').length}
                     </span>
                   </div>
                 </div>
 
                 {state.timeline.length === 0 ? (
-                  <div className="text-xs text-slate-600 py-2">
+                  <div className="text-xs text-ds-muted py-2">
                     Hali qarorlar qayd etilmagan. 1-bosqichdan tergov harakatini bajaring.
                   </div>
                 ) : (
-                  <div className="max-h-56 overflow-y-auto divide-y divide-[#D4DDD9] pr-1">
+                  <div className="max-h-56 overflow-y-auto divide-y divide-ds-border-strong pr-1">
                     {state.timeline.map((ev) => (
                       <div
                         key={ev.id}
@@ -412,17 +412,17 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                       >
                         <div className="flex items-start gap-2 min-w-0">
                           {ev.status === 'green' && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-ds-success shrink-0 mt-0.5" />
                           )}
                           {ev.status === 'yellow' && (
-                            <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                            <AlertTriangle className="w-3.5 h-3.5 text-ds-warning shrink-0 mt-0.5" />
                           )}
                           {ev.status === 'red' && (
-                            <XCircle className="w-3.5 h-3.5 text-red-700 shrink-0 mt-0.5" />
+                            <XCircle className="w-3.5 h-3.5 text-ds-danger shrink-0 mt-0.5" />
                           )}
                           <div className="min-w-0">
-                            <div className="font-semibold text-slate-900 truncate">{ev.title}</div>
-                            <div className="text-[11px] text-slate-600 font-mono tabular-nums">
+                            <div className="font-semibold text-ds-fg truncate">{ev.title}</div>
+                            <div className="text-[11px] text-ds-muted font-mono tabular-nums">
                               {ev.step}-bosqich · {ev.timestampSim} · {ev.jpkRef}
                             </div>
                           </div>
@@ -430,10 +430,10 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                         <span
                           className={`font-mono font-semibold tabular-nums shrink-0 ${
                             ev.status === 'green'
-                              ? 'text-emerald-700'
+                              ? 'text-ds-success'
                               : ev.status === 'yellow'
-                                ? 'text-amber-700'
-                                : 'text-red-700'
+                                ? 'text-ds-warning'
+                                : 'text-ds-danger'
                           }`}
                         >
                           {ev.scoreDelta >= 0 ? `+${ev.scoreDelta}` : ev.scoreDelta} ball
@@ -447,17 +447,17 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           </AnimatePresence>
 
           {/* Dual-Layer Smooth Spring Progress Track */}
-          <div className="relative h-1.5 w-full bg-[#DCE3E0] rounded-full overflow-hidden">
+          <div className="relative h-1.5 w-full bg-ds-surface-2 rounded-full overflow-hidden">
             {/* Active step position ghost track */}
             <motion.div
-              className="absolute inset-y-0 left-0 bg-teal-600/25 rounded-full"
+              className="absolute inset-y-0 left-0 bg-ds-primary/25 rounded-full"
               initial={false}
               animate={{ width: `${Math.round((currentStep / 6) * 100)}%` }}
               transition={{ type: 'spring', stiffness: 260, damping: 28 }}
             />
             {/* Completed progress fill */}
             <motion.div
-              className="relative h-full bg-gradient-to-r from-[#0F766E] via-teal-600 to-emerald-600 rounded-full"
+              className="relative h-full bg-gradient-to-r from-ds-primary via-ds-primary to-ds-success rounded-full"
               initial={false}
               animate={{ width: `${Math.max(10, progressPct)}%` }}
               transition={{ type: 'spring', stiffness: 220, damping: 26 }}
@@ -467,7 +467,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           {/* 6-Step Fluid Floating Pill Rail with Shared-Element Spring Glide */}
           <LayoutGroup id="investigation-6-steps">
             <div className="overflow-x-auto pb-1">
-              <div className="grid grid-cols-6 min-w-[760px] gap-2 p-1.5 rounded-2xl bg-[#E5EBE8] border border-[#C6D1CC]">
+              <div className="grid grid-cols-6 min-w-[760px] gap-2 p-1.5 rounded-2xl bg-ds-surface-2 border border-ds-border-strong">
                 {STEP_DEFINITIONS.map((step) => {
                   const isCurrent = step.id === currentStep;
                   const isCompleted =
@@ -487,12 +487,12 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                       whileHover={isCurrent ? undefined : { y: -2 }}
                       whileTap={{ scale: 0.985 }}
                       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                      className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                      className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent ${
                         isCurrent
                           ? 'text-white'
                           : isCompleted
-                            ? 'text-teal-950 hover:bg-[#DCE7E2]'
-                            : 'text-slate-700 hover:bg-[#EFF2F0]'
+                            ? 'text-ds-accent hover:bg-ds-surface-2'
+                            : 'text-ds-fg/85 hover:bg-ds-surface-2'
                       }`}
                     >
                       {/* Shared-Element Gliding Active Surface */}
@@ -505,13 +505,13 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                             damping: 32,
                             mass: 0.78,
                           }}
-                          className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#0F766E] via-[#0F6E67] to-[#115E59] shadow-[0_10px_24px_-10px_rgba(15,118,110,0.65)] border border-teal-600/50"
+                          className="absolute inset-0 rounded-xl bg-gradient-to-br from-ds-primary via-[#0F6E67] to-ds-primary-hover shadow-[0_10px_24px_-10px_rgba(15,118,110,0.65)] border border-ds-accent/50"
                         />
                       )}
 
                       {/* Subtle Completed Surface */}
                       {!isCurrent && isCompleted && (
-                        <div className="absolute inset-0 rounded-xl bg-[#D8E7E1]/85 border border-[#A5C6BA]" />
+                        <div className="absolute inset-0 rounded-xl bg-ds-surface-2/85 border border-ds-border-strong" />
                       )}
 
                       {/* Step Number / Check Badge */}
@@ -519,10 +519,10 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                         layout
                         className={`relative z-10 w-7 h-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 transition-colors ${
                           isCurrent
-                            ? 'bg-white/18 text-white border border-white/25'
+                            ? 'bg-ds-surface/18 text-white border border-white/25'
                             : isCompleted
-                              ? 'bg-[#0F766E] text-white'
-                              : 'bg-[#F2F4F3] border border-[#C6D1CC] text-slate-700'
+                              ? 'bg-ds-primary text-white'
+                              : 'bg-ds-surface border border-ds-border-strong text-ds-fg/85'
                         }`}
                       >
                         {isCompleted && !isCurrent ? (
@@ -544,10 +544,10 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                           <StepIcon
                             className={`w-3.5 h-3.5 shrink-0 ${
                               isCurrent
-                                ? 'text-teal-100'
+                                ? 'text-ds-on-primary/80'
                                 : isCompleted
-                                  ? 'text-teal-700'
-                                  : 'text-slate-500'
+                                  ? 'text-ds-accent'
+                                  : 'text-ds-muted'
                             }`}
                           />
                           <span className="text-xs font-semibold truncate">{stepName(step.id, step.shortLabel)}</span>
@@ -555,10 +555,10 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                         <div
                           className={`text-[10px] truncate mt-0.5 ${
                             isCurrent
-                              ? 'text-teal-100/90'
+                              ? 'text-ds-on-primary/80'
                               : isCompleted
-                                ? 'text-teal-800 font-medium'
-                                : 'text-slate-500'
+                                ? 'text-ds-accent font-medium'
+                                : 'text-ds-muted'
                           }`}
                         >
                           {isCurrent ? 'Faol bosqich' : isCompleted ? 'Yakunlandi' : 'Ochiq'}
@@ -574,21 +574,21 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
         {/* Shu qadamda nima qilish kerak */}
         {(poraGuide || STEP_GUIDE[currentStep]) && (() => { const G = poraGuide || STEP_GUIDE[currentStep]; return (
-          <section className="rounded-2xl border-2 border-teal-600/30 bg-white px-5 py-4 grid gap-4 md:grid-cols-[1fr_auto] items-start">
+          <section className="rounded-2xl border-2 border-ds-primary/30 bg-ds-surface px-5 py-4 grid gap-4 md:grid-cols-[1fr_auto] items-start">
             <div>
-              <div className="text-lg font-bold text-slate-900">
+              <div className="text-lg font-bold text-ds-fg">
                 {currentStep}-qadam: {G.title} — nima qilasiz?
               </div>
               <ol className="mt-2 space-y-1.5">
                 {G.todo.map((t, k) => (
-                  <li key={k} className="flex gap-2.5 text-[15px] text-slate-700">
-                    <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-teal-700 text-white text-[13px] font-bold flex items-center justify-center">{k + 1}</span>
+                  <li key={k} className="flex gap-2.5 text-[15px] text-ds-fg/85">
+                    <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-ds-accent text-white text-[13px] font-bold flex items-center justify-center">{k + 1}</span>
                     <span>{t}</span>
                   </li>
                 ))}
               </ol>
             </div>
-            <div className="md:max-w-xs rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-[15px] text-red-900">
+            <div className="md:max-w-xs rounded-xl bg-ds-danger/10 border border-ds-danger/30 px-4 py-3 text-[15px] text-ds-danger">
               <div className="font-semibold">Ko‘p uchraydigan xato</div>
               <div className="mt-1">{G.mistake}</div>
             </div>
@@ -698,9 +698,9 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             type="button"
             disabled={currentStep <= 1}
             onClick={prevStepHandler}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#E8EEEC] hover:bg-[#DAE5E0] border border-[#C2CFC9] text-xs font-semibold text-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong text-xs font-semibold text-ds-fg disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-teal-800" />
+            <ArrowLeft className="w-3.5 h-3.5 text-ds-accent" />
             <span>
               {currentStep > 1
                 ? `0${currentStep - 1}. ${stepName(currentStep - 1, STEP_DEFINITIONS[currentStep - 2].shortLabel)}`
@@ -722,8 +722,8 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                   transition={{ type: 'spring', stiffness: 360, damping: 28 }}
                   className={`block h-2 rounded-full transition-colors ${
                     s.id === currentStep
-                      ? 'w-7 bg-[#0F766E]'
-                      : 'w-2 bg-[#B9C7C1] hover:bg-teal-600/60'
+                      ? 'w-7 bg-ds-primary'
+                      : 'w-2 bg-ds-surface-2 hover:bg-ds-primary/60'
                   }`}
                 />
               </button>
@@ -736,7 +736,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             type="button"
             disabled={currentStep >= 6}
             onClick={nextStepHandler}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shadow-xs"
           >
             <span>
               {currentStep < 6

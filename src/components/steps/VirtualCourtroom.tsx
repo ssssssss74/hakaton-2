@@ -25,7 +25,7 @@ interface Line {
 
 const SEATS: Record<Speaker, { name: string; sub: string; emoji: string; color: string }> = {
   sudya: { name: 'Sudya', sub: 'Raislik qiluvchi', emoji: '⚖️', color: 'from-amber-500 to-amber-700' },
-  ayblovchi: { name: 'Davlat ayblovchisi', sub: 'Siz — prokuror', emoji: '🧑‍⚖️', color: 'from-teal-600 to-teal-800' },
+  ayblovchi: { name: 'Davlat ayblovchisi', sub: 'Siz — prokuror', emoji: '🧑‍⚖️', color: 'from-ds-primary to-teal-800' },
   himoyachi: { name: 'Himoyachi', sub: 'Advokat N. Saidov', emoji: '👔', color: 'from-slate-600 to-slate-800' },
   sudlanuvchi: { name: 'Sudlanuvchi', sub: '', emoji: '🧍', color: 'from-rose-700 to-rose-900' },
 };
@@ -147,10 +147,10 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
   const shown = lines.slice(0, idx + 1);
 
   return (
-    <section className="rounded-2xl overflow-hidden border border-amber-500/30 bg-[#0E1A1B] text-slate-100 shadow-xl">
+    <section className="rounded-2xl overflow-hidden border border-amber-500/30 bg-[#151F30] text-slate-100 shadow-xl">
       <div className="px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#1B2A20] via-[#14211F] to-[#0E1A1B]">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-ds-warning/20 border border-ds-warning/50 flex items-center justify-center">
             <Gavel className="w-5 h-5 text-amber-300" />
           </div>
           <div>
@@ -196,7 +196,7 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
                 key={who}
                 animate={{ scale: active ? 1.04 : 1, opacity: idx < 0 || active ? 1 : 0.55 }}
                 transition={{ duration: 0.25 }}
-                className={`rounded-2xl p-4 text-center border ${active ? 'border-amber-300 bg-white/10 shadow-[0_0_0_3px_rgba(251,191,36,0.35)]' : 'border-white/10 bg-white/5'} ${who === 'sudya' ? 'lg:-translate-y-2' : ''}`}
+                className={`rounded-2xl p-4 text-center border ${active ? 'border-ds-warning/30 bg-white/10 shadow-[0_0_0_3px_rgba(251,191,36,0.35)]' : 'border-white/10 bg-white/5'} ${who === 'sudya' ? 'lg:-translate-y-2' : ''}`}
               >
                 <div className={`mx-auto w-16 h-16 rounded-full bg-gradient-to-br ${seat.color} flex items-center justify-center text-3xl shadow-lg`}>{seat.emoji}</div>
                 <div className="mt-2.5 font-bold text-[16px]">{seat.name}</div>
@@ -225,7 +225,7 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
                 transition={{ duration: 0.25 }}
                 className={`rounded-2xl px-5 py-4 border text-[17px] leading-relaxed ${
                   cur.tone === 'ok'
-                    ? 'bg-emerald-500/15 border-emerald-400/40'
+                    ? 'bg-ds-success/15 border-ds-success/40'
                     : cur.tone === 'bad'
                       ? 'bg-red-500/15 border-red-400/40'
                       : 'bg-white/8 border-white/15'
@@ -251,7 +251,7 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
             const said = Boolean(dec && idx >= dec.at);
             const accepted = Boolean(dec?.accepted);
             return (
-              <span key={ev.step} className={`px-2.5 py-1 rounded-lg border ${!said ? 'border-white/15 text-slate-400' : accepted ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200' : 'border-red-400/50 bg-red-500/15 text-red-200'}`}>
+              <span key={ev.step} className={`px-2.5 py-1 rounded-lg border ${!said ? 'border-white/15 text-ds-muted' : accepted ? 'border-emerald-400/50 bg-ds-success/15 text-emerald-200' : 'border-red-400/50 bg-red-500/15 text-red-200'}`}>
                 {ev.step}. {ev.short} {said ? (accepted ? '✓' : '✗') : ''}
               </span>
             );
@@ -266,7 +266,7 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             className={`mx-5 sm:mx-8 mb-5 rounded-2xl p-5 border-2 ${
-              verdict.kind === 'guilty' ? 'border-emerald-400 bg-emerald-500/15' : verdict.kind === 'back' ? 'border-amber-400 bg-amber-500/15' : 'border-red-400 bg-red-500/15'
+              verdict.kind === 'guilty' ? 'border-emerald-400 bg-ds-success/15' : verdict.kind === 'back' ? 'border-ds-warning/60 bg-amber-500/15' : 'border-ds-danger/60 bg-red-500/15'
             }`}
           >
             <div className="text-[13px] font-semibold uppercase tracking-wide text-slate-300">Hukm · maqbul dalillar: {admitted} / 5</div>
@@ -292,7 +292,7 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
           </ol>
         </details>
       )}
-      <div className="px-6 py-2 text-[12px] text-slate-400 border-t border-white/10">O‘quv simulyatsiyasi: sud tartibi soddalashtirilgan ko‘rinishda.</div>
+      <div className="px-6 py-2 text-[12px] text-ds-muted border-t border-white/10">O‘quv simulyatsiyasi: sud tartibi soddalashtirilgan ko‘rinishda.</div>
     </section>
   );
 };

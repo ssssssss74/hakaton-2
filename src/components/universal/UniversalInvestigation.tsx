@@ -84,19 +84,19 @@ const CrimePicker: React.FC<{ onPick: (s: Saved) => void }> = ({ onPick }) => {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-[#C6D1CC] bg-white p-5 sm:p-6">
-        <div className="text-[13px] font-bold uppercase tracking-wide text-teal-800">Istalgan jinoyat ishi</div>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Qaysi jinoyat bo‘yicha ish yuritasiz?</h1>
-        <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
+      <section className="rounded-2xl border border-ds-border bg-ds-surface p-5 sm:p-6">
+        <div className="text-[13px] font-bold uppercase tracking-wide text-ds-accent">Istalgan jinoyat ishi</div>
+        <h1 className="mt-1 text-2xl font-bold text-ds-fg">Qaysi jinoyat bo‘yicha ish yuritasiz?</h1>
+        <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ds-muted">
           Jinoyat turi o‘zgaradi, JPK esa o‘zgarmaydi. Moddani tanlang — keyin qaysi protsessual harakatni qachon bajarishni o‘zingiz hal qilasiz. Tartibni buzsangiz, dastur buni ko‘rsatadi.
         </p>
         <div className="mt-4 relative max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ds-muted" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Modda raqami yoki nomi: 169, firibgarlik…"
-            className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2.5 text-[15px] focus:outline-none focus:border-teal-600"
+            className="w-full rounded-xl border border-ds-border-strong pl-9 pr-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent"
           />
         </div>
       </section>
@@ -107,42 +107,42 @@ const CrimePicker: React.FC<{ onPick: (s: Saved) => void }> = ({ onPick }) => {
             key={c.key}
             type="button"
             onClick={() => onPick({ key: c.key, jk: c.jk })}
-            className="group text-left rounded-2xl border border-[#C6D1CC] bg-white p-4 hover:border-teal-600 hover:shadow-md transition-all cursor-pointer"
+            className="group text-left rounded-2xl border border-ds-border bg-ds-surface p-4 hover:border-ds-accent hover:shadow-md transition-all cursor-pointer"
           >
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center rounded-lg bg-[#0F766E] px-2.5 py-1 text-[13px] font-bold text-white">JK {c.jk}-modda</span>
-              <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-teal-700 group-hover:translate-x-0.5 transition-transform" />
+              <span className="inline-flex items-center rounded-lg bg-ds-primary px-2.5 py-1 text-[13px] font-bold text-white">JK {c.jk}-modda</span>
+              <ChevronRight className="w-5 h-5 text-ds-muted group-hover:text-ds-accent group-hover:translate-x-0.5 transition-transform" />
             </div>
-            <div className="mt-2.5 text-[17px] font-bold text-slate-900 leading-snug">{c.title}</div>
-            <p className="mt-1 text-[14px] leading-relaxed text-slate-600 line-clamp-2">{fab(c, 'Gumon qilinuvchi').replace(/^./, (x) => x.toUpperCase())}.</p>
+            <div className="mt-2.5 text-[17px] font-bold text-ds-fg leading-snug">{c.title}</div>
+            <p className="mt-1 text-[14px] leading-relaxed text-ds-muted line-clamp-2">{fab(c, 'Gumon qilinuvchi').replace(/^./, (x) => x.toUpperCase())}.</p>
           </button>
         ))}
       </section>
 
-      <section className="rounded-2xl border border-dashed border-slate-400 bg-white p-5">
-        <div className="text-[17px] font-bold text-slate-900">Boshqa modda</div>
-        <p className="mt-1 text-[14px] text-slate-600">Ro‘yxatda yo‘q bo‘lsa, moddani va voqeani o‘zingiz kiriting. Protsessual harakatlar baribir bir xil.</p>
+      <section className="rounded-2xl border border-dashed border-ds-border-strong bg-ds-surface p-5">
+        <div className="text-[17px] font-bold text-ds-fg">Boshqa modda</div>
+        <p className="mt-1 text-[14px] text-ds-muted">Ro‘yxatda yo‘q bo‘lsa, moddani va voqeani o‘zingiz kiriting. Protsessual harakatlar baribir bir xil.</p>
         <div className="mt-3 grid grid-cols-1 md:grid-cols-[140px_1fr] gap-3">
-          <input value={jk} onChange={(e) => setJk(e.target.value.replace(/\D/g, ''))} placeholder="Modda: 186" className="rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] focus:outline-none focus:border-teal-600" />
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Modda nomi" className="rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] focus:outline-none focus:border-teal-600" />
+          <input value={jk} onChange={(e) => setJk(e.target.value.replace(/\D/g, ''))} placeholder="Modda: 186" className="rounded-xl border border-ds-border-strong px-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent" />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Modda nomi" className="rounded-xl border border-ds-border-strong px-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent" />
         </div>
         <textarea
           value={fabula}
           onChange={(e) => setFabula(e.target.value)}
           rows={2}
           placeholder="Voqea qisqacha: nima qilgan (masalan: «do‘kondan tovarlarni yashirin olib chiqib ketgan»)"
-          className="mt-3 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] focus:outline-none focus:border-teal-600"
+          className="mt-3 w-full rounded-xl border border-ds-border-strong px-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent"
         />
         <button
           type="button"
           disabled={!canCustom}
           onClick={() => onPick({ key: CUSTOM_KEY, jk: jkNum, title: title.trim(), fabula: fabula.trim() })}
-          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2.5 text-[15px] font-semibold text-white cursor-pointer"
+          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2.5 text-[15px] font-semibold text-white cursor-pointer"
         >
           Shu modda bo‘yicha ishni ochish <ChevronRight className="w-4 h-4" />
         </button>
       </section>
-      <p className="text-[13px] text-slate-500">O‘quv kazuslari: ismlar va joylar o‘ylab topilgan. Modda nomlari va hujjat talablarini o‘qituvchi tekshiradi.</p>
+      <p className="text-[13px] text-ds-muted">O‘quv kazuslari: ismlar va joylar o‘ylab topilgan. Modda nomlari va hujjat talablarini o‘qituvchi tekshiradi.</p>
     </div>
   );
 };
@@ -195,28 +195,28 @@ const CaseDesk: React.FC<{
   return (
     <div className="space-y-4">
       {/* Ish sarlavhasi */}
-      <section className="rounded-2xl border border-[#C6D1CC] bg-white p-4 sm:p-5 flex flex-wrap items-start gap-4">
-        <div className="w-11 h-11 rounded-xl bg-[#0F766E] text-white grid place-items-center shrink-0">
+      <section className="rounded-2xl border border-ds-border bg-ds-surface p-4 sm:p-5 flex flex-wrap items-start gap-4">
+        <div className="w-11 h-11 rounded-xl bg-ds-primary text-white grid place-items-center shrink-0">
           <Scale className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-[240px]">
-          <div className="text-[13px] font-bold uppercase tracking-wide text-teal-800">Jinoyat ishi · JK {card.jk}-modda</div>
-          <div className="text-xl font-bold text-slate-900">{card.title}</div>
-          <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
+          <div className="text-[13px] font-bold uppercase tracking-wide text-ds-accent">Jinoyat ishi · JK {card.jk}-modda</div>
+          <div className="text-xl font-bold text-ds-fg">{card.title}</div>
+          <p className="mt-1 text-[15px] leading-relaxed text-ds-muted">
             {card.date}, {card.place}: {fab(card, 'noma’lum shaxs')}.
           </p>
         </div>
-        <button type="button" onClick={onChangeCrime} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-[14px] font-semibold text-slate-700 cursor-pointer">
+        <button type="button" onClick={onChangeCrime} className="inline-flex items-center gap-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 px-3.5 py-2 text-[14px] font-semibold text-ds-fg/85 cursor-pointer">
           <ArrowLeft className="w-4 h-4" /> Moddalar ro‘yxatiga
         </button>
       </section>
 
       <div className="space-y-4">
         {/* Harakatlar katalogi */}
-        <section className="rounded-2xl border border-[#C6D1CC] bg-white p-3 sm:p-4">
+        <section className="rounded-2xl border border-ds-border bg-ds-surface p-3 sm:p-4">
           <div className="px-2 pt-1 pb-2">
-            <div className="text-[16px] font-bold text-slate-900">Keyingi harakatni tanlang</div>
-            <div className="text-[13px] text-slate-500">JPK bo‘yicha protsessual harakatlar</div>
+            <div className="text-[16px] font-bold text-ds-fg">Keyingi harakatni tanlang</div>
+            <div className="text-[13px] text-ds-muted">JPK bo‘yicha protsessual harakatlar</div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-x-3">
           {GROUPS.map((g) => {
@@ -224,7 +224,7 @@ const CaseDesk: React.FC<{
             if (!items.length) return null;
             return (
               <div key={g} className="mt-2">
-                <div className="px-2 py-1 text-[12px] font-bold uppercase tracking-wide text-slate-500">{g}</div>
+                <div className="px-2 py-1 text-[12px] font-bold uppercase tracking-wide text-ds-muted">{g}</div>
                 {items.map((a) => {
                   const d = docOf(a.id);
                   const miss = missingNeeds(a);
@@ -236,7 +236,7 @@ const CaseDesk: React.FC<{
                       type="button"
                       onClick={() => go(a.id)}
                       className={`w-full text-left rounded-xl px-2.5 py-2 mb-0.5 flex items-start gap-2.5 cursor-pointer transition-colors ${
-                        active ? 'bg-[#0F766E] text-white' : 'hover:bg-slate-100 text-slate-800'
+                        active ? 'bg-ds-primary text-white' : 'hover:bg-ds-surface-2 text-ds-fg'
                       }`}
                     >
                       <span className="mt-0.5 shrink-0">
@@ -248,7 +248,7 @@ const CaseDesk: React.FC<{
                       </span>
                       <span className="min-w-0">
                         <span className="block text-[14px] font-semibold leading-snug">{a.title}</span>
-                        <span className={`block text-[12px] leading-snug ${active ? 'text-teal-50' : miss.length && !d?.accepted ? 'text-amber-700' : 'text-slate-500'}`}>
+                        <span className={`block text-[12px] leading-snug ${active ? 'text-ds-on-primary/80' : miss.length && !d?.accepted ? 'text-amber-700' : 'text-slate-500'}`}>
                           {d?.accepted ? (viol ? 'Bajarildi · tartib buzilgan' : 'Bajarildi') : d?.submittedAt ? 'Qaytarildi — tuzating' : miss.length ? `Avval: ${NEED_TEXT[miss[0]]}` : a.hint}
                         </span>
                       </span>
@@ -264,43 +264,43 @@ const CaseDesk: React.FC<{
         {/* Hujjat */}
         <div className="space-y-4 min-w-0">
           {curMissing.length > 0 && !docOf(current.id)?.accepted && (
-            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-              <div className="text-[15px] leading-relaxed text-amber-950">
+            <div className="rounded-2xl border border-ds-warning/30 bg-ds-warning/10 p-4 flex gap-3">
+              <AlertTriangle className="w-5 h-5 text-ds-warning shrink-0 mt-0.5" />
+              <div className="text-[15px] leading-relaxed text-ds-warning">
                 <b>JPK tartibi:</b> «{current.title}» {curMissing.map((n) => NEED_TEXT[n]).join(' va ')} bajariladi. Hozir yozsangiz, ish jildida protsessual buzilish sifatida qayd etiladi va prokuror ishni qaytaradi.
               </div>
             </div>
           )}
-          <section id="uni-doc" className="rounded-2xl border border-[#C6D1CC] bg-white overflow-hidden scroll-mt-24">
-            <div className="px-4 sm:px-5 py-3 border-b border-slate-200 bg-[#F4F7F6] flex flex-wrap items-center justify-between gap-2">
+          <section id="uni-doc" className="rounded-2xl border border-ds-border bg-ds-surface overflow-hidden scroll-mt-24">
+            <div className="px-4 sm:px-5 py-3 border-b border-ds-border bg-ds-surface-2 flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 disabled={!prevA}
                 onClick={() => prevA && go(prevA.id)}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-slate-700 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-ds-fg/85 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" /> {prevA ? prevA.title : 'Oldingi harakat'}
               </button>
-              <span className="text-[13px] font-semibold text-slate-500">
+              <span className="text-[13px] font-semibold text-ds-muted">
                 {idx + 1} / {actions.length}
               </span>
               <button
                 type="button"
                 disabled={!nextA}
                 onClick={() => nextA && go(nextA.id)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-white cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-white cursor-pointer"
               >
                 {nextA ? nextA.title : 'Keyingi harakat'} <ArrowRight className="w-4 h-4" />
               </button>
             </div>
-            <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200">
-              <div className="text-[13px] font-bold uppercase tracking-wide text-teal-800">Tergovchi · {current.group}</div>
-              <div className="text-[18px] font-bold text-slate-900">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-ds-border">
+              <div className="text-[13px] font-bold uppercase tracking-wide text-ds-accent">Tergovchi · {current.group}</div>
+              <div className="text-[18px] font-bold text-ds-fg">
                 {current.docSubtitle} {current.docTitle.toLowerCase()}
               </div>
-              <div className="text-[14px] text-slate-600 mt-0.5">{current.brief(card)}</div>
+              <div className="text-[14px] text-ds-muted mt-0.5">{current.brief(card)}</div>
             </div>
-            <div className="bg-[#F4F7F6] p-3 sm:p-4">
+            <div className="bg-ds-surface-2 p-3 sm:p-4">
               <DocumentEditor
                 key={task.id}
                 task={task}
@@ -326,11 +326,11 @@ const CaseDesk: React.FC<{
           </section>
 
           {/* Ish jildi */}
-          <section className="rounded-2xl border border-[#C6D1CC] bg-white p-4 sm:p-5">
+          <section className="rounded-2xl border border-ds-border bg-ds-surface p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-[17px] font-bold text-slate-900">Ish jildi</div>
-                <div className="text-[14px] text-slate-600">Qabul qilingan hujjatlar bajarilgan tartibida</div>
+                <div className="text-[17px] font-bold text-ds-fg">Ish jildi</div>
+                <div className="text-[14px] text-ds-muted">Qabul qilingan hujjatlar bajarilgan tartibida</div>
               </div>
               <button
                 type="button"
@@ -341,20 +341,20 @@ const CaseDesk: React.FC<{
               </button>
             </div>
             {done.length === 0 ? (
-              <p className="mt-3 text-[15px] text-slate-500">Hali hujjat yo‘q. Odatda ish xabarni ro‘yxatga olishdan boshlanadi.</p>
+              <p className="mt-3 text-[15px] text-ds-muted">Hali hujjat yo‘q. Odatda ish xabarni ro‘yxatga olishdan boshlanadi.</p>
             ) : (
               <ol className="mt-3 space-y-1.5">
                 {done.map((d, i) => {
                   const v = violations.filter((x) => x.action === d.id);
                   return (
                     <li key={d.id} className="flex items-start gap-2.5 text-[15px]">
-                      <span className={`mt-0.5 w-6 h-6 shrink-0 rounded-full grid place-items-center text-[12px] font-bold ${v.length ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{i + 1}</span>
+                      <span className={`mt-0.5 w-6 h-6 shrink-0 rounded-full grid place-items-center text-[12px] font-bold ${v.length ? 'bg-ds-warning/15 text-ds-warning' : 'bg-ds-success/15 text-ds-success'}`}>{i + 1}</span>
                       <span>
-                        <button type="button" onClick={() => go(d.id)} className="font-semibold text-slate-900 hover:underline cursor-pointer">
+                        <button type="button" onClick={() => go(d.id)} className="font-semibold text-ds-fg hover:underline cursor-pointer">
                           {ACTION_BY_ID[d.id].title}
                         </button>
                         {v.map((x, k) => (
-                          <span key={k} className="block text-[14px] text-amber-800">⚠ {x.text}</span>
+                          <span key={k} className="block text-[14px] text-ds-warning">⚠ {x.text}</span>
                         ))}
                       </span>
                     </li>
@@ -363,16 +363,16 @@ const CaseDesk: React.FC<{
               </ol>
             )}
             {violations.filter((v) => !done.some((d) => d.id === v.action)).map((v, k) => (
-              <p key={k} className="mt-2 text-[14px] text-amber-800">⚠ {v.text}</p>
+              <p key={k} className="mt-2 text-[14px] text-ds-warning">⚠ {v.text}</p>
             ))}
 
             {verdict && (
-              <div className={`mt-4 rounded-xl border p-4 ${finalOk ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50'}`}>
+              <div className={`mt-4 rounded-xl border p-4 ${finalOk ? 'border-ds-success/30 bg-ds-success/10' : 'border-ds-danger/30 bg-ds-danger/10'}`}>
                 <div className={`text-[16px] font-bold ${finalOk ? 'text-emerald-900' : 'text-rose-900'}`}>
                   {finalOk ? 'Prokuror ayblov xulosasini tasdiqladi — ish sudga yuboriladi' : 'Prokuror ishni qo‘shimcha tergovga qaytardi'}
                 </div>
                 {!finalOk && (
-                  <ul className="mt-2 space-y-1 text-[15px] text-rose-900">
+                  <ul className="mt-2 space-y-1 text-[15px] text-ds-danger">
                     {required.filter((r) => !has(r)).map((r) => (
                       <li key={r}>• Ishda «{ACTION_BY_ID[r].title}» hujjati yo‘q yoki qabul qilinmagan.</li>
                     ))}
@@ -381,7 +381,7 @@ const CaseDesk: React.FC<{
                     ))}
                   </ul>
                 )}
-                {finalOk && <p className="mt-1 text-[15px] text-emerald-900">Barcha hujjatlar JPK tartibida tuzilgan, dalillar maqbul. Ayblov JK {card.jk}-moddasi bo‘yicha qo‘llab-quvvatlanadi.</p>}
+                {finalOk && <p className="mt-1 text-[15px] text-ds-success">Barcha hujjatlar JPK tartibida tuzilgan, dalillar maqbul. Ayblov JK {card.jk}-moddasi bo‘yicha qo‘llab-quvvatlanadi.</p>}
               </div>
             )}
           </section>

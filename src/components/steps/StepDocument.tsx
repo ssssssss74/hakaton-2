@@ -74,33 +74,34 @@ export const StepDocument: React.FC<StepDocumentProps> = ({ step, studentName, a
         const Icon = isProsecutor ? ShieldCheck : FileSignature;
         const status = doc?.submittedAt
           ? doc.accepted
-            ? { text: `Qabul qilindi · ${doc.score}%`, cls: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
-            : { text: `Qayta ishlashga qaytarildi · ${doc.score}%`, cls: 'bg-red-50 text-red-900 border-red-200' }
+            ? { text: `Qabul qilindi · ${doc.score}%`, cls: 'bg-ds-success/15 text-ds-success border-ds-success/30' }
+            : { text: `Qayta ishlashga qaytarildi · ${doc.score}%`, cls: 'bg-ds-danger/10 text-ds-danger border-ds-danger/30' }
           : doc?.text
-            ? { text: 'Qoralama saqlangan', cls: 'bg-amber-50 text-amber-900 border-amber-300' }
-            : { text: 'Hali yozilmagan', cls: 'bg-slate-100 text-slate-700 border-slate-300' };
+            ? { text: 'Qoralama saqlangan', cls: 'bg-ds-warning/10 text-ds-warning border-ds-warning/30' }
+            : { text: 'Hali yozilmagan', cls: 'bg-ds-surface-2 text-ds-fg/85 border-ds-border-strong' };
         return (
           <section
             key={t.id}
-            className={`rounded-2xl border-2 overflow-hidden ${isProsecutor ? 'border-amber-500/40' : 'border-teal-600/35'}`}
+            data-theme="light"
+            className={`rounded-2xl border-2 overflow-hidden bg-ds-surface text-ds-fg ${isProsecutor ? 'border-amber-500/40' : 'border-ds-primary/35'}`}
           >
             <div
               className={`px-5 py-4 flex flex-wrap items-center justify-between gap-3 ${
-                isProsecutor ? 'bg-gradient-to-r from-amber-50 to-white' : 'bg-gradient-to-r from-teal-50 to-white'
+                isProsecutor ? 'bg-gradient-to-r from-amber-50 to-white' : 'bg-gradient-to-r from-blue-50 to-white'
               }`}
             >
               <div className="flex items-start gap-3.5 min-w-0">
-                <div className={`w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 ${isProsecutor ? 'bg-amber-600' : 'bg-teal-700'}`}>
+                <div className={`w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 ${isProsecutor ? 'bg-amber-600' : 'bg-ds-accent'}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold uppercase tracking-wide text-slate-500">{spec.roleLabel} · ish stoli</div>
-                  <div className="text-lg font-bold text-slate-900">
+                  <div className="text-[13px] font-semibold uppercase tracking-wide text-ds-muted">{spec.roleLabel} · ish stoli</div>
+                  <div className="text-lg font-bold text-ds-fg">
                     {isProsecutor
                       ? 'Ayblov xulosasini tekshiring va prokuror qarorini yozing'
                       : `${t.docSubtitle} ${t.docTitle.toLowerCase()}`}
                   </div>
-                  <div className="text-[15px] text-slate-600 mt-0.5">
+                  <div className="text-[15px] text-ds-muted mt-0.5">
                     {isProsecutor
                       ? 'Tergovchi yozgan xulosani o‘qing: tasdiqlab sudga yuborasiz yoki kamchilik bilan qaytarasiz.'
                       : 'Variant yo‘q — hujjatni real ishdagidek o‘zingiz yozasiz. Dastur nima yetishmayotganini ko‘rsatadi.'}
@@ -112,7 +113,7 @@ export const StepDocument: React.FC<StepDocumentProps> = ({ step, studentName, a
                 {status.text}
               </span>
             </div>
-            <div className="bg-[#F4F7F6] p-4 sm:p-5 border-t border-slate-200">
+            <div className="bg-ds-surface-2 p-4 sm:p-5 border-t border-ds-border">
               <DocumentEditor
                 task={t}
                 doc={doc}

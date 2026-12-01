@@ -70,7 +70,7 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
   return (
     <div className="space-y-6">
-      <React.Suspense fallback={<div className="surface-card rounded-2xl h-[420px] flex items-center justify-center text-slate-600">3D sahna yuklanmoqda…</div>}>
+      <React.Suspense fallback={<div className="surface-card rounded-2xl h-[420px] flex items-center justify-center text-ds-muted">3D sahna yuklanmoqda…</div>}>
       <ThreeDSceneViewer
         pinnedClues={state.pinnedClueIds}
         onTogglePinClue={onToggleClue}
@@ -81,10 +81,10 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
       {/* Murakkab qism: yig'ib qo'yilgan, xohlagan odam ochib ko'radi */}
       <details className="surface-card rounded-2xl group">
-        <summary className="cursor-pointer select-none px-6 py-4 text-base font-semibold text-slate-800 flex items-center justify-between">
+        <summary className="cursor-pointer select-none px-6 py-4 text-base font-semibold text-ds-fg flex items-center justify-between">
           <span>Qo‘shimcha: pul va xabarlar izini kuzatish (murakkab daraja)</span>
-          <span className="text-sm font-normal text-teal-800 group-open:hidden">Ochish ▾</span>
-          <span className="text-sm font-normal text-teal-800 hidden group-open:inline">Yopish ▴</span>
+          <span className="text-sm font-normal text-ds-accent group-open:hidden">Ochish ▾</span>
+          <span className="text-sm font-normal text-ds-accent hidden group-open:inline">Yopish ▴</span>
         </summary>
         <div className="p-3 pt-0">
       <CyberTraceGraph
@@ -108,10 +108,10 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
         <div className="xl:col-span-7 surface-card rounded-2xl p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-[#0F172A]">
+              <h2 className="text-lg font-bold text-ds-fg">
                 2-bosqich: Raqamli dalillar tahlili
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-ds-muted mt-0.5">
                 3 ta raqamli manbani o‘rganib, gumonlanuvchi versiyasini fosh etuvchi 3 ta hal qiluvchi dalilni doskaga mahkamlang.
               </p>
             </div>
@@ -119,7 +119,7 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
           {/* Interactive Segmented Tabs with Smooth Spring Indicator */}
           <LayoutGroup id="step2-evidence-tabs">
-            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E5EBE8] border border-[#C6D1CC] rounded-xl">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-ds-surface-2 border border-ds-border rounded-xl">
               {(
                 [
                   { id: 'bank', label: 'Bank ko‘chirmasi', Icon: Landmark },
@@ -135,19 +135,19 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                     type="button"
                     onClick={() => setActiveTab(id)}
                     className={`relative flex-1 min-w-[125px] inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                      isActive ? 'text-white' : 'text-slate-700 hover:text-slate-950'
+                      isActive ? 'text-white' : 'text-ds-fg/85 hover:text-ds-fg'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="step2EvidenceTabBg"
                         transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-[#0F766E] shadow-xs"
+                        className="absolute inset-0 rounded-lg bg-ds-primary shadow-xs"
                       />
                     )}
                     <Icon
                       className={`relative z-10 w-3.5 h-3.5 shrink-0 ${
-                        isActive ? 'text-teal-100' : id === 'passports' ? 'text-amber-600' : 'text-teal-800'
+                        isActive ? 'text-ds-on-primary/80' : id === 'passports' ? 'text-amber-600' : 'text-ds-accent'
                       }`}
                     />
                     <span className="relative z-10">{label}</span>
@@ -167,9 +167,9 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
             >
           {/* Tab 1: Bank Transactions */}
           {activeTab === 'bank' && (
-            <div className="overflow-x-auto border border-[#C6D1CC] rounded-xl">
+            <div className="overflow-x-auto border border-ds-border rounded-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#E6ECE9] border-b border-[#C6D1CC] text-slate-700">
+                <thead className="bg-ds-surface-2 border-b border-ds-border text-ds-fg/85">
                   <tr>
                     <th className="py-2.5 px-3 font-semibold">Vaqt</th>
                     <th className="py-2.5 px-3 font-semibold">Yo‘nalish / Karta</th>
@@ -177,18 +177,18 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                     <th className="py-2.5 px-3 font-semibold">Izoh</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-ds-border">
                   {BANK_TRANSACTIONS.map((tx) => (
                     <tr
                       key={tx.id}
-                      className={tx.suspicious ? 'bg-red-50/55' : 'bg-[#F4F6F5]'}
+                      className={tx.suspicious ? 'bg-red-50/55' : 'bg-ds-surface-2'}
                     >
-                      <td className="py-3 px-3 font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-3 font-mono tabular-nums text-ds-fg/85 whitespace-nowrap">
                         {tx.time}
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-mono text-slate-800">{tx.fromCard}</div>
-                        <div className="font-mono text-slate-500">→ {tx.toCard}</div>
+                        <div className="font-mono text-ds-fg">{tx.fromCard}</div>
+                        <div className="font-mono text-ds-muted">→ {tx.toCard}</div>
                       </td>
                       <td
                         className={`py-3 px-3 font-mono font-semibold text-right tabular-nums whitespace-nowrap ${
@@ -197,7 +197,7 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                       >
                         {tx.amount}
                       </td>
-                      <td className="py-3 px-3 text-slate-600">{tx.note}</td>
+                      <td className="py-3 px-3 text-ds-muted">{tx.note}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -207,9 +207,9 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
           {/* Tab 2: Telegram / SMS Chat Mockup */}
           {activeTab === 'chat' && (
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
-              <div className="pb-2.5 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                <span className="font-semibold text-[#0F172A]">
+            <div className="bg-ds-surface-2 border border-ds-border rounded-lg p-4 space-y-3">
+              <div className="pb-2.5 border-b border-ds-border flex items-center justify-between text-xs text-ds-muted">
+                <span className="font-semibold text-ds-fg">
                   Yozishma skrinshoti (Jabrlanuvchi qurilmasidan olingan)
                 </span>
                 <span className="font-mono">19.11.2026</span>
@@ -225,16 +225,16 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                     <div
                       className={`max-w-[85%] rounded-lg p-3 text-xs leading-relaxed border ${
                         m.sender === 'system'
-                          ? 'bg-amber-50 border-amber-200 text-amber-950 w-full max-w-full'
+                          ? 'bg-ds-warning/10 border-ds-warning/30 text-ds-warning w-full max-w-full'
                           : m.sender === 'victim'
-                            ? 'bg-blue-50 border-blue-200 text-slate-900'
+                            ? 'bg-blue-50 border-blue-200 text-ds-fg'
                             : m.highlight
-                              ? 'bg-red-50 border-red-200 text-slate-900'
-                              : 'bg-white border-slate-200 text-slate-800'
+                              ? 'bg-ds-danger/10 border-ds-danger/30 text-ds-fg'
+                              : 'bg-ds-surface border-ds-border text-ds-fg'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-4 mb-1 text-[11px] text-slate-500">
-                        <span className="font-semibold text-slate-700">{m.author}</span>
+                      <div className="flex items-center justify-between gap-4 mb-1 text-[11px] text-ds-muted">
+                        <span className="font-semibold text-ds-fg/85">{m.author}</span>
                         <span className="font-mono tabular-nums">{m.time}</span>
                       </div>
                       <div>{m.text}</div>
@@ -247,9 +247,9 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
           {/* Tab 3: Telecom Billing / IP Logs */}
           {activeTab === 'billing' && (
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+            <div className="overflow-x-auto border border-ds-border rounded-lg">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <thead className="bg-ds-surface-2 border-b border-ds-border text-ds-muted">
                   <tr>
                     <th className="py-2.5 px-3 font-semibold">Vaqt</th>
                     <th className="py-2.5 px-3 font-semibold">IMEI / IP manzil</th>
@@ -257,21 +257,21 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                     <th className="py-2.5 px-3 font-semibold">Harakat</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-ds-border">
                   {TELECOM_BILLING_LOGS.map((log, idx) => (
                     <tr
                       key={idx}
-                      className={log.suspicious ? 'bg-amber-50/55' : 'bg-[#F4F6F5]'}
+                      className={log.suspicious ? 'bg-amber-50/55' : 'bg-ds-surface-2'}
                     >
-                      <td className="py-3 px-3 font-mono tabular-nums whitespace-nowrap text-slate-700">
+                      <td className="py-3 px-3 font-mono tabular-nums whitespace-nowrap text-ds-fg/85">
                         {log.time}
                       </td>
-                      <td className="py-3 px-3 font-mono text-slate-800">
+                      <td className="py-3 px-3 font-mono text-ds-fg">
                         <div>{log.imei}</div>
-                        <div className="text-slate-500">{log.ip}</div>
+                        <div className="text-ds-muted">{log.ip}</div>
                       </td>
-                      <td className="py-3 px-3 text-slate-700">{log.tower}</td>
-                      <td className="py-3 px-3 text-slate-600">{log.activity}</td>
+                      <td className="py-3 px-3 text-ds-fg/85">{log.tower}</td>
+                      <td className="py-3 px-3 text-ds-muted">{log.activity}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -311,16 +311,16 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
         {/* Right: Interactive Dalillar doskasi */}
         <div className="xl:col-span-5 surface-card rounded-2xl p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-ds-border">
             <div>
-              <h3 className="text-base font-bold text-[#0F172A]">
+              <h3 className="text-base font-bold text-ds-fg">
                 «Dalillar doskasi»
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-ds-muted mt-0.5">
                 Faqat ishga bevosita aloqador 3 ta asosiy dalilni tanlab mahkamlang
               </p>
             </div>
-            <span className="font-mono text-xs font-semibold tabular-nums text-teal-800">
+            <span className="font-mono text-xs font-semibold tabular-nums text-ds-accent">
               {state.pinnedClueIds.length} / 3 tanlandi
             </span>
           </div>
@@ -339,8 +339,8 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                   className={`p-3.5 rounded-xl border transition-colors ${
                     pinned
-                      ? 'bg-[#DCEEE7] border-[#0F766E] shadow-xs'
-                      : 'bg-[#F5F7F6] border-[#C6D1CC] hover:border-teal-600/60 hover:bg-[#EAF1EE]'
+                      ? 'bg-ds-surface-2 border-ds-primary shadow-xs'
+                      : 'bg-ds-surface-2 border-ds-border hover:border-ds-primary/60 hover:bg-ds-surface-2'
                   }`}
                 >
                   <div
@@ -348,19 +348,19 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                     className="cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[11px] font-medium text-slate-600">
+                      <span className="text-[11px] font-medium text-ds-muted">
                         {clue.sourceLabel} · {clue.jpkNote}
                       </span>
                       <Pin
                         className={`w-4 h-4 shrink-0 transition-transform ${
-                          pinned ? 'text-[#0F766E] fill-[#0F766E] -rotate-12' : 'text-slate-400'
+                          pinned ? 'text-ds-accent fill-[#0F766E] -rotate-12' : 'text-slate-400'
                         }`}
                       />
                     </div>
-                    <div className="mt-1 text-xs font-semibold text-[#0F172A] leading-snug">
+                    <div className="mt-1 text-xs font-semibold text-ds-fg leading-snug">
                       {clue.title}
                     </div>
-                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                    <p className="mt-1 text-xs text-ds-muted leading-relaxed">
                       {clue.detail}
                     </p>
                   </div>
@@ -375,21 +375,21 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                           e.stopPropagation();
                           handleVerifyHash(clue.id, clue.title + clue.detail);
                         }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E5ECE9] hover:bg-[#D7E4DF] text-slate-800 font-mono transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ds-surface-2 hover:bg-ds-surface-2 text-ds-fg font-mono transition-colors cursor-pointer"
                       >
-                        <Shield className="w-3 h-3 text-teal-800" />
+                        <Shield className="w-3 h-3 text-ds-accent" />
                         <span>{isVerifying ? 'Tekshirilmoqda...' : 'Dalil o‘zgarmaganini tekshirish'}</span>
                       </button>
                     ) : (
                       <div className="flex flex-col gap-0.5 w-full">
-                        <div className="flex items-center justify-between font-mono text-emerald-800">
+                        <div className="flex items-center justify-between font-mono text-ds-success">
                           <span className="flex items-center gap-1 font-semibold">
-                            <CheckCircle2 className="w-3 h-3 text-teal-700" />
+                            <CheckCircle2 className="w-3 h-3 text-ds-accent" />
                             <span>SHA-256 Butunlik tasdiqlandi (JPK 95¹-m)</span>
                           </span>
-                          <span className="text-[9px] text-slate-600">O‘zgarmagan</span>
+                          <span className="text-[9px] text-ds-muted">O‘zgarmagan</span>
                         </div>
-                        <div className="font-mono text-[9px] text-slate-600 truncate bg-[#F4F6F5] px-1.5 py-0.5 rounded border border-[#C6D1CC]">
+                        <div className="font-mono text-[9px] text-ds-muted truncate bg-ds-surface-2 px-1.5 py-0.5 rounded border border-ds-border">
                           {hash}
                         </div>
                       </div>
@@ -402,32 +402,32 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
           {pinned3DForensicItems.length > 0 && (
             <div className="space-y-2 pt-1">
-              <div className="text-[11px] font-semibold text-amber-800 uppercase tracking-wide">
+              <div className="text-[11px] font-semibold text-ds-warning uppercase tracking-wide">
                 3D Hodisa joyidan biriktirilgan ashyoviy dalillar ({pinned3DForensicItems.length} ta)
               </div>
               {pinned3DForensicItems.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3.5 rounded-lg border bg-amber-50/75 border-amber-300 space-y-1.5"
+                  className="p-3.5 rounded-lg border bg-amber-50/75 border-ds-warning/30 space-y-1.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[11px] font-mono font-semibold text-amber-900">
+                    <span className="text-[11px] font-mono font-semibold text-ds-warning">
                       {item.category} · {item.expertiseReport?.reportNumber ?? item.id}
                     </span>
                     <button
                       type="button"
                       onClick={() => onToggleClue(item.id)}
                       title="Doskadan olib tashlash"
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-900 hover:text-red-700 cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-ds-warning hover:text-red-700 cursor-pointer shrink-0"
                     >
-                      <Pin className="w-3.5 h-3.5 text-amber-700 fill-amber-700" />
+                      <Pin className="w-3.5 h-3.5 text-ds-warning fill-amber-700" />
                     </button>
                   </div>
-                  <div className="text-xs font-bold text-[#0F172A] leading-snug">
+                  <div className="text-xs font-bold text-ds-fg leading-snug">
                     {item.title}
                   </div>
-                  <p className="text-xs text-slate-700 leading-relaxed">{item.desc}</p>
-                  <div className="text-[10px] font-mono text-slate-600 pt-1 border-t border-amber-200/80 flex items-center justify-between gap-2">
+                  <p className="text-xs text-ds-fg/85 leading-relaxed">{item.desc}</p>
+                  <div className="text-[10px] font-mono text-ds-muted pt-1 border-t border-amber-200/80 flex items-center justify-between gap-2">
                     <span>{item.jpkRef}</span>
                     <span className="truncate max-w-[160px]">SHA-256: {item.hash.slice(0, 14)}…</span>
                   </div>
@@ -442,8 +442,8 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
               <div
                 className={`p-3.5 rounded-lg border text-xs flex items-start gap-2.5 ${
                   criticalSelectedCount === 3 && distractorSelectedCount === 0
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : 'bg-amber-50 border-amber-200 text-amber-950'
+                    ? 'bg-ds-success/10 border-ds-success/30 text-ds-success'
+                    : 'bg-ds-warning/10 border-ds-warning/30 text-ds-warning'
                 }`}
               >
                 {criticalSelectedCount === 3 && distractorSelectedCount === 0 ? (
@@ -473,8 +473,8 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                   onClick={onCompleteStep2}
                   className={`w-full py-2.5 px-4 text-xs font-semibold rounded-xl transition-colors ${
                     state.pinnedClueIds.length > 0
-                      ? 'bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer shadow-xs'
-                      : 'bg-[#DCE3E0] text-slate-500 cursor-not-allowed'
+                      ? 'bg-ds-primary hover:bg-ds-primary-hover text-white cursor-pointer shadow-xs'
+                      : 'bg-ds-surface-2 text-ds-muted cursor-not-allowed'
                   }`}
                 >
                   Tanlangan dalillarni saqlash va davom etish
@@ -485,7 +485,7 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={onNextStep}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer shadow-xs"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white cursor-pointer shadow-xs"
                 >
                   <span>3-bosqich: Idoralararo so‘rovlar va Qaror</span>
                   <ArrowRight className="w-4 h-4" />

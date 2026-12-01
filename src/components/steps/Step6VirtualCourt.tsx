@@ -112,16 +112,16 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
       {/* Virtual sud majlisi: talaba yozgan hujjatlar sudda dalil sifatida */}
       <VirtualCourtroom state={state} />
 
-      <details className="group rounded-2xl border border-[#C6D1CC] bg-[#EEF1EF]">
-        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-slate-800 flex items-center justify-between">
+      <details className="group rounded-2xl border border-ds-border bg-ds-surface-2">
+        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-ds-fg flex items-center justify-between">
           <span>Qo‘shimcha: sudya savollariga yozma javob berish va xatolar xaritasi</span>
-          <span className="text-sm font-normal text-teal-800 group-open:hidden">Ochish ▾</span>
-          <span className="text-sm font-normal text-teal-800 hidden group-open:inline">Yopish ▴</span>
+          <span className="text-sm font-normal text-ds-accent group-open:hidden">Ochish ▾</span>
+          <span className="text-sm font-normal text-ds-accent hidden group-open:inline">Yopish ▴</span>
         </summary>
         <div className="space-y-6 p-4 pt-0">
       {/* Cinematic Virtual Courtroom Header Banner */}
-      <section className="rounded-2xl overflow-hidden bg-[#102021] border border-teal-500/30 shadow-xl">
-        <div className="relative bg-[#0D1A1B] text-slate-100 border-b border-teal-500/20 overflow-hidden">
+      <section data-theme="dark" className="rounded-2xl overflow-hidden bg-[#151F30] border border-ds-accent/30 shadow-xl">
+        <div data-theme="dark" className="relative bg-[#090E18] text-slate-100 border-b border-ds-accent/20 overflow-hidden">
           {!courtImgFailed ? (
             <img
               src={VISUAL_ASSETS.courtroomGavel}
@@ -131,14 +131,14 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0F2423] via-[#153533] to-[#0F2423]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#151F30] via-[#151F30] to-[#151F30]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0D1A1B]/95 via-[#0F2122]/85 to-[#0F2122]/65" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#090E18]/95 via-[#151F30]/85 to-[#151F30]/65" />
 
           <div className="relative z-10 px-6 py-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div
-                className={`w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center shrink-0 transition-transform ${
+                className={`w-11 h-11 rounded-xl bg-ds-warning/20 border border-ds-warning/50 flex items-center justify-center shrink-0 transition-transform ${
                   gavelRippling ? 'scale-125 -rotate-12 bg-amber-400/40' : ''
                 }`}
               >
@@ -161,16 +161,16 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPrintModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ds-success hover:bg-ds-success text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Rasmiy Bayonnoma va QR-Sertifikatni PDF / Chop etish</span>
               </button>
-              <button
+              <button data-theme="dark"
                 type="button"
                 onClick={triggerGavelSound}
                 title="Sudya bolg‘achasi zarbasi ovozini tinglash"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-400/45 bg-slate-900/90 hover:bg-slate-800 text-xs font-semibold text-amber-200 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-ds-warning/45 bg-[#090E18]/90 hover:bg-[#151F30] text-xs font-semibold text-amber-200 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Gavel className="w-3.5 h-3.5 text-amber-400" />
                 <span>Bolg‘acha zarbasi</span>
@@ -182,9 +182,9 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
         {/* 3-COLUMN CINEMATIC COURTROOM STAGE */}
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
           {/* LEFT COLUMN: PROKUROR (4-BANDLI CHECKLIST) */}
-          <div className="bg-[#0D172B] border border-cyan-500/25 rounded-xl p-4 flex flex-col justify-between gap-4">
+          <div data-theme="dark" className="bg-[#090E18] border border-ds-accent/25 rounded-xl p-4 flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#1E2C40]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
                   <span className="text-xs font-bold text-slate-100">
@@ -202,19 +202,19 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                 {prosecutorChecklist.slice(0, 4).map((item, idx) => {
                   const checked = state.prosecutorReview.checklist.includes(item.id);
                   return (
-                    <div
+                    <div data-theme="dark"
                       key={item.id}
                       className={`p-2.5 rounded-lg border text-xs flex items-start gap-2 ${
                         checked
-                          ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-100'
-                          : 'bg-[#070E1C] border-slate-800 text-slate-200'
+                          ? 'bg-[#151F30]/40 border-ds-success/40 text-emerald-100'
+                          : 'bg-[#090E18] border-[#1E2C40] text-slate-200'
                       }`}
                     >
-                      <span
+                      <span data-theme="dark"
                         className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                           checked
-                            ? 'bg-emerald-500/25 text-emerald-300'
-                            : 'bg-slate-800 text-slate-300'
+                            ? 'bg-ds-success/25 text-emerald-300'
+                            : 'bg-[#151F30] text-slate-300'
                         }`}
                       >
                         0{idx + 1}
@@ -231,7 +231,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               </div>
             </div>
 
-            <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+            <div className="pt-2.5 border-t border-[#1E2C40] flex items-center justify-between text-xs">
               <span className="text-slate-300">Prokuror tasdig‘i:</span>
               <span
                 className={`font-mono font-semibold ${
@@ -248,9 +248,9 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
           </div>
 
           {/* CENTER COLUMN: SUDYA + PROOF LEVEL METER + VERDICT STAMP */}
-          <div className="bg-[#0F1B33] border border-amber-400/40 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div data-theme="dark" className="bg-[#090E18] border border-ds-warning/40 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4">
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#1E2C40]">
                 <div className="flex items-center gap-2">
                   <Scale className="w-4 h-4 text-amber-400 shrink-0" />
                   <span className="text-xs font-bold text-slate-100">
@@ -261,7 +261,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               </div>
 
               {/* Dalillar Isbotlanganlik Darajasi (0-100%) */}
-              <div className="bg-[#070E1C] border border-slate-800 rounded-xl p-3.5 space-y-2">
+              <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-xl p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-200">
                     Dalillar Isbotlanganlik Darajasi
@@ -278,7 +278,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                     {proofLevel}%
                   </span>
                 </div>
-                <div className="h-2.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div data-theme="dark" className="h-2.5 w-full bg-[#151F30] rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${proofLevel}%` }}
@@ -288,7 +288,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                         ? 'bg-gradient-to-r from-teal-400 to-emerald-400'
                         : proofLevel >= 50
                           ? 'bg-gradient-to-r from-amber-500 to-amber-300'
-                          : 'bg-gradient-to-r from-red-600 to-red-400'
+                          : 'bg-gradient-to-r from-ds-danger to-red-400'
                     }`}
                   />
                 </div>
@@ -301,7 +301,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
 
               {/* Hearing Start / Defense Form / Verdict with Stamp */}
               {!courtSession.challengeLoaded ? (
-                <div className="py-5 text-center space-y-3 bg-[#070E1C] border border-slate-800 rounded-xl p-4">
+                <div data-theme="dark" className="py-5 text-center space-y-3 bg-[#090E18] border border-[#1E2C40] rounded-xl p-4">
                   <p className="text-xs text-slate-200 leading-relaxed">
                     Sud majlisini ochish uchun quyidagi tugmani bosing — Himoyachi sizning 1–5-bosqichlardagi harakatlaringiz asosida JPK 95¹ e’tirozini taqdim etadi.
                   </p>
@@ -311,7 +311,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                     type="button"
                     disabled={isLoadingChallenge}
                     onClick={onStartCourtHearing}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-ds-primary hover:bg-ds-primary-hover rounded-xl transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {isLoadingChallenge ? (
                       <>
@@ -340,7 +340,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                     value={defenseText}
                     onChange={(e) => setDefenseText(e.target.value)}
                     placeholder="Hurmatli sud raisi, barcha raqamli dalillar JPK 81 va 204²-moddalar asosida SHA-256 xesh bilan muhrlangan..."
-                    className="w-full rounded-xl bg-[#0D1A1B] border border-teal-500/35 px-3.5 py-2.5 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                    className="w-full rounded-xl bg-[#090E18] border border-ds-accent/35 px-3.5 py-2.5 text-xs text-slate-100 placeholder:text-ds-muted focus:outline-none focus:ring-2 focus:ring-ds-accent/60"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <button
@@ -362,7 +362,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                       whileTap={{ scale: 0.97 }}
                       type="submit"
                       disabled={isLoadingVerdict || defenseText.trim().length < 15}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-ds-primary hover:bg-ds-primary-hover rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {isLoadingVerdict ? (
                         <>
@@ -385,8 +385,8 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                     <div
                       className={`animate-stamp-drop inline-flex items-center gap-2 px-4 py-2 rounded-lg border-2 font-mono text-xs font-bold tracking-wider uppercase ${
                         courtSession.verdict === 'approved'
-                          ? 'border-emerald-400 text-emerald-300 bg-emerald-950/60 shadow-lg shadow-emerald-950/60'
-                          : 'border-red-400 text-red-300 bg-red-950/60 shadow-lg shadow-red-950/60'
+                          ? 'border-ds-success/60 text-emerald-300 bg-[#151F30]/60 shadow-lg shadow-emerald-950/60'
+                          : 'border-ds-danger/60 text-red-300 bg-[#151F30]/60 shadow-lg shadow-red-950/60'
                       }`}
                     >
                       {courtSession.verdict === 'approved' ? (
@@ -406,8 +406,8 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                   <div
                     className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                       courtSession.verdict === 'approved'
-                        ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100'
-                        : 'bg-red-950/40 border-red-500/50 text-red-100'
+                        ? 'bg-[#151F30]/40 border-ds-success/50 text-emerald-100'
+                        : 'bg-[#151F30]/40 border-ds-danger/50 text-red-100'
                     }`}
                   >
                     <div className="font-bold text-sm">{courtSession.verdictTitle}</div>
@@ -422,9 +422,9 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
           </div>
 
           {/* RIGHT COLUMN: HIMOYACHI (JPK 95¹ E'TIROZI) */}
-          <div className="bg-[#0D172B] border border-amber-500/30 rounded-xl p-4 flex flex-col justify-between gap-4">
+          <div data-theme="dark" className="bg-[#090E18] border border-ds-warning/30 rounded-xl p-4 flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#1E2C40]">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
                   <span className="text-xs font-bold text-slate-100">
@@ -438,7 +438,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
 
               {courtSession.challengeLoaded ? (
                 <div className="space-y-3">
-                  <div className="bg-amber-950/40 border border-amber-500/40 rounded-xl p-3.5 space-y-1.5">
+                  <div className="bg-[#151F30]/40 border border-ds-warning/40 rounded-xl p-3.5 space-y-1.5">
                     <div className="text-[11px] font-mono text-amber-300">
                       Nishon nuqta: {courtSession.targetPoint}
                     </div>
@@ -448,7 +448,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                   </div>
 
                   {courtSession.studentDefense && (
-                    <div className="bg-[#070E1C] border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+                    <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-xl p-3 text-xs space-y-1">
                       <div className="font-semibold text-cyan-300">Tergovchi raddiyasi:</div>
                       <p className="text-slate-200 leading-relaxed line-clamp-5">
                         {courtSession.studentDefense}
@@ -457,7 +457,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="bg-[#070E1C] border border-slate-800 rounded-xl p-4 text-xs text-slate-200 space-y-2 leading-relaxed">
+                <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-xl p-4 text-xs text-slate-200 space-y-2 leading-relaxed">
                   <div className="font-semibold text-amber-300">
                     Himoya tomoni JPK 95¹-modda e’tirozini tayyorlamoqda
                   </div>
@@ -468,7 +468,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               )}
             </div>
 
-            <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+            <div className="pt-2.5 border-t border-[#1E2C40] flex items-center justify-between text-xs">
               <span className="text-slate-300">JPK 95¹ xavfi:</span>
               <span className={`font-mono font-semibold ${chainBroken ? 'text-red-400' : 'text-emerald-300'}`}>
                 {chainBroken ? 'Yuqori (Zanjir uzilgan)' : 'Nazorat ostida'}
@@ -483,15 +483,15 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
         {[
           { label: 'Qoidaga to‘g‘ri', value: metrics.proceduralAccuracy, color: 'bg-[#1D4ED8]' },
           { label: 'Vaqtida bajarildi', value: metrics.deadlineCompliance, color: 'bg-[#059669]' },
-          { label: 'Dalillar kuchi', value: metrics.evidenceStrength, color: 'bg-[#D97706]' },
+          { label: 'Dalillar kuchi', value: metrics.evidenceStrength, color: 'bg-ds-surface-2' },
           { label: 'Sudda qaytmaydi', value: metrics.cleanCourtRate, color: 'bg-[#0F172A]' },
         ].map((metric) => (
           <div key={metric.label} className="surface-card rounded-xl p-5 space-y-2.5">
-            <div className="text-xs font-medium text-slate-600">{metric.label}</div>
-            <div className="text-2xl font-bold font-mono tabular-nums text-[#0F172A]">
+            <div className="text-xs font-medium text-ds-muted">{metric.label}</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-ds-fg">
               {metric.value}%
             </div>
-            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-ds-surface-2 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full ${metric.color}`}
                 style={{ width: `${Math.max(4, Math.min(100, metric.value))}%` }}
@@ -503,12 +503,12 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
 
       {/* Qarorlar jurnali va Xatolar xaritasi — Chronological Timeline Debriefing */}
       <section className="surface-card rounded-2xl p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-ds-border">
           <div>
-            <h3 className="text-base font-bold text-[#0F172A]">
+            <h3 className="text-base font-bold text-ds-fg">
               «Xatolar xaritasi»: qaysi qadamda nima bo‘ldi
             </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-ds-muted mt-0.5">
               102 xabaridan sud majlisigacha qabul qilingan barcha qarorlar, vaqt va JPK moddalariga muvofiqlik xaritasi
             </p>
           </div>
@@ -516,7 +516,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
             <button
               type="button"
               onClick={() => setShowPrintModal(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-blue-700 rounded-xl whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-ds-primary hover:bg-ds-primary rounded-xl whitespace-nowrap cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>PDF / Chop etish</span>
@@ -524,7 +524,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('leaderboard')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0B1221] hover:bg-slate-800 rounded-xl whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#090E18] hover:bg-[#151F30] rounded-xl whitespace-nowrap cursor-pointer"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
               <span>Reyting jadvalida o‘rnimni ko‘rish</span>
@@ -533,20 +533,20 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
         </div>
 
         {/* Debriefing Summary & Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-ds-surface-2 border border-ds-border/80 rounded-xl px-4 py-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums">
-            <span className="text-[#059669] font-semibold">To‘g‘ri: {greenCount}</span>
-            <span className="text-[#D97706] font-semibold">Ogohlantirish: {yellowCount}</span>
-            <span className="text-[#DC2626] font-semibold">JPK buzilishi: {redCount}</span>
+            <span className="text-ds-success font-semibold">To‘g‘ri: {greenCount}</span>
+            <span className="text-ds-warning font-semibold">Ogohlantirish: {yellowCount}</span>
+            <span className="text-ds-danger font-semibold">JPK buzilishi: {redCount}</span>
           </div>
-          <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
+          <div className="flex items-center gap-1 bg-ds-surface border border-ds-border rounded-lg p-0.5">
             <button
               type="button"
               onClick={() => setJournalFilter('all')}
               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                 journalFilter === 'all'
-                  ? 'bg-[#0B1221] text-white'
-                  : 'text-slate-600 hover:text-[#0F172A]'
+                  ? 'bg-[#090E18] text-white'
+                  : 'text-ds-muted hover:text-ds-fg'
               }`}
             >
               Barchasi ({state.timeline.length})
@@ -556,8 +556,8 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               onClick={() => setJournalFilter('green')}
               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                 journalFilter === 'green'
-                  ? 'bg-[#059669] text-white'
-                  : 'text-slate-600 hover:text-[#0F172A]'
+                  ? 'bg-ds-success text-white'
+                  : 'text-ds-muted hover:text-ds-fg'
               }`}
             >
               To‘g‘ri ({greenCount})
@@ -567,8 +567,8 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
               onClick={() => setJournalFilter('issues')}
               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                 journalFilter === 'issues'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-slate-600 hover:text-[#0F172A]'
+                  ? 'bg-ds-danger text-white'
+                  : 'text-ds-muted hover:text-ds-fg'
               }`}
             >
               Xatolar ({yellowCount + redCount})
@@ -577,13 +577,13 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
         </div>
 
         {filteredTimeline.length === 0 ? (
-          <div className="text-xs text-slate-500 py-6 text-center">
+          <div className="text-xs text-ds-muted py-6 text-center">
             {state.timeline.length === 0
               ? 'Hali harakatlar qayd etilmagan.'
               : 'Tanlangan filtr bo‘yicha yozuvlar topilmadi.'}
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-ds-border">
             {filteredTimeline.map((ev) => (
               <div
                 key={ev.id}
@@ -592,21 +592,21 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="mt-0.5 shrink-0">
                     {ev.status === 'green' && (
-                      <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+                      <CheckCircle2 className="w-4 h-4 text-ds-success" />
                     )}
                     {ev.status === 'yellow' && (
-                      <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                      <AlertTriangle className="w-4 h-4 text-ds-warning" />
                     )}
                     {ev.status === 'red' && (
-                      <XCircle className="w-4 h-4 text-[#DC2626]" />
+                      <XCircle className="w-4 h-4 text-ds-danger" />
                     )}
                   </div>
                   <div className="min-w-0 space-y-0.5">
-                    <div className="text-xs text-slate-500 font-mono tabular-nums">
+                    <div className="text-xs text-ds-muted font-mono tabular-nums">
                       {ev.step}-bosqich ({ev.stepLabel}) · {ev.timestampSim} · {ev.jpkRef}
                     </div>
-                    <div className="text-sm font-semibold text-[#0F172A]">{ev.title}</div>
-                    <p className="text-xs text-slate-600 leading-relaxed">{ev.detail}</p>
+                    <div className="text-sm font-semibold text-ds-fg">{ev.title}</div>
+                    <p className="text-xs text-ds-muted leading-relaxed">{ev.detail}</p>
                   </div>
                 </div>
 
@@ -614,10 +614,10 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                   <div
                     className={`font-semibold ${
                       ev.status === 'green'
-                        ? 'text-[#059669]'
+                        ? 'text-ds-success'
                         : ev.status === 'yellow'
-                          ? 'text-[#D97706]'
-                          : 'text-[#DC2626]'
+                          ? 'text-ds-warning'
+                          : 'text-ds-danger'
                     }`}
                   >
                     {ev.status === 'green'
@@ -628,7 +628,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                     ({ev.scoreDelta >= 0 ? `+${ev.scoreDelta}` : ev.scoreDelta} ball)
                   </div>
                   {ev.hoursSpent > 0 && (
-                    <div className="text-slate-500">Sarflandi: {ev.hoursSpent} soat</div>
+                    <div className="text-ds-muted">Sarflandi: {ev.hoursSpent} soat</div>
                   )}
                 </div>
               </div>

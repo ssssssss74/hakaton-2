@@ -73,6 +73,20 @@ const readRole = (): Role | null => {
   }
 };
 
+// Dizayn tizimi (Virtual Investigator): har ekran o'z mavzusida.
+// Dark — boshqaruv/obzor ekranlari; Light — hujjat yoziladigan ekranlar.
+const VIEW_THEME: Record<NavView, 'dark' | 'light'> = {
+  dashboard: 'dark',
+  investigation: 'dark',
+  crime_scene_3d: 'dark',
+  leaderboard: 'dark',
+  analytics: 'dark',
+  presentation: 'dark',
+  library: 'dark',
+  practice: 'light',
+  universal: 'light',
+};
+
 const NAV_ITEMS: Array<{
   id: NavView;
   label: string;
@@ -134,7 +148,7 @@ export const Layout: React.FC<LayoutProps> = ({
     ? 'text-red-700'
     : metrics.hoursRemaining <= 20
       ? 'text-amber-700'
-      : 'text-teal-800';
+      : 'text-ds-accent';
 
   const hoursPercent = Math.max(
     0,
@@ -193,17 +207,17 @@ export const Layout: React.FC<LayoutProps> = ({
   // Honest status strip: the simulator is a training environment and is NOT
   // connected to any real government or bank system.
   const TELEMETRY_NODES = [
-    { label: 'O‘quv rejimi: simulyatsiya', tone: 'bg-teal-600' },
+    { label: 'O‘quv rejimi: simulyatsiya', tone: 'bg-ds-accent' },
     { label: 'Ma’lumotlar: faqat o‘quv kazuslari', tone: 'bg-emerald-600' },
     { label: 'Real tizimlarga ulanmagan', tone: 'bg-slate-500' },
-    { label: 'Oflayn ishlaydi (PWA)', tone: 'bg-teal-600' },
+    { label: 'Oflayn ishlaydi (PWA)', tone: 'bg-ds-accent' },
   ];
 
   return (
-    <div className="simple-ui min-h-screen flex flex-col text-slate-800 overflow-x-clip bg-[#E3E7E5]">
+    <div data-theme="dark" className="simple-ui min-h-screen flex flex-col text-ds-fg overflow-x-clip bg-ds-bg">
       {/* Kirish: rolni tanlash */}
       {!role && !skipGate && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#14403D,#071A1B_70%)] p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#1E2C40,#090E18_70%)] p-4 overflow-y-auto">
           <div className="w-full max-w-5xl py-8">
             <div className="flex flex-col items-center text-center text-white">
               <EPoligonLogo size="xl" className="rounded-2xl" />
@@ -255,16 +269,16 @@ export const Layout: React.FC<LayoutProps> = ({
                 );
               })}
             </div>
-            <p className="mt-6 text-center text-[13px] text-slate-400">Rolni istalgan payt chap menyudagi «Rolni almashtirish» orqali o‘zgartirasiz.</p>
+            <p className="mt-6 text-center text-[13px] text-ds-muted">Rolni istalgan payt chap menyudagi «Rolni almashtirish» orqali o‘zgartirasiz.</p>
           </div>
         </div>
       )}
 
       {/* Calm Teal-Sage Top Accent Bar */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-teal-700 via-emerald-600 to-slate-500 shrink-0 no-print" />
+      <div className="h-[2px] w-full bg-gradient-to-r from-ds-primary via-ds-accent to-ds-accent-2 shrink-0 no-print" />
 
       {/* Soft Matte Neutral-Gray Header */}
-      <header className="no-print sticky top-0 z-30 bg-[#ECEFEB]/95 backdrop-blur-md text-slate-800 border-b border-[#C6D1CC] shadow-xs">
+      <header className="no-print sticky top-0 z-30 bg-ds-bg/85 backdrop-blur-md text-ds-fg border-b border-ds-border shadow-xs">
         {/* Top Row: Brand + Operational Controls */}
         <div className="min-h-[60px] px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-3">
           {/* Left: Brand Wordmark */}
@@ -272,7 +286,7 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-[#DFE6E3] hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-ds-fg/85 hover:bg-ds-surface-2 hover:text-ds-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent cursor-pointer"
               aria-label="Menyuni ochish"
             >
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -282,7 +296,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 <button
                   type="button"
                   onClick={goBack}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#C2CFC9] bg-white hover:bg-[#DFE6E3] px-3 py-2 text-[14px] font-semibold text-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 px-3 py-2 text-[14px] font-semibold text-ds-fg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                   aria-label="Orqaga"
                 >
                   <ArrowLeft className="w-4 h-4" />
@@ -291,7 +305,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectNav('dashboard')}
-                  className="inline-flex items-center rounded-xl border border-[#C2CFC9] bg-white hover:bg-[#DFE6E3] p-2 text-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  className="inline-flex items-center rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 p-2 text-ds-fg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
                   aria-label="Bosh sahifa"
                   title="Bosh sahifa"
                 >
@@ -304,12 +318,12 @@ export const Layout: React.FC<LayoutProps> = ({
               onClick={() => handleSelectNav('dashboard')}
               className="flex items-center gap-3 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none group"
             >
-              <EPoligonLogo size="sm" className="group-hover:border-teal-700 transition-colors" />
+              <EPoligonLogo size="sm" className="group-hover:border-ds-primary transition-colors" />
               <div className="leading-tight">
-                <div className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
+                <div className="text-sm sm:text-base font-bold tracking-tight text-ds-fg">
                   E-Poligon · HMQA
                 </div>
-                <div className="text-[11px] font-semibold text-teal-800 hidden sm:block">
+                <div className="text-[11px] font-semibold text-ds-accent hidden sm:block">
                   {role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Tergovchi va prokurorlar uchun trenajyor'}
                 </div>
               </div>
@@ -319,25 +333,25 @@ export const Layout: React.FC<LayoutProps> = ({
           {/* Right: Operational Telemetry & Controls */}
           <div className="flex items-center gap-2.5 lg:gap-3.5 shrink-0">
             {/* Procedural Timer */}
-            <div className="hidden sm:flex items-center gap-2.5 text-xs border-r border-[#C6D1CC] pr-3 lg:pr-4">
+            <div className="hidden sm:flex items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
               <Clock className={`w-4 h-4 shrink-0 ${timerColor}`} />
               <div className="leading-tight space-y-1">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-slate-600 whitespace-nowrap">Ish muddati</span>
+                  <span className="text-ds-muted whitespace-nowrap">Ish muddati</span>
                   <span className={`font-mono font-semibold tabular-nums whitespace-nowrap ${timerColor}`}>
                     {metrics.isOverdue
                       ? `+${Math.abs(metrics.hoursRemaining)} soat o‘tdi`
                       : `${metrics.hoursRemaining}/${state.totalHoursBudget} soat`}
                   </span>
                 </div>
-                <div className="h-1.5 w-32 bg-[#D3DBD7] rounded-full overflow-hidden">
+                <div className="h-1.5 w-32 bg-ds-surface-2 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       metrics.isOverdue
                         ? 'bg-red-600'
                         : metrics.hoursRemaining <= 20
                           ? 'bg-amber-600'
-                          : 'bg-teal-700'
+                          : 'bg-ds-accent'
                     }`}
                     style={{ width: `${metrics.isOverdue ? 100 : hoursPercent}%` }}
                   />
@@ -346,13 +360,13 @@ export const Layout: React.FC<LayoutProps> = ({
             </div>
 
             {/* Student Rank + Score */}
-            <div className="hidden md:flex items-center gap-2.5 text-xs border-r border-[#C6D1CC] pr-3 lg:pr-4">
-              <Award className="w-4 h-4 text-amber-700 shrink-0" />
+            <div className="hidden md:flex items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
+              <Award className="w-4 h-4 text-ds-warning shrink-0" />
               <div className="leading-tight">
-                <div className="text-amber-800 font-semibold whitespace-nowrap">
+                <div className="text-ds-warning font-semibold whitespace-nowrap">
                   {metrics.rankTitle}
                 </div>
-                <div className="text-slate-600 font-mono tabular-nums whitespace-nowrap">
+                <div className="text-ds-muted font-mono tabular-nums whitespace-nowrap">
                   Ballingiz: {metrics.totalScore}
                 </div>
               </div>
@@ -365,10 +379,10 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={() => handleSelectNav('presentation')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 shadow-xs ${
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent shadow-xs ${
                 state.activeView === 'presentation'
-                  ? 'bg-[#0F766E] text-white border border-teal-800 shadow-sm'
-                  : 'text-teal-900 bg-[#DCE7E3] hover:bg-[#CEE0DA] border border-[#AFC6BE]'
+                  ? 'bg-ds-primary text-white border border-ds-primary shadow-sm'
+                  : 'text-ds-accent bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong'
               }`}
             >
               <Presentation className="w-3.5 h-3.5 shrink-0" />
@@ -380,7 +394,7 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={() => setConfirmResetOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-950 bg-[#F2F4F3] hover:bg-[#E4E9E7] border border-[#C6D1CC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-ds-fg/85 hover:text-ds-fg bg-ds-surface hover:bg-ds-surface-2 border border-ds-border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden xl:inline">Qayta boshlash</span>
@@ -389,19 +403,19 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
 
         {/* Bitta oddiy qator: bu o'quv trenajyori */}
-        <div className="bg-[#E1E7E4] border-t border-[#C6D1CC] px-3 sm:px-4 lg:px-6 py-1.5 text-[12px] text-slate-700 flex items-center gap-2">
-          <span className="inline-flex rounded-full h-2 w-2 bg-teal-600 shrink-0" />
+        <div className="bg-ds-surface-2 border-t border-ds-border px-3 sm:px-4 lg:px-6 py-1.5 text-[12px] text-ds-fg/85 flex items-center gap-2">
+          <span className="inline-flex rounded-full h-2 w-2 bg-ds-accent shrink-0" />
           <span>O‘quv trenajyori: barcha ishlar o‘ylab topilgan, haqiqiy odamlar va tizimlar ishlatilmaydi.</span>
         </div>
       </header>
 
       <div className="flex flex-1 min-h-0">
         {/* Soft Matte Gray Sidebar Navigation (Desktop) */}
-        <aside className="no-print hidden lg:flex w-64 shrink-0 flex-col bg-[#ECEFEB] border-r border-[#C6D1CC]">
+        <aside className="no-print hidden lg:flex w-64 shrink-0 flex-col bg-ds-sidebar border-r border-ds-border">
           {/* Cadet Identity Card */}
-          <div className="p-4 border-b border-[#D0D9D5] bg-[#E4EAE7]">
+          <div className="p-4 border-b border-ds-border bg-ds-surface-2">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#D3E2DC] border border-[#A8C2B8] flex items-center justify-center font-display font-bold text-xs text-teal-900 shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-ds-surface-2 border border-ds-border-strong flex items-center justify-center font-display font-bold text-xs text-ds-accent shrink-0">
                 {state.studentName
                   .split(' ')
                   .map((p) => p[0])
@@ -409,16 +423,16 @@ export const Layout: React.FC<LayoutProps> = ({
                   .join('')}
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-900 truncate">
+                <div className="text-sm font-semibold text-ds-fg truncate">
                   {state.studentName}
                 </div>
-                <div className="text-[11px] text-slate-600 font-mono tabular-nums truncate">
+                <div className="text-[11px] text-ds-muted font-mono tabular-nums truncate">
                   {role === 'tergovchi' || role === 'prokuror' ? 'Tinglovchi' : roleInfo.title} · {state.studentGroup}
                 </div>
                 <button
                   type="button"
                   onClick={() => setRole(null)}
-                  className="mt-0.5 text-[12px] font-semibold text-teal-800 hover:text-teal-950 cursor-pointer"
+                  className="mt-0.5 text-[12px] font-semibold text-ds-accent hover:text-ds-accent cursor-pointer"
                 >
                   Rolni almashtirish
                 </button>
@@ -435,7 +449,7 @@ export const Layout: React.FC<LayoutProps> = ({
               return (
                 <React.Fragment key={item.id}>
                 {showGroup && (
-                  <div className={`px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 ${idx === 0 ? 'pt-1' : 'pt-3'} pb-1`}>
+                  <div className={`px-3 text-[10px] font-semibold uppercase tracking-wider text-ds-muted ${idx === 0 ? 'pt-1' : 'pt-3'} pb-1`}>
                     {item.group}
                   </div>
                 )}
@@ -445,17 +459,17 @@ export const Layout: React.FC<LayoutProps> = ({
                   onClick={() => handleSelectNav(item.id)}
                   className={`group relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer border ${
                     isActive
-                      ? 'bg-[#0F766E] border-teal-800 text-white shadow-xs'
-                      : 'border-transparent text-slate-700 hover:bg-[#DFE6E3] hover:text-slate-950'
+                      ? 'bg-ds-primary border-ds-primary text-white shadow-xs'
+                      : 'border-transparent text-ds-fg/85 hover:bg-ds-surface-2 hover:text-ds-fg'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 shrink-0 transition-colors ${
                       isActive
-                        ? 'text-teal-100'
+                        ? 'text-ds-on-primary/80'
                         : item.id === 'presentation'
                           ? 'text-amber-700'
-                          : 'text-slate-500 group-hover:text-teal-800'
+                          : 'text-ds-muted group-hover:text-ds-accent'
                     }`}
                   />
                   <div className="min-w-0 flex-1">
@@ -464,13 +478,13 @@ export const Layout: React.FC<LayoutProps> = ({
                     </div>
                     <div
                       className={`text-[11px] truncate ${
-                        isActive ? 'text-teal-100/90' : 'text-slate-500'
+                        isActive ? 'text-ds-on-primary/80' : 'text-slate-500'
                       }`}
                     >
                       {item.sublabel}
                     </div>
                   </div>
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 text-teal-100 shrink-0" />}
+                  {isActive && <ChevronRight className="w-3.5 h-3.5 text-ds-on-primary/80 shrink-0" />}
                 </button>
                 </React.Fragment>
               );
@@ -478,27 +492,27 @@ export const Layout: React.FC<LayoutProps> = ({
           </nav>
 
           {/* Compact Case Progress Summary */}
-          <div className="p-4 border-t border-[#D0D9D5] bg-[#E4EAE7] text-xs space-y-3">
+          <div className="p-4 border-t border-ds-border bg-ds-surface-2 text-xs space-y-3">
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-slate-700">
+              <div className="flex items-center justify-between text-ds-fg/85">
                 <span>To‘g‘ri bajarilgan</span>
-                <span className="font-mono font-semibold tabular-nums text-teal-800">
+                <span className="font-mono font-semibold tabular-nums text-ds-accent">
                   {metrics.proceduralAccuracy}%
                 </span>
               </div>
-              <div className="h-1.5 w-full bg-[#CED7D3] rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-ds-surface-2 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-teal-700 to-emerald-600 transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-ds-primary to-ds-accent transition-all duration-300"
                   style={{ width: `${metrics.proceduralAccuracy}%` }}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-slate-600 font-mono tabular-nums pt-1 border-t border-[#CBD5D0]">
+            <div className="flex items-center justify-between text-[11px] text-ds-muted font-mono tabular-nums pt-1 border-t border-ds-border">
               <span>Tugatilgan qadamlar</span>
-              <span className="text-slate-900 font-semibold">{completedStepsCount} / 6</span>
+              <span className="text-ds-fg font-semibold">{completedStepsCount} / 6</span>
             </div>
-            <div className="text-[11px] text-slate-600 leading-snug">
+            <div className="text-[11px] text-ds-muted leading-snug">
               Huquqni muhofaza qilish akademiyasi
             </div>
           </div>
@@ -511,20 +525,20 @@ export const Layout: React.FC<LayoutProps> = ({
               className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
               onClick={() => setMobileNavOpen(false)}
             />
-            <aside className="relative z-50 w-72 max-w-[85vw] bg-[#ECEFEB] text-slate-900 flex flex-col h-full border-r border-[#C6D1CC]">
-              <div className="p-4 border-b border-[#D0D9D5] flex items-center justify-between bg-[#E4EAE7]">
+            <aside className="relative z-50 w-72 max-w-[85vw] bg-ds-sidebar text-ds-fg flex flex-col h-full border-r border-ds-border">
+              <div className="p-4 border-b border-ds-border flex items-center justify-between bg-ds-surface-2">
                 <span className="font-semibold text-sm">Menyu</span>
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
-                  className="p-1.5 rounded text-slate-700 hover:bg-[#D5DFDB] cursor-pointer"
+                  className="p-1.5 rounded text-ds-fg/85 hover:bg-ds-surface-2 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="p-4 border-b border-[#D0D9D5] text-xs space-y-1 bg-[#E7ECEA]">
-                <div className="font-semibold text-amber-800">{metrics.rankTitle}</div>
-                <div className="font-mono text-slate-600 tabular-nums">
+              <div className="p-4 border-b border-ds-border text-xs space-y-1 bg-ds-surface-2">
+                <div className="font-semibold text-ds-warning">{metrics.rankTitle}</div>
+                <div className="font-mono text-ds-muted tabular-nums">
                   Ballingiz: {metrics.totalScore} · Qoldi: {metrics.hoursRemaining} soat
                 </div>
               </div>
@@ -539,14 +553,14 @@ export const Layout: React.FC<LayoutProps> = ({
                       onClick={() => handleSelectNav(item.id)}
                       className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left cursor-pointer ${
                         isActive
-                          ? 'bg-[#0F766E] text-white'
-                          : 'text-slate-700 hover:bg-[#DFE6E3]'
+                          ? 'bg-ds-primary text-white'
+                          : 'text-ds-fg/85 hover:bg-ds-surface-2'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
                       <div>
                         <div className="text-sm font-medium">{item.label}</div>
-                        <div className={`text-xs ${isActive ? 'text-teal-100' : 'text-slate-500'}`}>
+                        <div className={`text-xs ${isActive ? 'text-ds-on-primary/80' : 'text-slate-500'}`}>
                           {item.sublabel}
                         </div>
                       </div>
@@ -558,7 +572,8 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         )}
 
-        {/* Main Content Viewport */}
+        {/* Main Content Viewport — har bo'lim o'z mavzusida (dark/light) */}
+        <div data-theme={VIEW_THEME[state.activeView]} className="flex-1 min-w-0 flex bg-ds-bg text-ds-fg transition-colors duration-300">
         <main
           data-view={state.activeView}
           className={
@@ -570,13 +585,14 @@ export const Layout: React.FC<LayoutProps> = ({
           }
         >
           {VIEW_HINTS[state.activeView] && (
-            <div className="no-print mb-4 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/80 px-4 py-2.5 text-sm text-teal-950">
-              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-700 text-[11px] font-bold text-white">i</span>
+            <div className="no-print mb-4 flex items-start gap-2.5 rounded-xl border border-ds-accent/30 bg-ds-accent/10 px-4 py-2.5 text-sm text-ds-fg">
+              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ds-accent text-[11px] font-bold text-ds-on-primary">i</span>
               <span>{VIEW_HINTS[state.activeView]}</span>
             </div>
           )}
           {children}
         </main>
+        </div>
       </div>
 
       {/* Offline Connectivity Indicator */}
@@ -585,18 +601,18 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Reset Demo Confirmation Modal */}
       {confirmResetOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#F2F4F3] border border-[#C6D1CC] rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-slate-900">
+          <div className="bg-ds-surface border border-ds-border rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <h3 className="text-lg font-bold text-ds-fg">
               Simulyatsiyani qayta boshlaysizmi?
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm text-ds-muted leading-relaxed">
               Barcha natijalar o‘chadi va ish eng boshidan boshlanadi.
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-[#E6EAE8] border border-[#C6D1CC] rounded-lg hover:bg-[#DAE1DE] cursor-pointer"
+                className="px-4 py-2 text-sm font-medium text-ds-fg/85 bg-ds-surface-2 border border-ds-border rounded-lg hover:bg-ds-surface-2 cursor-pointer"
               >
                 Bekor qilish
               </button>

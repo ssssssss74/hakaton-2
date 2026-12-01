@@ -704,10 +704,10 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
     : false;
 
   const wrapperClass = isExpanded
-    ? 'fixed inset-0 z-50 bg-[#E3E7E5] text-slate-900 flex flex-col'
+    ? 'fixed inset-0 z-50 bg-ds-surface-2 text-ds-fg flex flex-col'
     : fullViewport
-      ? 'relative w-full h-[calc(100vh-8rem)] min-h-[560px] rounded-2xl overflow-hidden border border-[#B8C6C0] bg-[#E3E7E5] text-slate-900 shadow-xl'
-      : 'relative w-full h-[520px] rounded-2xl overflow-hidden border border-[#B8C6C0] bg-[#E3E7E5] text-slate-900 shadow-xl';
+      ? 'relative w-full h-[calc(100vh-8rem)] min-h-[560px] rounded-2xl overflow-hidden border border-ds-border-strong bg-ds-surface-2 text-ds-fg shadow-xl'
+      : 'relative w-full h-[520px] rounded-2xl overflow-hidden border border-ds-border-strong bg-ds-surface-2 text-ds-fg shadow-xl';
 
   return (
     <div ref={containerRef} className={wrapperClass}>
@@ -720,13 +720,13 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
           <div className="flex flex-col items-center gap-2">
             <div
               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                hoveredInfo ? 'border-amber-400 scale-125' : 'border-white/70'
+                hoveredInfo ? 'border-ds-warning/60 scale-125' : 'border-white/70'
               }`}
             >
-              <div className={`w-1 h-1 rounded-full ${hoveredInfo ? 'bg-amber-400' : 'bg-white'}`} />
+              <div className={`w-1 h-1 rounded-full ${hoveredInfo ? 'bg-amber-400' : 'bg-ds-surface'}`} />
             </div>
             {hoveredInfo && (
-              <div className="px-2.5 py-1 rounded bg-slate-950/90 border border-amber-400/60 text-[11px] font-semibold text-amber-300">
+              <div className="px-2.5 py-1 rounded bg-[#090E18]/90 border border-ds-warning/60 text-[11px] font-semibold text-amber-300">
                 {hoveredInfo.title} — [Bosing yoki E]
               </div>
             )}
@@ -735,33 +735,33 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
       )}
 
       {/* Minimal Top-Left Control Guide Badge */}
-      <div className="absolute top-3.5 left-3.5 z-10 max-w-[calc(100%-28px)] sm:max-w-xl bg-[#EEF1EF]/95 border border-[#B8C6C0] rounded-xl px-3.5 py-2 text-xs text-slate-900 shadow-md pointer-events-auto">
+      <div className="absolute top-3.5 left-3.5 z-10 max-w-[calc(100%-28px)] sm:max-w-xl bg-ds-surface-2/95 border border-ds-border-strong rounded-xl px-3.5 py-2 text-xs text-ds-fg shadow-md pointer-events-auto">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="font-bold text-teal-800">3D Hodisa joyi</span>
+          <span className="font-bold text-ds-accent">3D Hodisa joyi</span>
           <span className="text-slate-300">|</span>
-          <span className="text-slate-700">
-            Ekranni bosing: Kamerani aylantirish · <span className="font-mono text-slate-900 font-bold">W,A,S,D</span>: Yurish ·{' '}
-            <span className="font-mono text-slate-900 font-bold">ESC</span>: Sichqonchani chiqarish
+          <span className="text-ds-fg/85">
+            Ekranni bosing: Kamerani aylantirish · <span className="font-mono text-ds-fg font-bold">W,A,S,D</span>: Yurish ·{' '}
+            <span className="font-mono text-ds-fg font-bold">ESC</span>: Sichqonchani chiqarish
           </span>
         </div>
         {hoveredInfo && !isPointerLocked && (
-          <div className="mt-1 text-[11px] text-amber-700 font-semibold">
+          <div className="mt-1 text-[11px] text-ds-warning font-semibold">
             Dalil aniqlandi: {hoveredInfo.title} ({hoveredInfo.id}) — ko‘rish uchun bosing
           </div>
         )}
         {customModelLabel && (
-          <div className="mt-1 flex items-center gap-2 text-[11px] text-emerald-700 font-mono">
+          <div className="mt-1 flex items-center gap-2 text-[11px] text-ds-success font-mono">
             <span>Model: {customModelLabel}</span>
             <button
               type="button"
               onClick={() => sceneApiRef.current?.restoreDefaultRoom()}
-              className="underline text-slate-600 hover:text-slate-950 cursor-pointer"
+              className="underline text-ds-muted hover:text-ds-fg cursor-pointer"
             >
               Asl xonaga qaytish
             </button>
           </div>
         )}
-        {modelError && <div className="mt-1 text-[11px] text-red-600">{modelError}</div>}
+        {modelError && <div className="mt-1 text-[11px] text-ds-danger">{modelError}</div>}
       </div>
 
       {/* UV / Lazer Skener HUD Overlay */}
@@ -777,12 +777,12 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
             }}
           />
           {/* Corner Tactical HUD Brackets */}
-          <div className="absolute top-3 left-3 w-7 h-7 border-t-2 border-l-2 border-cyan-400" />
-          <div className="absolute top-3 right-3 w-7 h-7 border-t-2 border-r-2 border-cyan-400" />
-          <div className="absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-cyan-400" />
-          <div className="absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-cyan-400" />
+          <div className="absolute top-3 left-3 w-7 h-7 border-t-2 border-l-2 border-ds-accent/60" />
+          <div className="absolute top-3 right-3 w-7 h-7 border-t-2 border-r-2 border-ds-accent/60" />
+          <div className="absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-ds-accent/60" />
+          <div className="absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-ds-accent/60" />
           {/* Top-Right UV Mode Status Readout */}
-          <div className="absolute top-3 right-12 px-3 py-1.5 rounded-lg bg-[#050C1B]/90 border border-cyan-400/60 text-cyan-200 font-mono text-[11px] font-semibold shadow-lg">
+          <div className="absolute top-3 right-12 px-3 py-1.5 rounded-lg bg-[#090E18]/90 border border-ds-accent/60 text-cyan-200 font-mono text-[11px] font-semibold shadow-lg">
             UV / LAZER SKANER FAOL · 365 nm SPEKTR · O‘zR JPK 137, 204²
           </div>
           {/* Sweeping Laser Line */}
@@ -792,32 +792,32 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
 
       {/* Selected Evidence Forensic Card */}
       {selectedEvidence && (
-        <div className="absolute bottom-24 right-4 z-20 w-[min(360px,calc(100%-32px))] max-h-[72vh] overflow-y-auto bg-[#F2F4F3] border border-[#B8C6C0] rounded-xl p-4 text-slate-900 shadow-xl space-y-3">
+        <div className="absolute bottom-24 right-4 z-20 w-[min(360px,calc(100%-32px))] max-h-[72vh] overflow-y-auto bg-ds-surface border border-ds-border-strong rounded-xl p-4 text-ds-fg shadow-xl space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="inline-block px-2 py-0.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-mono mb-1">
+              <div className="inline-block px-2 py-0.5 rounded bg-ds-success/10 border border-ds-success/30 text-ds-success text-[10px] font-mono mb-1">
                 {selectedEvidence.category} · {selectedEvidence.jpkRef}
               </div>
-              <h3 className="text-sm font-bold text-slate-900 leading-snug">
+              <h3 className="text-sm font-bold text-ds-fg leading-snug">
                 {selectedEvidence.title}
               </h3>
             </div>
             <button
               type="button"
               onClick={() => setSelectedEvidence(null)}
-              className="p-1 rounded-lg text-slate-500 hover:text-slate-950 hover:bg-emerald-50 cursor-pointer"
+              className="p-1 rounded-lg text-ds-muted hover:text-ds-fg hover:bg-ds-success/10 cursor-pointer"
               aria-label="Yopish"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed">{selectedEvidence.desc}</p>
+          <p className="text-xs text-ds-muted leading-relaxed">{selectedEvidence.desc}</p>
 
-          <ul className="space-y-1 text-[11px] text-slate-700 border-t border-emerald-100 pt-2.5">
+          <ul className="space-y-1 text-[11px] text-ds-fg/85 border-t border-ds-success/30 pt-2.5">
             {selectedEvidence.details.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
+                <span className="w-1.5 h-1.5 rounded-full bg-ds-success shrink-0 mt-1.5" />
                 <span>{item}</span>
               </li>
             ))}
@@ -839,7 +839,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
                 document.exitPointerLock?.();
                 setExpertiseModalOpen(true);
               }}
-              className="w-full py-2 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full py-2 px-3 rounded-lg bg-ds-warning/20 hover:bg-ds-warning/30 border border-ds-warning/50 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5 text-amber-300" />
               <span>Ekspertiza xulosasi ({selectedEvidence.expertiseReport.reportNumber})</span>
@@ -852,8 +852,8 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               onClick={() => onTogglePinClue(selectedEvidence.cluePinId)}
               className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 isPinned
-                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                  : 'bg-blue-600 hover:bg-blue-500 text-white'
+                  ? 'bg-ds-success hover:bg-ds-success text-white'
+                  : 'bg-ds-primary hover:bg-ds-primary text-white'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -865,7 +865,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
                 setExpertiseModalOpen(false);
                 setSelectedEvidence(null);
               }}
-              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer"
+              className="px-3 py-2 rounded-lg bg-[#151F30] hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer"
             >
               Yopish
             </button>
@@ -875,25 +875,25 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
 
       {/* Official Forensic Expertise Report Modal (No backdrop-filter over WebGL) */}
       {expertiseModalOpen && selectedEvidence?.expertiseReport && (
-        <div className="absolute inset-0 z-30 bg-slate-950/88 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0D1628] border border-cyan-500/45 rounded-2xl p-5 text-slate-100 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div className="absolute inset-0 z-30 bg-[#090E18]/88 flex items-center justify-center p-4">
+          <div data-theme="dark" className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#090E18] border border-ds-accent/45 rounded-2xl p-5 text-slate-100 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#1E2C40] pb-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-mono">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-ds-warning/15 border border-ds-warning/40 text-amber-300 text-[10px] font-mono">
                   <FileText className="w-3 h-3" />
                   <span>EKSPERTIZA XULOSASI {selectedEvidence.expertiseReport.reportNumber}</span>
                 </div>
                 <h4 className="mt-1.5 text-base font-bold text-white">
                   {selectedEvidence.expertiseReport.expertiseType}
                 </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-ds-muted mt-0.5">
                   {selectedEvidence.expertiseReport.institution} · {selectedEvidence.expertiseReport.date}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setExpertiseModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-1.5 rounded-lg text-ds-muted hover:text-white hover:bg-[#151F30] cursor-pointer"
                 aria-label="Xulosani yopish"
               >
                 <X className="w-4 h-4" />
@@ -909,16 +909,16 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+              <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-lg p-2.5">
+                <div className="text-[10px] uppercase tracking-wider text-ds-muted font-semibold">
                   Huquqiy asos
                 </div>
                 <div className="mt-1 font-medium text-blue-300">
                   {selectedEvidence.expertiseReport.legalBasis}
                 </div>
               </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+              <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-lg p-2.5">
+                <div className="text-[10px] uppercase tracking-wider text-ds-muted font-semibold">
                   Tadqiqot ob’ekti
                 </div>
                 <div className="mt-1 font-medium text-white">
@@ -927,7 +927,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               </div>
             </div>
 
-            <div className="bg-amber-950/50 border border-amber-500/30 rounded-lg p-3 flex items-start gap-2.5 text-xs text-amber-200">
+            <div className="bg-[#151F30]/50 border border-ds-warning/30 rounded-lg p-3 flex items-start gap-2.5 text-xs text-amber-200">
               <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <span>{selectedEvidence.expertiseReport.warningRef}</span>
             </div>
@@ -936,7 +936,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               <div className="text-xs font-semibold text-slate-200">Tadqiqot natijalari:</div>
               <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
                 {selectedEvidence.expertiseReport.findings.map((finding, idx) => (
-                  <li key={idx} className="flex items-start gap-2 bg-slate-900/80 border border-slate-800 rounded-lg p-2.5">
+                  <li key={idx} className="flex items-start gap-2 bg-[#090E18]/80 border border-[#1E2C40] rounded-lg p-2.5">
                     <span className="font-mono text-[10px] font-bold text-amber-400 mt-0.5">
                       {idx + 1}.
                     </span>
@@ -946,7 +946,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               </ul>
             </div>
 
-            <div className="bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-3.5 space-y-1">
+            <div className="bg-[#151F30]/50 border border-ds-success/40 rounded-xl p-3.5 space-y-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                 Yakuniy ekspert xulosasi
               </div>
@@ -961,8 +961,8 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
                 onClick={() => onTogglePinClue(selectedEvidence.cluePinId)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
                   isPinned
-                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                    : 'bg-blue-600 hover:bg-blue-500 text-white'
+                    ? 'bg-ds-success hover:bg-ds-success text-white'
+                    : 'bg-ds-primary hover:bg-ds-primary text-white'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -971,7 +971,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               <button
                 type="button"
                 onClick={() => setExpertiseModalOpen(false)}
-                className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-[#151F30] hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer"
               >
                 Yopish
               </button>
@@ -990,7 +990,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
         <button
           type="button"
           onClick={() => setDockCollapsed((c) => !c)}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg bg-slate-950/95 border border-b-0 border-slate-700 text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg bg-[#090E18]/95 border border-b-0 border-[#1E2C40] text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer"
         >
           {dockCollapsed ? (
             <>
@@ -1006,12 +1006,12 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
         </button>
 
         {!dockCollapsed && (
-          <div className="bg-slate-950/95 border border-slate-700 rounded-xl px-3 py-2 flex flex-wrap items-center justify-center gap-2 shadow-2xl">
+          <div className="bg-[#090E18]/95 border border-[#1E2C40] rounded-xl px-3 py-2 flex flex-wrap items-center justify-center gap-2 shadow-2xl">
             {/* First-Person Walk Button */}
             <button
               type="button"
               onClick={() => sceneApiRef.current?.lockPointer()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-ds-primary hover:bg-ds-primary text-white text-xs font-semibold cursor-pointer"
               title="Kamerani sichqoncha bilan boshqarish"
             >
               <Crosshair className="w-3.5 h-3.5" />
@@ -1030,8 +1030,8 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
                   onClick={() => sceneApiRef.current?.focusEvidence(ev)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     active
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                      : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white'
+                      ? 'bg-ds-warning/20 border-ds-warning/60 text-amber-200'
+                      : 'bg-[#090E18] border-[#1E2C40] text-slate-300 hover:bg-[#151F30] hover:text-white'
                   }`}
                 >
                   <span className="font-mono text-[10px] font-bold text-amber-400">
@@ -1052,8 +1052,8 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               onClick={() => setFlashlightOn((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
                 flashlightOn
-                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                  ? 'bg-ds-warning/20 border-ds-warning/60 text-amber-200'
+                  : 'bg-[#090E18] border-[#1E2C40] text-slate-300 hover:text-white'
               }`}
               title="Fonarikni yoqish / o'chirish (F)"
             >
@@ -1067,8 +1067,8 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               onClick={() => setUvScannerOn((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                 uvScannerOn
-                  ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100 shadow-sm shadow-cyan-500/30'
-                  : 'bg-slate-900 border-slate-700 text-cyan-200 hover:border-cyan-400/60 hover:text-white'
+                  ? 'bg-ds-primary/25 border-ds-accent/30 text-cyan-100 shadow-sm shadow-cyan-500/30'
+                  : 'bg-[#090E18] border-[#1E2C40] text-cyan-200 hover:border-ds-accent/60 hover:text-white'
               }`}
               title="UV va lazer skaner rejimini yoqish / o'chirish"
             >
@@ -1088,7 +1088,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#090E18] hover:bg-[#151F30] border border-[#1E2C40] text-slate-300 hover:text-white text-xs font-medium cursor-pointer"
               title="Boshqa Blender .glb modelini yuklash"
             >
               <Upload className="w-3.5 h-3.5" />
@@ -1099,7 +1099,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
             <button
               type="button"
               onClick={() => sceneApiRef.current?.resetCamera()}
-              className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#090E18] hover:bg-[#151F30] border border-[#1E2C40] text-slate-300 hover:text-white cursor-pointer"
               title="Kamerani boshlang'ich holatga qaytarish"
             >
               <RotateCw className="w-3.5 h-3.5" />
@@ -1109,7 +1109,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
             <button
               type="button"
               onClick={() => setIsExpanded((v) => !v)}
-              className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#090E18] hover:bg-[#151F30] border border-[#1E2C40] text-slate-300 hover:text-white cursor-pointer"
               title={isExpanded ? 'Kichraytirish' : "To'liq ekran"}
             >
               {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -1120,7 +1120,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
 
       {/* Subtle Bottom-Left Hint when no evidence is open */}
       {!selectedEvidence && !dockCollapsed && (
-        <div className="hidden xl:flex items-center gap-1.5 absolute bottom-4 left-4 z-10 px-2.5 py-1.5 rounded-lg bg-slate-950/85 border border-slate-800 text-[11px] text-slate-300 pointer-events-none">
+        <div className="hidden xl:flex items-center gap-1.5 absolute bottom-4 left-4 z-10 px-2.5 py-1.5 rounded-lg bg-[#090E18]/85 border border-[#1E2C40] text-[11px] text-slate-300 pointer-events-none">
           <Eye className="w-3.5 h-3.5 text-cyan-400" />
           <span>Sariq raqamli dalillar ustiga bosing</span>
         </div>
@@ -1143,8 +1143,8 @@ const FallbackTwoDEvidenceView: React.FC<ThreeDSceneViewerProps> = ({
   const activeReportEvidence = allEvidence.find((e) => e.id === openReportId) || null;
 
   return (
-    <div className="rounded-2xl bg-[#0B1221] border border-cyan-500/35 p-5 sm:p-6 text-slate-100 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+    <div data-theme="dark" className="rounded-2xl bg-[#090E18] border border-ds-accent/35 p-5 sm:p-6 text-slate-100 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E2C40] pb-3">
         <div>
           <div className="text-[11px] font-mono text-amber-300">
             ZAXIRA 2D KO‘ZDAN KECHIRISH REJIMI (WebGL mavjud emas)
@@ -1162,9 +1162,9 @@ const FallbackTwoDEvidenceView: React.FC<ThreeDSceneViewerProps> = ({
         {allEvidence.map((ev) => {
           const isPinned = pinnedClues.includes(ev.cluePinId);
           return (
-            <div
+            <div data-theme="dark"
               key={ev.id}
-              className="bg-[#0E172A] border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between gap-3"
+              className="bg-[#090E18] border border-[#1E2C40]/80 rounded-xl p-4 flex flex-col justify-between gap-3"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
@@ -1187,7 +1187,7 @@ const FallbackTwoDEvidenceView: React.FC<ThreeDSceneViewerProps> = ({
                   <button
                     type="button"
                     onClick={() => setOpenReportId(ev.id)}
-                    className="flex-1 py-2 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold cursor-pointer"
+                    className="flex-1 py-2 px-2.5 rounded-lg bg-ds-warning/20 hover:bg-ds-warning/30 border border-ds-warning/50 text-amber-200 text-xs font-semibold cursor-pointer"
                   >
                     Ekspertiza ({ev.expertiseReport.reportNumber})
                   </button>
@@ -1197,8 +1197,8 @@ const FallbackTwoDEvidenceView: React.FC<ThreeDSceneViewerProps> = ({
                   onClick={() => onTogglePinClue(ev.cluePinId)}
                   className={`py-2 px-3 rounded-lg text-xs font-semibold cursor-pointer ${
                     isPinned
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-[#1D4ED8] hover:bg-blue-600 text-white'
+                      ? 'bg-ds-success text-white'
+                      : 'bg-ds-primary hover:bg-ds-primary text-white'
                   }`}
                 >
                   {isPinned ? 'Doskada ✓' : 'Doskaga'}
@@ -1210,9 +1210,9 @@ const FallbackTwoDEvidenceView: React.FC<ThreeDSceneViewerProps> = ({
       </div>
 
       {activeReportEvidence?.expertiseReport && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0D1628] border border-cyan-500/45 rounded-2xl p-5 text-slate-100 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-[#090E18]/85 flex items-center justify-center p-4">
+          <div data-theme="dark" className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#090E18] border border-ds-accent/45 rounded-2xl p-5 text-slate-100 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#1E2C40] pb-3">
               <div>
                 <div className="text-xs font-mono text-amber-300">
                   EKSPERTIZA XULOSASI {activeReportEvidence.expertiseReport.reportNumber}
@@ -1224,7 +1224,7 @@ const FallbackTwoDEvidenceView: React.FC<ThreeDSceneViewerProps> = ({
               <button
                 type="button"
                 onClick={() => setOpenReportId(null)}
-                className="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-300 hover:bg-[#151F30] cursor-pointer"
                 aria-label="Yopish"
               >
                 <X className="w-4 h-4" />
@@ -1239,12 +1239,12 @@ const FallbackTwoDEvidenceView: React.FC<ThreeDSceneViewerProps> = ({
             />
             <ul className="space-y-2 text-xs text-slate-200">
               {activeReportEvidence.expertiseReport.findings.map((f, i) => (
-                <li key={i} className="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                <li data-theme="dark" key={i} className="bg-[#090E18] border border-[#1E2C40] rounded-lg p-2.5">
                   {i + 1}. {f}
                 </li>
               ))}
             </ul>
-            <div className="bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-3 text-xs text-emerald-100">
+            <div className="bg-[#151F30]/50 border border-ds-success/40 rounded-xl p-3 text-xs text-emerald-100">
               {activeReportEvidence.expertiseReport.conclusion}
             </div>
           </div>

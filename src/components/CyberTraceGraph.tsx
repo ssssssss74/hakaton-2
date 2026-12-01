@@ -238,11 +238,11 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
   };
 
   return (
-    <section className="rounded-2xl bg-[#0B1221] text-slate-100 border border-slate-800 shadow-lg overflow-hidden">
+    <section data-theme="dark" className="rounded-2xl bg-[#090E18] text-slate-100 border border-[#1E2C40] shadow-lg overflow-hidden">
       {/* Header + Case Switcher */}
-      <div className="px-5 sm:px-6 py-4 bg-[#070D19] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div data-theme="dark" className="px-5 sm:px-6 py-4 bg-[#090E18] border-b border-[#1E2C40] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-ds-primary/20 border border-ds-primary/40 flex items-center justify-center shrink-0">
             <Network className="w-4 h-4 text-blue-300" />
           </div>
           <div className="min-w-0">
@@ -256,14 +256,14 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
         </div>
 
         {/* Segmented Case Switcher */}
-        <div className="flex items-center gap-1 p-1 bg-slate-900 border border-slate-800 rounded-xl shrink-0">
+        <div data-theme="dark" className="flex items-center gap-1 p-1 bg-[#090E18] border border-[#1E2C40] rounded-xl shrink-0">
           <button
             type="button"
             onClick={() => handleSwitchCase('case1')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               selectedCase === 'case1'
-                ? 'bg-[#1D4ED8] text-white'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-ds-primary text-white'
+                : 'text-ds-muted hover:text-white'
             }`}
           >
             1-Kazus (JK 168)
@@ -273,8 +273,8 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
             onClick={() => handleSwitchCase('case2')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               selectedCase === 'case2'
-                ? 'bg-[#D97706] text-white'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-ds-warning text-white'
+                : 'text-ds-muted hover:text-white'
             }`}
           >
             2-Kazus (CASE-02 · JK 97)
@@ -285,11 +285,11 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
       <div className="p-5 sm:p-6 space-y-5">
         {/* Interactive Directed Flow Graph (SVG + CSS Nodes) */}
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ds-muted">
             <span>
               Har bir tugun ustiga bosib, uning texnik izi va O‘zR JPK bo‘yicha daliliy ahamiyatini ko‘ring
             </span>
-            <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+            <span className="font-mono text-[11px] text-ds-muted tabular-nums">
               {nodes.length} ta bog‘langan tugun
             </span>
           </div>
@@ -306,26 +306,26 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
                       className={`flex-1 min-w-[128px] text-left rounded-xl p-3 border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                         isSelected
                           ? selectedCase === 'case1'
-                            ? 'bg-blue-950/80 border-blue-400 shadow-md shadow-blue-950/60'
-                            : 'bg-amber-950/60 border-amber-400 shadow-md shadow-amber-950/50'
+                            ? 'bg-[#151F30]/80 border-ds-primary/60 shadow-md shadow-blue-950/60'
+                            : 'bg-[#151F30]/60 border-ds-warning/60 shadow-md shadow-amber-950/50'
                           : node.isCriticalHit
-                            ? 'bg-[#101B31] border-slate-700 hover:border-blue-500/60'
-                            : 'bg-[#0E172A] border-slate-800 hover:border-slate-600'
+                            ? 'bg-[#090E18] border-[#1E2C40] hover:border-ds-primary/60'
+                            : 'bg-[#090E18] border-[#1E2C40] hover:border-slate-600'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1.5">
-                        <span
+                        <span data-theme="dark"
                           className={`w-5 h-5 rounded-md font-mono text-[10px] font-bold flex items-center justify-center shrink-0 ${
                             isSelected
                               ? selectedCase === 'case1'
-                                ? 'bg-blue-500 text-white'
-                                : 'bg-amber-500 text-[#0B1221]'
-                              : 'bg-slate-800 text-slate-300'
+                                ? 'bg-ds-primary text-white'
+                                : 'bg-ds-warning text-ds-fg'
+                              : 'bg-[#151F30] text-slate-300'
                           }`}
                         >
                           {node.step}
                         </span>
-                        <span className="font-mono text-[10px] text-slate-400 truncate">
+                        <span className="font-mono text-[10px] text-ds-muted truncate">
                           {node.jpkRef.replace('O‘zR ', '')}
                         </span>
                       </div>
@@ -333,7 +333,7 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
                         <div className="text-xs font-bold text-white leading-snug">
                           {node.label}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                        <div className="text-[11px] text-ds-muted mt-0.5 leading-snug">
                           {node.sublabel}
                         </div>
                       </div>
@@ -370,9 +370,9 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
         </div>
 
         {/* Selected Node Forensic Inspector */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-[#0E172A] border border-slate-800 rounded-xl p-4">
+        <div data-theme="dark" className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-[#090E18] border border-[#1E2C40] rounded-xl p-4">
           <div className={activeNode.showSmartLockPassport ? 'lg:col-span-7 space-y-3' : 'lg:col-span-12 space-y-3'}>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#1E2C40]">
               <div className="flex items-center gap-2">
                 <ArrowRight className="w-4 h-4 text-amber-400 shrink-0" />
                 <span className="text-sm font-bold text-white">
@@ -383,11 +383,11 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              <div className="bg-[#081020] border border-slate-800 rounded-lg p-3 space-y-1">
+              <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-lg p-3 space-y-1">
                 <div className="font-semibold text-amber-300">Texnik va raqamli iz</div>
                 <p className="text-slate-300 leading-relaxed">{activeNode.technicalTrace}</p>
               </div>
-              <div className="bg-[#081020] border border-slate-800 rounded-lg p-3 space-y-1">
+              <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-lg p-3 space-y-1">
                 <div className="font-semibold text-emerald-300">
                   O‘zR JPK bo‘yicha daliliy ahamiyati
                 </div>
@@ -411,17 +411,17 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
         </div>
 
         {/* Mini-DFIR Quest: "Artefaktni o'zing top" */}
-        <div className="bg-[#0E172A] border border-blue-500/35 rounded-xl p-4 sm:p-5 space-y-3.5">
+        <div data-theme="dark" className="bg-[#090E18] border border-ds-primary/35 rounded-xl p-4 sm:p-5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-ds-success/15 border border-ds-success/40 flex items-center justify-center shrink-0">
                 <Terminal className="w-4 h-4 text-emerald-400" />
               </div>
               <div>
                 <div className="text-xs font-bold text-white">
                   Mini-DFIR tekshiruvi: «Artefaktni o‘zing top»
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-ds-muted">
                   {selectedCase === 'case1'
                     ? '1-kazus loglari va ekspertizasidan gumonlanuvchi foydalangan proksi IP manzilini kiriting'
                     : '2-kazus jurnallaridan yolg‘on alibi fosh bo‘lgan aniq vaqt (masalan, 21:22) yoki Smart-Lock PIN-kodini (#4821) kiriting'}
@@ -436,10 +436,10 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
                   <span>Topildi (+10 bonus ball)</span>
                 </span>
               ) : (
-                <button
+                <button data-theme="dark"
                   type="button"
                   onClick={handleFillDemoArtifact}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151F30] hover:bg-slate-700 border border-[#1E2C40] text-amber-300 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Wand2 className="w-3.5 h-3.5" />
                   <span>Namuna to‘ldirish</span>
@@ -450,7 +450,7 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
 
           <form onSubmit={handleCheckDfir} className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-ds-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={dfirInput}
@@ -460,13 +460,13 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
                     ? 'Asosiy proksi IP manzilini kiriting (masalan: 185.139.137.44)...'
                     : 'Alibi buzilgan vaqt (21:22) yoki PIN-kodni (#4821) kiriting...'
                 }
-                className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#070D19] border border-slate-700 text-xs sm:text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#090E18] border border-[#1E2C40] text-xs sm:text-sm font-mono text-white placeholder:text-ds-muted focus:outline-none focus:ring-2 focus:ring-ds-primary/60"
               />
             </div>
             <button
               type="submit"
               disabled={!dfirInput.trim()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-blue-600 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-ds-primary hover:bg-ds-primary text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Artefaktni tekshirish</span>
@@ -477,8 +477,8 @@ export const CyberTraceGraph: React.FC<CyberTraceGraphProps> = ({
             <div
               className={`rounded-lg p-3 border text-xs flex items-start gap-2 ${
                 dfirFeedback.type === 'success'
-                  ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
-                  : 'bg-red-950/50 border-red-500/50 text-red-200'
+                  ? 'bg-[#151F30]/60 border-ds-success/50 text-emerald-200'
+                  : 'bg-[#151F30]/50 border-ds-danger/50 text-red-200'
               }`}
             >
               {dfirFeedback.type === 'success' ? (

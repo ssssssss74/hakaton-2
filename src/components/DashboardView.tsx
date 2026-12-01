@@ -57,7 +57,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       value: `${metrics.deadlineCompliance}%`,
       percent: metrics.deadlineCompliance,
       sub: `Sarflandi: ${state.hoursUsed} / ${state.totalHoursBudget} soat`,
-      barColor: metrics.isOverdue ? 'bg-[#DC2626]' : 'bg-[#059669]',
+      barColor: metrics.isOverdue ? 'bg-ds-surface-2' : 'bg-[#059669]',
       textColor: metrics.isOverdue ? 'text-[#DC2626]' : 'text-[#0F172A]',
     },
     {
@@ -65,7 +65,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       value: `${metrics.evidenceStrength}%`,
       percent: metrics.evidenceStrength,
       sub: `Doskada: ${state.pinnedClueIds.length} ta dalil`,
-      barColor: 'bg-[#D97706]',
+      barColor: 'bg-ds-surface-2',
       textColor: 'text-[#0F172A]',
     },
     {
@@ -99,9 +99,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="relative z-10 p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center gap-2.5 text-xs text-amber-300/95 font-medium">
-              <EPoligonLogo size="xs" className="rounded-lg border border-emerald-400/40" />
+              <EPoligonLogo size="xs" className="rounded-lg border border-ds-success/40" />
               <span>E-Poligon · Huquqni muhofaza qilish akademiyasi</span>
-              <span aria-hidden="true" className="text-slate-500">·</span>
+              <span aria-hidden="true" className="text-ds-muted">·</span>
               <span className="font-mono text-slate-300 tabular-nums">{activeCase.caseNumber}</span>
               {!activeCase.isDefaultCase && (
                 <button
@@ -148,7 +148,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Uchta asosiy yo'l: kirgan odam darhol nima qilishni ko'radi */}
       <section className="space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">Nimadan boshlaysiz?</h2>
+        <h2 className="text-xl font-bold text-ds-fg">Nimadan boshlaysiz?</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             {
@@ -158,7 +158,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               btn: completedSteps === 0 ? 'Tergovni boshlash' : `${state.currentStep}-qadamdan davom etish`,
               img: VISUAL_ASSETS.dispatch102,
               go: () => onStartInvestigation(state.currentStep),
-              accent: 'bg-[#0F766E] hover:bg-[#115E59] text-white',
+              accent: 'bg-ds-primary hover:bg-ds-primary-hover text-white',
             },
             {
               n: '2',
@@ -216,15 +216,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               key={c.n}
               type="button"
               onClick={c.go}
-              className="group text-left rounded-2xl overflow-hidden bg-white border border-[#C6D1CC] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col"
+              className="group text-left rounded-2xl overflow-hidden bg-ds-surface border border-ds-border shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col"
             >
               <div className="relative h-36 overflow-hidden bg-slate-800">
                 <img src={c.img} alt="" className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" />
-                <span className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-lg flex items-center justify-center shadow">{c.n}</span>
+                <span className="absolute top-3 left-3 w-9 h-9 rounded-full bg-ds-surface text-ds-fg font-bold text-lg flex items-center justify-center shadow">{c.n}</span>
               </div>
               <div className="p-5 flex flex-col gap-3 flex-1">
-                <div className="text-lg font-bold text-slate-900">{c.title}</div>
-                <p className="text-[15px] leading-relaxed text-slate-600 flex-1">{c.text}</p>
+                <div className="text-lg font-bold text-ds-fg">{c.title}</div>
+                <p className="text-[15px] leading-relaxed text-ds-muted flex-1">{c.text}</p>
                 <span className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-[15px] ${c.accent}`}>
                   {c.btn} <ArrowRight className="w-4 h-4" />
                 </span>
@@ -235,11 +235,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Qolgan tafsilotlar yig'ilgan */}
-      <details className="group rounded-2xl border border-[#C6D1CC] bg-[#EEF1EF]">
-        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-slate-800 flex items-center justify-between">
+      <details className="group rounded-2xl border border-ds-border bg-ds-surface-2">
+        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-ds-fg flex items-center justify-between">
           <span>Batafsil: joriy ish, ko‘rsatkichlar va boshqa kazuslar</span>
-          <span className="text-sm font-normal text-teal-800 group-open:hidden">Ochish ▾</span>
-          <span className="text-sm font-normal text-teal-800 hidden group-open:inline">Yopish ▴</span>
+          <span className="text-sm font-normal text-ds-accent group-open:hidden">Ochish ▾</span>
+          <span className="text-sm font-normal text-ds-accent hidden group-open:inline">Yopish ▴</span>
         </summary>
         <div className="space-y-7 p-4 pt-0">
       {/* Virtual amaliyot: prokuror yordamchisi → tergovchi */}
@@ -253,7 +253,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <h2 className="text-lg sm:text-xl font-bold leading-snug">
               Prokuror yordamchisi ish qo‘zg‘atadi — tergovchi 16 ta tergov harakatini hujjat bilan o‘tkazadi
             </h2>
-            <p className="text-[13px] text-teal-50/80 leading-relaxed">
+            <p className="text-[13px] text-ds-on-primary/80 leading-relaxed">
               Protest, taqdimnoma, ogohlantiruv, sudga ariza, ish qo‘zg‘atish qarori, so‘ng JPKdagi har bir tergov harakati
               uchun bayonnoma va qarorlar — talaba ularni o‘zi yozadi, tizim rekvizitlarni tekshiradi, AI nazoratchi izoh beradi.
             </p>
@@ -273,19 +273,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {kpiCards.map((kpi) => (
           <div key={kpi.label} className="surface-card rounded-xl p-5 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">{kpi.label}</span>
+              <span className="text-xs font-medium text-ds-muted">{kpi.label}</span>
               <span className={`text-xl font-bold font-mono tabular-nums ${kpi.textColor}`}>
                 {kpi.value}
               </span>
             </div>
             <div className="space-y-1.5">
-              <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-ds-surface-2 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${kpi.barColor}`}
                   style={{ width: `${Math.max(4, Math.min(100, kpi.percent))}%` }}
                 />
               </div>
-              <div className="text-xs text-slate-500 font-mono tabular-nums">
+              <div className="text-xs text-ds-muted font-mono tabular-nums">
                 {kpi.sub}
               </div>
             </div>
@@ -298,9 +298,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Left: Active 102 Dispatch Card */}
         <section className="lg:col-span-8 surface-card rounded-2xl p-6 lg:p-7 flex flex-col justify-between gap-5">
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 font-mono tabular-nums">
-                <span className="font-semibold text-[#DC2626]">Shoshilinch 102 xabari</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-ds-border">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-ds-muted font-mono tabular-nums">
+                <span className="font-semibold text-ds-danger">Shoshilinch 102 xabari</span>
                 <span aria-hidden="true">·</span>
                 <span>Ish: {activeCase.caseNumber}</span>
                 <span aria-hidden="true">·</span>
@@ -308,47 +308,47 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {activeCase.receivedDate}, {activeCase.receivedTime}
                 </span>
               </div>
-              <div className="text-xs font-medium text-slate-500">
+              <div className="text-xs font-medium text-ds-muted">
                 {activeCase.district}
               </div>
             </div>
 
             <div className="space-y-3">
-              <h2 className="text-xl font-bold text-[#0F172A] leading-snug">
+              <h2 className="text-xl font-bold text-ds-fg leading-snug">
                 {activeCase.title}
               </h2>
-              <p className="text-sm text-slate-700 leading-relaxed">
+              <p className="text-sm text-ds-fg/85 leading-relaxed">
                 {activeCase.summary102}
               </p>
-              <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
-                <div className="text-xs font-semibold text-slate-500">
+              <div className="bg-ds-surface-2 border border-ds-border/80 rounded-xl p-4">
+                <div className="text-xs font-semibold text-ds-muted">
                   Jabrlanuvchi / murojaat qiluvchining 102 operatoriga bergan dastlabki bayonoti
                 </div>
-                <p className="mt-1.5 text-sm text-slate-800 italic leading-relaxed">
+                <p className="mt-1.5 text-sm text-ds-fg italic leading-relaxed">
                   {activeCase.victimStatement}
                 </p>
               </div>
             </div>
           </div>
 
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-100 text-xs">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-ds-border text-xs">
             <div>
-              <dt className="text-slate-500">Jabrlanuvchi</dt>
-              <dd className="mt-1 font-semibold text-[#0F172A]">{activeCase.victimName}</dd>
+              <dt className="text-ds-muted">Jabrlanuvchi</dt>
+              <dd className="mt-1 font-semibold text-ds-fg">{activeCase.victimName}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Zarar / Ob’ekt</dt>
-              <dd className="mt-1 font-mono font-semibold text-[#DC2626] tabular-nums">
+              <dt className="text-ds-muted">Zarar / Ob’ekt</dt>
+              <dd className="mt-1 font-mono font-semibold text-ds-danger tabular-nums">
                 {activeCase.damageAmount}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Dastlabki toifa</dt>
-              <dd className="mt-1 font-semibold text-[#0F172A]">{activeCase.shortCategory}</dd>
+              <dt className="text-ds-muted">Dastlabki toifa</dt>
+              <dd className="mt-1 font-semibold text-ds-fg">{activeCase.shortCategory}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Protsessual holat</dt>
-              <dd className="mt-1 font-semibold text-[#1D4ED8] font-mono tabular-nums">
+              <dt className="text-ds-muted">Protsessual holat</dt>
+              <dd className="mt-1 font-semibold text-ds-link font-mono tabular-nums">
                 {completedSteps} / 6 bosqich
               </dd>
             </div>
@@ -396,20 +396,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* 6-Step Investigation Route Map & Academy Case Bank */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <section className="lg:col-span-7 surface-card rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-ds-border">
             <div>
-              <h3 className="text-base font-bold text-[#0F172A]">
+              <h3 className="text-base font-bold text-ds-fg">
                 Tergov bosqichlari xaritasi (102 dan Sudgacha)
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-ds-muted mt-0.5">
                 Hamma 6 qadam ochiq
               </p>
             </div>
-            <span className="text-xs font-mono font-semibold tabular-nums text-[#1D4ED8]">
+            <span className="text-xs font-mono font-semibold tabular-nums text-ds-link">
               {completedSteps} / 6 bajarildi
             </span>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-ds-border">
             {STEP_DEFINITIONS.map((step) => {
               const isCompleted =
                 (step.id === 1 && state.step1Completed) ||
@@ -429,19 +429,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span
                       className={`w-8 h-8 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 transition-colors ${
                         isCompleted
-                          ? 'bg-emerald-50 text-[#059669] border border-emerald-200'
+                          ? 'bg-ds-success/10 text-ds-success border border-ds-success/30'
                           : isCurrent
-                            ? 'bg-[#1D4ED8] text-white'
-                            : 'bg-slate-100 text-slate-700 border border-slate-200'
+                            ? 'bg-ds-primary text-white'
+                            : 'bg-ds-surface-2 text-ds-fg/85 border border-ds-border'
                       }`}
                     >
                       {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : step.id}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0F172A] truncate">
+                      <div className="text-sm font-semibold text-ds-fg truncate">
                         {step.fullTitle}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-ds-muted">
                         {isCompleted
                           ? 'Yakunlangan'
                           : isCurrent
@@ -453,7 +453,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onStartInvestigation(step.id)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg text-[#1D4ED8] hover:bg-blue-50 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg text-ds-link hover:bg-blue-50 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>{isCompleted ? 'Ko‘rish' : 'Kirish'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -466,41 +466,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <section className="lg:col-span-5 surface-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-ds-border">
               <div>
-                <h3 className="text-base font-bold text-[#0F172A]">
+                <h3 className="text-base font-bold text-ds-fg">
                   Akademiya kazuslar banki
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ds-muted mt-0.5">
                   O‘quv mashg‘ulotlari uchun tasdiqlangan ishlar
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('analytics')}
-                className="text-xs font-semibold text-[#1D4ED8] hover:underline whitespace-nowrap cursor-pointer"
+                className="text-xs font-semibold text-ds-link hover:underline whitespace-nowrap cursor-pointer"
               >
                 + Yangi kazus
               </button>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-ds-border">
               {state.customCases.map((c) => {
                 const isSelectedCase = activeCase.id === c.id;
                 return (
                   <div key={c.id} className="py-3.5 space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 font-mono tabular-nums">
-                      <span className="font-semibold text-[#1D4ED8]">{c.caseNumber}</span>
+                    <div className="flex items-center justify-between gap-2 text-xs text-ds-muted font-mono tabular-nums">
+                      <span className="font-semibold text-ds-link">{c.caseNumber}</span>
                       <span>{c.difficulty}</span>
                     </div>
-                    <div className="text-sm font-semibold text-[#0F172A] leading-snug">
+                    <div className="text-sm font-semibold text-ds-fg leading-snug">
                       {c.title}
                     </div>
-                    <div className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <div className="text-xs text-ds-muted line-clamp-2 leading-relaxed">
                       {c.summary102}
                     </div>
                     <div className="pt-1 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-slate-500 truncate">
+                      <span className="text-[11px] font-medium text-ds-muted truncate">
                         {c.category}
                       </span>
                       <button
@@ -508,8 +508,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         onClick={() => onActivateCase(c.id, true)}
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           isSelectedCase
-                            ? 'bg-emerald-50 text-[#059669] border border-emerald-200 hover:bg-emerald-100'
-                            : 'bg-blue-50 text-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white'
+                            ? 'bg-ds-success/10 text-ds-success border border-ds-success/30 hover:bg-ds-success/10'
+                            : 'bg-blue-50 text-ds-link hover:bg-[#1D4ED8] hover:text-white'
                         }`}
                       >
                         <span>{isSelectedCase ? 'Faol — davom etish →' : 'Tergovga olish →'}</span>
@@ -521,18 +521,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+          <div className="mt-6 pt-4 border-t border-ds-border flex items-center justify-between text-xs text-ds-muted">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <Scale className="w-4 h-4 text-[#1D4ED8]" />
+              <Scale className="w-4 h-4 text-ds-link" />
               <span>Xato narxi tizimi faol</span>
             </span>
             {metrics.redViolationsCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#DC2626]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-ds-danger">
                 <AlertTriangle className="w-3.5 h-3.5" />
                 <span>{metrics.redViolationsCount} ta qizil xato</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#059669]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-ds-success">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Buzilishlar yo‘q</span>
               </span>

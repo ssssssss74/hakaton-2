@@ -132,42 +132,42 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#0F172A] border border-slate-700 rounded-2xl w-full max-w-lg p-6 text-slate-100 shadow-2xl relative overflow-hidden space-y-5">
+      <div data-theme="dark" className="bg-[#151F30] border border-[#1E2C40] rounded-2xl w-full max-w-lg p-6 text-slate-100 shadow-2xl relative overflow-hidden space-y-5">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:24px_24px] opacity-20 pointer-events-none" />
 
-        <div className="relative z-10 flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="relative z-10 flex items-center justify-between border-b border-[#1E2C40] pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <div className="p-2 rounded-lg bg-ds-primary/20 text-blue-400 border border-ds-primary/30">
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
             <div>
               <h2 className="text-base font-bold text-white">
                 AI Ekspert Tahlilchisi
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ds-muted">
                 Tergov holati bo‘yicha huquqiy-taktik maslahat
               </p>
             </div>
           </div>
-          <button
+          <button data-theme="dark"
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            className="p-1 rounded-lg text-ds-muted hover:text-white hover:bg-[#151F30] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Engine and Mode Switcher */}
-        <div className="relative z-10 bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div className="relative z-10 bg-[#090E18]/90 border border-[#1E2C40] rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-slate-400">Dvigatel:</span>
-            <div className="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+            <span className="text-ds-muted">Dvigatel:</span>
+            <div data-theme="dark" className="inline-flex rounded-lg bg-[#151F30] p-0.5 border border-[#1E2C40]">
               <button
                 type="button"
                 onClick={() => onSelectEngine('gemini')}
                 className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                  state.aiEngine === 'gemini' ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+                  state.aiEngine === 'gemini' ? 'bg-ds-primary text-white' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Gemini
@@ -176,7 +176,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                 type="button"
                 onClick={() => onSelectEngine('claude')}
                 className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                  state.aiEngine === 'claude' ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'
+                  state.aiEngine === 'claude' ? 'bg-ds-warning text-white' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Claude
@@ -184,7 +184,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
             </div>
           </div>
 
-          <span className="text-slate-400">Kalit bo‘lmasa — lokal (oflayn) tahlil</span>
+          <span className="text-ds-muted">Kalit bo‘lmasa — lokal (oflayn) tahlil</span>
         </div>
 
         <div className="relative z-10 space-y-4">
@@ -198,7 +198,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
               <button
                 type="button"
                 onClick={mode === 'standard' ? fetchStandardAnalysis : fetchAntigravityAnalysis}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors shadow-lg shadow-blue-600/30 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ds-primary hover:bg-ds-primary text-white font-semibold text-xs transition-colors shadow-lg shadow-blue-600/30 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{mode === 'standard' ? 'Tezkor AI Tahlilini Boshlash' : 'Antigravity Agentini Ishga Tushirish'}</span>
@@ -213,7 +213,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                 {statusText || `${state.aiEngine.toUpperCase()} tahlil tayyorlamoqda...`}
               </p>
               {agentSteps.length > 0 && (
-                <div className="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-left max-h-32 overflow-y-auto font-mono text-[11px] text-slate-400 space-y-1">
+                <div data-theme="dark" className="w-full bg-[#090E18] border border-[#1E2C40] rounded-lg p-3 text-left max-h-32 overflow-y-auto font-mono text-[11px] text-ds-muted space-y-1">
                   {agentSteps.map((s, idx) => (
                     <div key={idx} className="flex items-start gap-1.5">
                       <Cpu className="w-3 h-3 text-purple-400 shrink-0 mt-0.5" />
@@ -228,11 +228,11 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
           {analysis && !loading && (
             <div className="space-y-4">
               {/* Strength Gauge Card */}
-              <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+              <div className="bg-[#090E18]/90 border border-[#1E2C40] rounded-xl p-4 flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] text-slate-400 uppercase tracking-wider font-medium flex items-center gap-2">
+                  <div className="text-[11px] text-ds-muted uppercase tracking-wider font-medium flex items-center gap-2">
                     <span>Ayblov Poydevori Mustahkamligi</span>
-                    <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] font-mono">
+                    <span className="px-2 py-0.5 rounded bg-ds-primary/20 text-blue-300 text-[10px] font-mono">
                       {analysis.source ? analysis.source.toUpperCase() : state.aiEngine.toUpperCase()}
                     </span>
                   </div>
@@ -241,13 +241,13 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                   </div>
                 </div>
                 <div className={`p-3 rounded-full border ${
-                  analysis.strengthPercentage >= 80 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                  analysis.strengthPercentage >= 80 ? 'bg-ds-success/10 border-ds-success/30 text-emerald-400' : 'bg-ds-warning/10 border-ds-warning/30 text-amber-400'
                 }`}>
                   <ShieldCheck className="w-6 h-6" />
                 </div>
               </div>
 
-              <div className="space-y-3 bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-xs">
+              <div className="space-y-3 bg-[#090E18]/90 border border-[#1E2C40] rounded-xl p-4 text-xs">
                 <div>
                   <div className="font-semibold text-blue-400 mb-1 flex items-center gap-1.5">
                     <Scale className="w-3.5 h-3.5" />
@@ -256,7 +256,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                   <p className="text-slate-300 leading-relaxed">{analysis.prosecutorVerdict}</p>
                 </div>
 
-                <div className="border-t border-slate-800 pt-3">
+                <div className="border-t border-[#1E2C40] pt-3">
                   <div className="font-semibold text-amber-400 mb-1 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Taktik Tavsiya:</span>
@@ -264,7 +264,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                   <p className="text-slate-300 leading-relaxed">{analysis.tacticalAdvice}</p>
                 </div>
 
-                <div className="border-t border-slate-800 pt-3">
+                <div className="border-t border-[#1E2C40] pt-3">
                   <div className="font-semibold text-emerald-400 mb-1 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>JPK Huquqiy Ko‘rsatma:</span>
@@ -277,7 +277,7 @@ export const AIExpertAssistantModal: React.FC<AIExpertAssistantModalProps> = ({
                 type="button"
                 style={{ cursor: 'pointer' }}
                 onClick={() => setAnalysis(null)}
-                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#151F30] hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
               >
                 Yangi tahlil qilish
               </button>

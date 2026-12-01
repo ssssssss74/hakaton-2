@@ -73,7 +73,7 @@ export const Step5ProsecutorReview: React.FC<Step5ProsecutorReviewProps> = ({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="relative rounded-2xl overflow-hidden border border-[#1C4742] bg-[#0B2021] text-white shadow-lg"
+        className="relative rounded-2xl overflow-hidden border border-[#1C4742] bg-[#151F30] text-white shadow-lg"
       >
         <img
           src={VISUAL_ASSETS.prosecutorDesk}
@@ -81,32 +81,32 @@ export const Step5ProsecutorReview: React.FC<Step5ProsecutorReviewProps> = ({
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-45"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#081A1B]/95 via-[#0B2324]/85 to-[#0B2021]/65" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#090E18]/95 via-[#151F30]/85 to-[#151F30]/65" />
 
         <div className="relative z-10 p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex items-center gap-2.5 text-xs font-mono text-emerald-300">
-              <EPoligonLogo size="xs" className="rounded-lg border border-emerald-400/40" />
+              <EPoligonLogo size="xs" className="rounded-lg border border-ds-success/40" />
               <span>5-BOSQICH · VIRTUAL PROKUROR NAZORATI (JPK 379–384-M)</span>
             </div>
             <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-white leading-tight">
               Prokuror ayblov xulosasini tekshiradi
             </h2>
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-teal-100">
-              <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ds-on-primary/80">
+              <span className="px-2.5 py-1 rounded-lg bg-[#090E18]/80 border border-ds-accent/35">
                 Dalillar: {totalEvidenceCount} ta biriktirilgan
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35">
                 Hujjatlar: ayblov xulosasi + prokuror qarori
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35">
+              <span className="px-2.5 py-1 rounded-lg bg-[#090E18]/80 border border-ds-accent/35">
                 Qolgan muddat: {metrics.hoursRemaining} soat
               </span>
             </div>
           </div>
 
           {/* Animated SVG Circular Readiness Gauge + Live Official Stamp */}
-          <div className="flex items-center gap-5 shrink-0 bg-[#071516]/85 border border-teal-500/35 rounded-2xl px-5 py-3.5 backdrop-blur-xs">
+          <div className="flex items-center gap-5 shrink-0 bg-[#090E18]/85 border border-ds-accent/35 rounded-2xl px-5 py-3.5 backdrop-blur-xs">
             <div className="relative w-20 h-20 flex items-center justify-center">
               <svg viewBox="0 0 88 88" className="w-20 h-20 -rotate-90">
                 <circle
@@ -151,10 +151,10 @@ export const Step5ProsecutorReview: React.FC<Step5ProsecutorReviewProps> = ({
                   transition={{ type: 'spring', stiffness: 320, damping: 20 }}
                   className={`inline-block px-3 py-1 rounded-md border-2 font-mono text-xs font-extrabold tracking-wider uppercase ${
                     prosecutorReview.status === 'approved'
-                      ? 'border-emerald-400 text-emerald-300 bg-emerald-950/60'
+                      ? 'border-ds-success/60 text-emerald-300 bg-[#151F30]/60'
                       : prosecutorReview.status === 'warning'
-                        ? 'border-amber-400 text-amber-300 bg-amber-950/60'
-                        : 'border-red-400 text-red-300 bg-red-950/60'
+                        ? 'border-ds-warning/60 text-amber-300 bg-[#151F30]/60'
+                        : 'border-ds-danger/60 text-red-300 bg-[#151F30]/60'
                   }`}
                 >
                   {prosecutorReview.status === 'approved'

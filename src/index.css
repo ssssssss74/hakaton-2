@@ -7,6 +7,81 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+
+/* ===== Virtual Investigator · Hybrid Premium Intelligence — dizayn tokenlari =====
+   Mavzu konteynerga data-theme="dark" | "light" bilan beriladi (Layout ekran bo'yicha tanlaydi).
+   Komponentlarda: bg-ds-bg, bg-ds-surface, text-ds-fg, text-ds-muted, border-ds-border,
+   bg-ds-primary, text-ds-accent, text-ds-accent-2, text-ds-success ... */
+:root,
+[data-theme="dark"] {
+  --ds-bg: #090E18;
+  --ds-sidebar: #151F30;
+  --ds-surface: #1E2C40;
+  --ds-surface-2: #253650;
+  --ds-border: rgba(148, 163, 184, 0.16);
+  --ds-border-strong: rgba(148, 163, 184, 0.3);
+  --ds-primary: #2563EB;
+  --ds-primary-hover: #3B82F6;
+  --ds-accent: #00C2FF;
+  --ds-accent-2: #7C3AED;
+  --ds-success: #10B981;
+  --ds-warning: #F59E0B;
+  --ds-danger: #F43F5E;
+  --ds-fg: #F1F5F9;
+  --ds-muted: #94A3B8;
+  --ds-on-primary: #FFFFFF;
+  --ds-link: #60A5FA;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ds-bg: #F5F7FA;
+  --ds-sidebar: #FFFFFF;
+  --ds-surface: #FFFFFF;
+  --ds-surface-2: #F1F5F9;
+  --ds-border: #E2E8F0;
+  --ds-border-strong: #CBD5E1;
+  --ds-primary: #1D4ED8;
+  --ds-primary-hover: #2563EB;
+  --ds-accent: #0891B2;
+  --ds-accent-2: #7C3AED;
+  --ds-success: #059669;
+  --ds-warning: #D97706;
+  --ds-danger: #DC2626;
+  --ds-fg: #1E293B;
+  --ds-muted: #64748B;
+  --ds-on-primary: #FFFFFF;
+  --ds-link: #1D4ED8;
+  color-scheme: light;
+}
+
+/* base qatlamida: ichki panellarning o'z bg-klasslari ustun bo'lishi uchun */
+@layer base {
+  [data-theme] {
+    color: var(--ds-fg);
+  }
+}
+
+@theme inline {
+  --color-ds-bg: var(--ds-bg);
+  --color-ds-sidebar: var(--ds-sidebar);
+  --color-ds-surface: var(--ds-surface);
+  --color-ds-surface-2: var(--ds-surface-2);
+  --color-ds-border: var(--ds-border);
+  --color-ds-border-strong: var(--ds-border-strong);
+  --color-ds-primary: var(--ds-primary);
+  --color-ds-primary-hover: var(--ds-primary-hover);
+  --color-ds-accent: var(--ds-accent);
+  --color-ds-accent-2: var(--ds-accent-2);
+  --color-ds-success: var(--ds-success);
+  --color-ds-warning: var(--ds-warning);
+  --color-ds-danger: var(--ds-danger);
+  --color-ds-fg: var(--ds-fg);
+  --color-ds-muted: var(--ds-muted);
+  --color-ds-on-primary: var(--ds-on-primary);
+  --color-ds-link: var(--ds-link);
+}
+
 .font-editorial {
   font-family: var(--font-serif-editorial);
 }
@@ -19,16 +94,8 @@
 
   body {
     font-family: var(--font-sans);
-    /* Calm, eye-friendly neutral mist-gray background (no harsh pure white glare) */
-    background-color: #E3E7E5;
-    background-image:
-      linear-gradient(rgba(15, 118, 110, 0.032) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(15, 118, 110, 0.032) 1px, transparent 1px),
-      radial-gradient(at 0% 0%, rgba(180, 201, 192, 0.35) 0px, transparent 52%),
-      radial-gradient(at 100% 100%, rgba(190, 204, 198, 0.3) 0px, transparent 52%);
-    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
-    background-attachment: fixed;
-    color: #1E293B;
+    background-color: #090E18;
+    color: #F1F5F9;
     overflow-x: clip;
   }
 
@@ -47,39 +114,76 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Psychologically Calm Soft Mist-Gray Forensic Glass Surface */
+/* Kartalar: dizayn tokenlari, og'ir soya o'rniga yupqa chegara */
 .forensic-glass {
-  background: rgba(238, 241, 239, 0.94);
+  background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
   backdrop-filter: blur(12px);
-  border: 1px solid #C6D1CC;
-  box-shadow: 0 8px 24px -10px rgba(30, 41, 59, 0.12), 0 1px 2px rgba(30, 41, 59, 0.04);
-  color: #1E293B;
+  border: 1px solid var(--ds-border);
+  color: var(--ds-fg);
 }
 
 .forensic-glass:hover {
-  border-color: #9FB7AE;
+  border-color: var(--ds-border-strong);
 }
 
-/* Soft Matte Neutral Card (Zero Stark White Glare) */
 .surface-card {
-  background-color: #F2F4F3;
-  color: #1E293B;
-  border: 1px solid #CAD4CF;
-  box-shadow: 0 8px 24px -12px rgba(30, 41, 59, 0.12);
+  background-color: var(--ds-surface);
+  color: var(--ds-fg);
+  border: 1px solid var(--ds-border);
 }
 
 .surface-card-interactive {
-  background-color: #F2F4F3;
-  color: #1E293B;
-  border: 1px solid #CAD4CF;
-  box-shadow: 0 4px 14px -8px rgba(30, 41, 59, 0.12);
+  background-color: var(--ds-surface);
+  color: var(--ds-fg);
+  border: 1px solid var(--ds-border);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .surface-card-interactive:hover {
   transform: translateY(-2px);
-  border-color: #0F766E;
-  box-shadow: 0 12px 24px -10px rgba(15, 118, 110, 0.18);
+  border-color: var(--ds-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-accent) 25%, transparent);
+}
+
+/* Yumshoq paydo bo'lish (mikroanimatsiya) */
+.ds-rise { animation: dsRise 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes dsRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ===== Jonli logotip (EPoligonLogo) ===== */
+.ep-logo { position: relative; border-radius: 26%; }
+.ep-logo--live { animation: epGlow 4s ease-in-out infinite; }
+.ep-logo--live .ep-orbit {
+  transform-box: view-box;
+  transform-origin: 96px 93.5px;
+  animation: epOrbit 9s linear infinite;
+}
+.ep-logo--live .ep-sheen { animation: epSheen 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+.ep-logo--live .ep-spark-halo {
+  transform-box: view-box;
+  transform-origin: 124px 96px;
+  animation: epSpark 1.8s ease-out infinite;
+}
+.ep-logo:not(.ep-logo--live) .ep-spark-halo { display: none; }
+
+@keyframes epOrbit { to { transform: rotate(360deg); } }
+@keyframes epSheen {
+  0%, 55% { transform: translateX(0); }
+  85%, 100% { transform: translateX(380px); }
+}
+@keyframes epSpark {
+  0% { transform: scale(1); opacity: 0.75; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+@keyframes epGlow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(0, 194, 255, 0)); }
+  50% { filter: drop-shadow(0 0 10px rgba(0, 194, 255, 0.45)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ep-logo--live, .ep-logo--live * { animation: none !important; }
+  .ep-logo--live .ep-spark-halo { display: none; }
 }
 
 @keyframes uvLaserScan {
@@ -129,16 +233,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #DCE2DF;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #9BB2A9;
+  background: rgba(148, 163, 184, 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6F9184;
+  background: rgba(148, 163, 184, 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {

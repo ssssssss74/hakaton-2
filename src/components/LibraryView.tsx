@@ -13,10 +13,10 @@ import {
 } from '../data/libraryData';
 
 const CAT_STYLE: Record<LibraryCategoryId, { band: string; chip: string }> = {
-  darslik: { band: 'from-[#0F3B3A] to-[#0B2526]', chip: 'bg-teal-100 text-teal-900 border-teal-300' },
-  sharh: { band: 'from-[#3B2A0F] to-[#251A0B]', chip: 'bg-amber-100 text-amber-900 border-amber-300' },
+  darslik: { band: 'from-[#0F3B3A] to-[#0B2526]', chip: 'bg-teal-100 text-ds-accent border-ds-accent/30' },
+  sharh: { band: 'from-[#3B2A0F] to-[#251A0B]', chip: 'bg-ds-warning/15 text-ds-warning border-ds-warning/30' },
   qollanma: { band: 'from-[#1E2A44] to-[#121A2B]', chip: 'bg-sky-100 text-sky-900 border-sky-300' },
-  namuna: { band: 'from-[#3A1E2A] to-[#24121A]', chip: 'bg-rose-100 text-rose-900 border-rose-300' },
+  namuna: { band: 'from-[#3A1E2A] to-[#24121A]', chip: 'bg-rose-100 text-ds-danger border-ds-danger/30' },
 };
 
 const Cover: React.FC<{ item: LibraryItem }> = ({ item }) => {
@@ -99,12 +99,12 @@ export const LibraryView: React.FC = () => {
       {/* Qidiruv va bo'limlar */}
       <section className="flex flex-col lg:flex-row lg:items-center gap-3">
         <label className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ds-muted" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Kitob nomi yoki mavzu bo‘yicha qidirish…"
-            className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-[15px] outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+            className="w-full rounded-xl border border-ds-border-strong bg-ds-surface py-3 pl-10 pr-4 text-[15px] outline-none focus:border-ds-accent focus:ring-2 focus:ring-teal-600/20"
           />
         </label>
         <div className="flex flex-wrap gap-2">
@@ -114,7 +114,7 @@ export const LibraryView: React.FC = () => {
               type="button"
               onClick={() => setCat(c.id)}
               className={`rounded-xl border px-3.5 py-2 text-[14px] font-semibold cursor-pointer transition-colors ${
-                cat === c.id ? 'bg-[#0F766E] border-[#0F766E] text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                cat === c.id ? 'bg-ds-primary border-ds-primary text-white' : 'bg-ds-surface border-ds-border-strong text-ds-fg/85 hover:bg-ds-surface-2'
               }`}
             >
               {c.title}
@@ -129,9 +129,9 @@ export const LibraryView: React.FC = () => {
         if (!list.length) return null;
         return (
           <section key={c.id} className="space-y-3">
-            <div className="flex items-baseline justify-between gap-3 border-b border-slate-300 pb-2">
-              <h2 className="text-xl font-bold text-slate-900">{c.title}</h2>
-              <span className="text-[14px] text-slate-500">
+            <div className="flex items-baseline justify-between gap-3 border-b border-ds-border-strong pb-2">
+              <h2 className="text-xl font-bold text-ds-fg">{c.title}</h2>
+              <span className="text-[14px] text-ds-muted">
                 {c.sub} · {list.length} ta
               </span>
             </div>
@@ -142,7 +142,7 @@ export const LibraryView: React.FC = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25, delay: k * 0.04 }}
-                  className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow"
+                  className="group flex flex-col rounded-2xl border border-ds-border bg-ds-surface p-4 shadow-sm hover:shadow-md transition-shadow"
                 >
                   <button type="button" onClick={() => setReading(item)} className="w-full cursor-pointer" aria-label={`${item.title} — o‘qish`}>
                     <div className="transition-transform duration-300 group-hover:-translate-y-0.5">
@@ -154,21 +154,21 @@ export const LibraryView: React.FC = () => {
                       <span className={`rounded-md border px-2 py-0.5 text-[12px] font-semibold ${CAT_STYLE[item.category].chip}`}>
                         {LIBRARY_CATEGORIES.find((x) => x.id === item.category)?.title.split(' ')[0]}
                       </span>
-                      <span className="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[12px] text-slate-600">
+                      <span className="rounded-md border border-ds-border-strong bg-ds-surface-2 px-2 py-0.5 text-[12px] text-ds-muted">
                         PDF
                       </span>
                     </div>
-                    <h3 className="mt-2 text-[16px] font-bold leading-snug text-slate-900">{item.title}</h3>
-                    <p className="mt-0.5 text-[13px] text-slate-500">{item.meta}</p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-slate-600">{item.about}</p>
+                    <h3 className="mt-2 text-[16px] font-bold leading-snug text-ds-fg">{item.title}</h3>
+                    <p className="mt-0.5 text-[13px] text-ds-muted">{item.meta}</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-ds-muted">{item.about}</p>
                     {item.usedIn && (
-                      <p className="mt-1 text-[13px] text-teal-800">Kerak bo‘ladi: {item.usedIn}</p>
+                      <p className="mt-1 text-[13px] text-ds-accent">Kerak bo‘ladi: {item.usedIn}</p>
                     )}
                     <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
                       <button
                         type="button"
                         onClick={() => setReading(item)}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] px-2 py-2 text-[14px] font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ds-primary px-2 py-2 text-[14px] font-semibold text-white hover:bg-ds-primary-hover cursor-pointer"
                       >
                         <BookOpen className="h-4 w-4" /> O‘qish
                       </button>
@@ -176,7 +176,7 @@ export const LibraryView: React.FC = () => {
                         href={driveDownload(item.id)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2 py-2 text-[14px] font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-ds-border-strong bg-ds-surface px-2 py-2 text-[14px] font-semibold text-ds-fg/85 hover:bg-ds-surface-2"
                       >
                         <Download className="h-4 w-4" /> Yuklash
                       </a>
@@ -190,7 +190,7 @@ export const LibraryView: React.FC = () => {
       })}
 
       {!items.length && (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-slate-600">
+        <div className="rounded-2xl border border-dashed border-ds-border-strong bg-ds-surface px-6 py-12 text-center text-ds-muted">
           «{query}» bo‘yicha hech narsa topilmadi.
         </div>
       )}
@@ -245,7 +245,7 @@ export const LibraryView: React.FC = () => {
                 key={reading.id}
                 src={drivePreview(reading.id)}
                 title={reading.title}
-                className="h-full w-full rounded-xl bg-white"
+                className="h-full w-full rounded-xl bg-ds-surface"
                 allow="autoplay"
               />
             </div>

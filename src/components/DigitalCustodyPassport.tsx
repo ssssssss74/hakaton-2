@@ -40,11 +40,11 @@ export const DigitalCustodyPassport: React.FC<DigitalCustodyPassportProps> = ({
   };
 
   return (
-    <div
+    <div data-theme="dark"
       className={`rounded-xl border p-3.5 space-y-2.5 ${
         chainBroken
-          ? 'bg-red-950/55 border-red-500/70 text-red-100'
-          : 'bg-[#091224] border-cyan-500/40 text-slate-100'
+          ? 'bg-[#151F30]/55 border-ds-danger/70 text-red-100'
+          : 'bg-[#090E18] border-ds-accent/40 text-slate-100'
       }`}
     >
       {/* Header Row */}
@@ -68,8 +68,8 @@ export const DigitalCustodyPassport: React.FC<DigitalCustodyPassportProps> = ({
       <div
         className={`rounded-lg px-3 py-2 border text-[11px] font-bold flex items-center gap-2 ${
           chainBroken
-            ? 'bg-red-600/25 border-red-400 text-red-100'
-            : 'bg-emerald-600/20 border-emerald-400/50 text-emerald-200'
+            ? 'bg-ds-danger/25 border-ds-danger/60 text-red-100'
+            : 'bg-ds-success/20 border-ds-success/50 text-emerald-200'
         }`}
       >
         {chainBroken ? (
@@ -87,7 +87,7 @@ export const DigitalCustodyPassport: React.FC<DigitalCustodyPassportProps> = ({
 
       {/* Custody Metadata Grid */}
       <div className={`grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-2 text-[11px]`}>
-        <div className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-2 flex items-start gap-2">
+        <div className="bg-[#090E18]/80 border border-[#1E2C40] rounded-lg px-2.5 py-2 flex items-start gap-2">
           <Clock className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <div className="text-[10px] text-slate-300">Olingan aniq vaqt</div>
@@ -95,7 +95,7 @@ export const DigitalCustodyPassport: React.FC<DigitalCustodyPassportProps> = ({
           </div>
         </div>
 
-        <div className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-2 flex items-start gap-2">
+        <div className="bg-[#090E18]/80 border border-[#1E2C40] rounded-lg px-2.5 py-2 flex items-start gap-2">
           <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <div className="text-[10px] text-slate-300">Mas’ul tergovchi</div>
@@ -103,7 +103,7 @@ export const DigitalCustodyPassport: React.FC<DigitalCustodyPassportProps> = ({
           </div>
         </div>
 
-        <div className={`bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-2 flex items-start gap-2 ${compact ? '' : 'sm:col-span-2'}`}>
+        <div className={`bg-[#090E18]/80 border border-[#1E2C40] rounded-lg px-2.5 py-2 flex items-start gap-2 ${compact ? '' : 'sm:col-span-2'}`}>
           <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <div className="text-[10px] text-slate-300">Saqlash sharti ({title})</div>
@@ -113,7 +113,7 @@ export const DigitalCustodyPassport: React.FC<DigitalCustodyPassportProps> = ({
       </div>
 
       {/* SHA-256 Hash Strip with Copy Action */}
-      <div className="bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
+      <div className="bg-[#090E18]/90 border border-[#1E2C40] rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-[10px] text-slate-300">SHA-256 nazorat xesh-qiymati</div>
           <div
@@ -125,10 +125,10 @@ export const DigitalCustodyPassport: React.FC<DigitalCustodyPassportProps> = ({
             {compact ? shortHash : hash}
           </div>
         </div>
-        <button
+        <button data-theme="dark"
           type="button"
           onClick={handleCopyHash}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-medium text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#151F30] hover:bg-slate-700 border border-[#1E2C40] text-[10px] font-medium text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
         >
           {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
           <span>{copied ? 'Nusxalandi' : 'Nusxalash'}</span>

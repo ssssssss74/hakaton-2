@@ -103,25 +103,25 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
   );
 
   return (
-    <div className="bg-[#0F172A] border border-slate-800 rounded-2xl p-6 text-slate-100 shadow-2xl relative overflow-hidden">
+    <div data-theme="dark" className="bg-[#151F30] border border-[#1E2C40] rounded-2xl p-6 text-slate-100 shadow-2xl relative overflow-hidden">
       {/* Background grid pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:32px_32px] opacity-25 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col lg:flex-row items-start justify-between gap-6 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ds-primary/10 border border-ds-primary/30 text-blue-400 text-xs font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>3D Immersive Forensics — JPK 95-modda</span>
           </div>
           <h2 className="text-xl font-extrabold text-white">
             Hodisa sodir bo‘lgan joyni ko‘zdan kechirish (3D Xarita)
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-ds-muted mt-1">
             Yunusobod tumani, 14-mavze, 32-uy, 44-xonadon kiber-jinoyat joylashuvi va raqamli izlar sxemasi.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-ds-success/10 border border-ds-success/30 text-emerald-400 text-xs font-mono">
             <ShieldAlert className="w-3.5 h-3.5" />
             <span>Kriminologik Xavfsizlik: Faol</span>
           </span>
@@ -130,13 +130,13 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Interactive Floor Plan Viewport */}
-        <div className="lg:col-span-7 bg-[#1E293B]/80 border border-slate-700/80 rounded-xl p-6 relative min-h-[380px] flex items-center justify-center overflow-hidden shadow-inner">
+        <div className="lg:col-span-7 bg-[#1E2C40]/80 border border-[#1E2C40]/80 rounded-xl p-6 relative min-h-[380px] flex items-center justify-center overflow-hidden shadow-inner">
           {/* Room Blueprint Drawing */}
           <div className="absolute inset-4 border-2 border-dashed border-slate-600 rounded-xl flex items-center justify-center pointer-events-none">
-            <div className="absolute top-3 left-4 text-[11px] font-mono text-slate-400 uppercase tracking-wider">
+            <div className="absolute top-3 left-4 text-[11px] font-mono text-ds-muted uppercase tracking-wider">
               Xonadon №44 — Asosiy Tergov Maydoni
             </div>
-            <div className="absolute bottom-3 right-4 text-[11px] font-mono text-slate-500">
+            <div className="absolute bottom-3 right-4 text-[11px] font-mono text-ds-muted">
               Masshtab: 1:50 | Kriminologiya laboratoriyasi
             </div>
           </div>
@@ -157,16 +157,16 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
                 onClick={() => setSelectedHotspot(spot)}
               >
                 {/* Radar pulse ring */}
-                <span className="absolute -inset-3 rounded-full bg-blue-500/20 animate-ping pointer-events-none" />
+                <span className="absolute -inset-3 rounded-full bg-ds-primary/20 animate-ping pointer-events-none" />
 
                 <div
                   className={`relative flex items-center gap-2 px-3 py-2 rounded-xl border transition-all duration-300 shadow-lg ${
                     isSelected
-                      ? 'bg-blue-600 border-blue-400 text-white scale-110 shadow-blue-500/50'
-                      : 'bg-slate-900/90 border-slate-600 text-slate-200 hover:border-blue-500 hover:scale-105'
+                      ? 'bg-ds-primary border-ds-primary/60 text-white scale-110 shadow-blue-500/50'
+                      : 'bg-[#090E18]/90 border-slate-600 text-slate-200 hover:border-ds-primary/60 hover:scale-105'
                   }`}
                 >
-                  <div className="p-1 rounded-lg bg-slate-800">{spot.icon}</div>
+                  <div data-theme="dark" className="p-1 rounded-lg bg-[#151F30]">{spot.icon}</div>
                   <div className="hidden sm:block text-xs font-semibold whitespace-nowrap">
                     {spot.title}
                   </div>
@@ -180,12 +180,12 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
         </div>
 
         {/* Hotspot Forensic Inspector Panel */}
-        <div className="lg:col-span-5 bg-[#1E293B] border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#1E2C40] border border-[#1E2C40] rounded-xl p-6 flex flex-col justify-between">
           {selectedHotspot ? (
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="inline-block px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[11px] font-mono mb-1">
+                  <div className="inline-block px-2.5 py-0.5 rounded bg-ds-primary/20 text-blue-300 text-[11px] font-mono mb-1">
                     {selectedHotspot.category} • {selectedHotspot.jpkRef}
                   </div>
                   <h3 className="text-base font-bold text-white">
@@ -195,7 +195,7 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedHotspot(null)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                  className="p-1 rounded-lg text-ds-muted hover:text-white hover:bg-[#151F30]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -205,17 +205,17 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
                 {selectedHotspot.description}
               </p>
 
-              <div className="space-y-2 bg-slate-900/80 border border-slate-800 rounded-lg p-3.5">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <div className="space-y-2 bg-[#090E18]/80 border border-[#1E2C40] rounded-lg p-3.5">
+                <div className="text-[11px] font-semibold text-ds-muted uppercase tracking-wider">
                   Kriptografik Dalil Xesh (SHA-256):
                 </div>
-                <div className="font-mono text-[10px] text-emerald-400 break-all bg-black/40 p-2 rounded border border-slate-800">
+                <div className="font-mono text-[10px] text-emerald-400 break-all bg-black/40 p-2 rounded border border-[#1E2C40]">
                   {selectedHotspot.forensicData.hash}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <div className="text-[11px] font-semibold text-ds-muted uppercase tracking-wider">
                   Ekspertiza Xulosalari:
                 </div>
                 <ul className="space-y-1 text-xs text-slate-300">
@@ -234,8 +234,8 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
                   onClick={() => onTogglePinClue(selectedHotspot.id)}
                   className={`w-full py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                     pinnedClues.includes(selectedHotspot.id)
-                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30'
-                      : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30'
+                      ? 'bg-ds-success hover:bg-ds-success text-white shadow-lg shadow-emerald-600/30'
+                      : 'bg-ds-primary hover:bg-ds-primary text-white shadow-lg shadow-blue-600/30'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
@@ -248,7 +248,7 @@ export const CrimeSceneMap: React.FC<CrimeSceneMapProps> = ({
               </div>
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+            <div className="h-full flex flex-col items-center justify-center text-center py-12 text-ds-muted">
               <Eye className="w-8 h-8 mb-2 opacity-50 text-blue-400" />
               <p className="text-xs">
                 Xaritadagi istalgan raqamli ob’ektni (Kompyuter, Telefon, Bankomat) tanlang va uning ekspertiza ma’lumotlarini ko‘ring.

@@ -15,10 +15,10 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 bg-[#DCE7E3] hover:bg-[#CEE0DA] border border-[#A8C5BC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-ds-accent bg-ds-surface-2 hover:bg-ds-surface-2 border border-[#A8C5BC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         title="Ilovani noutbukka o‘rnatib, internetsiz lokal rejimda ishlating"
       >
-        <Download className="w-3.5 h-3.5 shrink-0 text-teal-800" />
+        <Download className="w-3.5 h-3.5 shrink-0 text-ds-accent" />
         <span className="hidden xl:inline">Lokal o‘rnatish</span>
       </button>
     );
@@ -30,7 +30,7 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 bg-[#DCE7E3] hover:bg-[#CEE0DA] border border-[#A8C5BC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-ds-accent bg-ds-surface-2 hover:bg-ds-surface-2 border border-[#A8C5BC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 shrink-0" />
           <span>O‘rnatish</span>
@@ -38,9 +38,9 @@ export const PWAInstallButton: React.FC = () => {
 
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div className="w-full max-w-sm rounded-xl bg-[#F2F4F3] border border-[#C6D0CC] p-6 shadow-xl text-slate-800">
-              <h3 className="text-base font-bold text-slate-900">Qurilmaga o‘rnatish (Offlayn rejim)</h3>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+            <div className="w-full max-w-sm rounded-xl bg-ds-surface border border-[#C6D0CC] p-6 shadow-xl text-ds-fg">
+              <h3 className="text-base font-bold text-ds-fg">Qurilmaga o‘rnatish (Offlayn rejim)</h3>
+              <p className="mt-2 text-xs text-ds-muted leading-relaxed">
                 1. Safari pastki panelidan <strong>Ulashish (Share)</strong> tugmasini bosing.<br />
                 2. <strong>Bosh ekranga qo‘shish (Add to Home Screen)</strong> bandini tanlang.
               </p>
