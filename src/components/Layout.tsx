@@ -29,7 +29,7 @@ interface LayoutProps {
 }
 
 // Rol bo'yicha alohida kabinet: har rol faqat o'ziga tegishli bo'limlarni ko'radi
-type Role = 'tergovchi' | 'prokuror' | 'oqituvchi';
+type Role = 'tergovchi' | 'prokuror' | 'oqituvchi' | 'admin';
 const ROLE_KEY = 'e_poligon_role_v1';
 const ROLES: Array<{ id: Role; title: string; sub: string; emoji: string; views: NavView[] }> = [
   {
@@ -53,11 +53,18 @@ const ROLES: Array<{ id: Role; title: string; sub: string; emoji: string; views:
     emoji: '🎓',
     views: ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
   },
+  {
+    id: 'admin',
+    title: 'Admin',
+    sub: 'Barcha bo‘limlar va funksiyalar ochiq: ikkala kabinet, namuna tugmalari, o‘qituvchi paneli. Namoyish uchun.',
+    emoji: '🛠️',
+    views: ['dashboard', 'investigation', 'practice', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
+  },
 ];
 const readRole = (): Role | null => {
   try {
     const r = window.localStorage.getItem(ROLE_KEY);
-    return r === 'tergovchi' || r === 'prokuror' || r === 'oqituvchi' ? r : null;
+    return r === 'tergovchi' || r === 'prokuror' || r === 'oqituvchi' || r === 'admin' ? r : null;
   } catch {
     return null;
   }
@@ -166,7 +173,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 Kim sifatida kirasiz? Har bir rol o‘z kabinetida faqat o‘ziga tegishli ishni ko‘radi — xuddi haqiqiy ishdagidek.
               </p>
             </div>
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
               {ROLES.map((r) => {
                 const main = r.id === 'tergovchi';
                 return (
@@ -179,7 +186,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     }}
                     className={`group text-left rounded-2xl border transition-all cursor-pointer hover:-translate-y-1 ${
                       main
-                        ? 'md:col-span-2 border-amber-300/70 bg-gradient-to-br from-amber-400/20 via-white/[0.08] to-white/[0.04] hover:from-amber-400/30 p-7 sm:p-8 shadow-[0_0_0_1px_rgba(251,191,36,0.25),0_20px_60px_-20px_rgba(251,191,36,0.35)]'
+                        ? 'md:col-span-3 border-amber-300/70 bg-gradient-to-br from-amber-400/20 via-white/[0.08] to-white/[0.04] hover:from-amber-400/30 p-7 sm:p-8 shadow-[0_0_0_1px_rgba(251,191,36,0.25),0_20px_60px_-20px_rgba(251,191,36,0.35)]'
                         : 'border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:border-amber-300/60 p-6'
                     }`}
                   >
