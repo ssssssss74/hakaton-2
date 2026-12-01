@@ -28,6 +28,41 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+// Rol bo'yicha alohida kabinet: har rol faqat o'ziga tegishli bo'limlarni ko'radi
+type Role = 'tergovchi' | 'prokuror' | 'oqituvchi';
+const ROLE_KEY = 'e_poligon_role_v1';
+const ROLES: Array<{ id: Role; title: string; sub: string; emoji: string; views: NavView[] }> = [
+  {
+    id: 'tergovchi',
+    title: 'Tergovchi',
+    sub: 'Jinoyat ishini xabardan sudgacha yuritasiz: 16 tergov harakati, hujjatlar, so‘roq, 3D hodisa joyi.',
+    emoji: '🕵️',
+    views: ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'library'],
+  },
+  {
+    id: 'prokuror',
+    title: 'Prokuror yordamchisi',
+    sub: '«Prokuratura to‘g‘risida»gi Qonun asosida qonunchilik tekshiruvi va tergov ustidan nazorat.',
+    emoji: '⚖️',
+    views: ['dashboard', 'practice', 'investigation', 'library'],
+  },
+  {
+    id: 'oqituvchi',
+    title: 'O‘qituvchi',
+    sub: 'Talabalar natijasi, xatolar tahlili, reyting va barcha bo‘limlar.',
+    emoji: '🎓',
+    views: ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
+  },
+];
+const readRole = (): Role | null => {
+  try {
+    const r = window.localStorage.getItem(ROLE_KEY);
+    return r === 'tergovchi' || r === 'prokuror' || r === 'oqituvchi' ? r : null;
+  } catch {
+    return null;
+  }
+};
+
 const NAV_ITEMS: Array<{
   id: NavView;
   label: string;
@@ -62,6 +97,26 @@ export const Layout: React.FC<LayoutProps> = ({
   children,
 }) => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [role, setRoleState] = useState<Role | null>(() => readRole());
+  // Taqdimotdagi oynadan yoki to'g'ridan-to'g'ri havola bilan ochilganda rol so'ralmaydi
+  const skipGate = (() => {
+    try {
+      return window.self !== window.top || new URLSearchParams(window.location.search).has('view');
+    } catch {
+      return true;
+    }
+  })();
+  const setRole = (r: Role | null) => {
+    try {
+      if (r) window.localStorage.setItem(ROLE_KEY, r);
+      else window.localStorage.removeItem(ROLE_KEY);
+    } catch {
+      /* e'tiborsiz */
+    }
+    setRoleState(r);
+  };
+  const roleInfo = ROLES.find((x) => x.id === role) || ROLES[2];
+  const navItems = NAV_ITEMS.filter((n) => roleInfo.views.includes(n.id));
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const timerColor = metrics.isOverdue
@@ -100,6 +155,42 @@ export const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div className="simple-ui min-h-screen flex flex-col text-slate-800 overflow-x-hidden bg-[#E3E7E5]">
+      {/* Kirish: rolni tanlash */}
+      {!role && !skipGate && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#14403D,#071A1B_70%)] p-4 overflow-y-auto">
+          <div className="w-full max-w-5xl py-8">
+            <div className="flex flex-col items-center text-center text-white">
+              <EPoligonLogo size="xl" className="rounded-2xl" />
+              <h1 className="mt-5 text-3xl sm:text-4xl font-bold tracking-tight">E-Poligon trenajyoriga xush kelibsiz</h1>
+              <p className="mt-3 max-w-2xl text-[16px] text-slate-300">
+                Kim sifatida kirasiz? Har bir rol o‘z kabinetida faqat o‘ziga tegishli ishni ko‘radi — xuddi haqiqiy ishdagidek.
+              </p>
+            </div>
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+              {ROLES.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => {
+                    setRole(r.id);
+                    onNavigate(r.id === 'oqituvchi' ? 'dashboard' : 'practice');
+                  }}
+                  className="group text-left rounded-2xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:border-amber-300/60 p-6 transition-all cursor-pointer hover:-translate-y-1"
+                >
+                  <div className="text-4xl">{r.emoji}</div>
+                  <div className="mt-4 text-xl font-bold text-white">{r.title}</div>
+                  <p className="mt-2 text-[15px] leading-relaxed text-slate-300">{r.sub}</p>
+                  <div className="mt-5 inline-flex items-center gap-2 text-[15px] font-semibold text-amber-300">
+                    Kirish <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </button>
+              ))}
+            </div>
+            <p className="mt-6 text-center text-[13px] text-slate-400">Rolni istalgan payt chap menyudagi «Rolni almashtirish» orqali o‘zgartirasiz.</p>
+          </div>
+        </div>
+      )}
+
       {/* Calm Teal-Sage Top Accent Bar */}
       <div className="h-[2px] w-full bg-gradient-to-r from-teal-700 via-emerald-600 to-slate-500 shrink-0 no-print" />
 
@@ -231,18 +322,25 @@ export const Layout: React.FC<LayoutProps> = ({
                   {state.studentName}
                 </div>
                 <div className="text-[11px] text-slate-600 font-mono tabular-nums truncate">
-                  {state.studentGroup} · {state.currentStep}/6-qadam
+                  {roleInfo.title} · {state.studentGroup}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setRole(null)}
+                  className="mt-0.5 text-[12px] font-semibold text-teal-800 hover:text-teal-950 cursor-pointer"
+                >
+                  Rolni almashtirish
+                </button>
               </div>
             </div>
           </div>
 
           {/* Primary Navigation */}
           <nav className="flex-1 p-3 space-y-1" aria-label="Asosiy menyu">
-            {NAV_ITEMS.map((item, idx) => {
+            {navItems.map((item, idx) => {
               const Icon = item.icon;
               const isActive = state.activeView === item.id;
-              const showGroup = idx === 0 || NAV_ITEMS[idx - 1].group !== item.group;
+              const showGroup = idx === 0 || navItems[idx - 1].group !== item.group;
               return (
                 <React.Fragment key={item.id}>
                 {showGroup && (
@@ -340,7 +438,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 </div>
               </div>
               <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
-                {NAV_ITEMS.map((item) => {
+                {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = state.activeView === item.id;
                   return (
