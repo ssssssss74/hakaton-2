@@ -116,7 +116,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
-              Tergovchi va prokurorlar uchun trenajyor
+              {(() => {
+                try {
+                  const r = window.localStorage.getItem('e_poligon_role_v1');
+                  return r === 'tergovchi' ? 'Tergovchi kabineti' : r === 'prokuror' ? 'Prokuror yordamchisi kabineti' : 'Tergovchi va prokurorlar uchun trenajyor';
+                } catch {
+                  return 'Tergovchi va prokurorlar uchun trenajyor';
+                }
+              })()}
             </h1>
 
             <p className="text-sm text-slate-200/90 leading-relaxed max-w-xl">
@@ -146,21 +153,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {[
             {
               n: '1',
+              title: 'Dastlabki tergov',
+              text: 'Bitta jinoyat ishini xabar kelgandan sudga qadar yuritasiz. Har qadamda hujjatni o‘zingiz yozasiz — xato qilsangiz, sud uni ko‘rsatadi.',
+              btn: completedSteps === 0 ? 'Tergovni boshlash' : `${state.currentStep}-qadamdan davom etish`,
+              img: VISUAL_ASSETS.dispatch102,
+              go: () => onStartInvestigation(state.currentStep),
+              accent: 'bg-[#0F766E] hover:bg-[#115E59] text-white',
+            },
+            {
+              n: '2',
               title: 'Virtual amaliyot',
               text: 'Prokuror yordamchisi yoki tergovchi sifatida haqiqiy hujjatlarni o‘zingiz yozasiz. Dastur kamchilikni ko‘rsatadi.',
               btn: 'Amaliyotni boshlash',
               img: VISUAL_ASSETS.prosecutorDesk,
               go: () => onNavigate('practice'),
               accent: 'bg-amber-500 hover:bg-amber-600 text-slate-950',
-            },
-            {
-              n: '2',
-              title: 'Ish: xabardan sudgacha',
-              text: 'Bitta jinoyat ishini 6 qadamda yuritasiz: xabar, dalil, ish ochish, so‘roq, prokuror, sud.',
-              btn: completedSteps === 0 ? 'Ishni boshlash' : `${state.currentStep}-qadamdan davom etish`,
-              img: VISUAL_ASSETS.dispatch102,
-              go: () => onStartInvestigation(state.currentStep),
-              accent: 'bg-[#0F766E] hover:bg-[#115E59] text-white',
             },
             {
               n: '3',

@@ -35,9 +35,9 @@ const ROLES: Array<{ id: Role; title: string; sub: string; emoji: string; views:
   {
     id: 'tergovchi',
     title: 'Tergovchi',
-    sub: 'Jinoyat ishini xabardan sudgacha yuritasiz: 16 tergov harakati, hujjatlar, so‘roq, 3D hodisa joyi.',
+    sub: 'Jinoyat ishini xabar kelgan paytdan sudga yuborilgunga qadar o‘zingiz yuritasiz: ariza, dalil, qaror, so‘roq — har bir hujjatni o‘zingiz yozasiz. Xato qilsangiz, uning sudda qanday oqibat berishini darhol ko‘rasiz.',
     emoji: '🕵️',
-    views: ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'library'],
+    views: ['dashboard', 'investigation', 'practice', 'crime_scene_3d', 'library'],
   },
   {
     id: 'prokuror',
@@ -71,8 +71,8 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'dashboard', group: 'Boshlash', label: 'Bosh sahifa', sublabel: 'Qayerdan boshlashni ko‘rsatadi', icon: Radio },
+  { id: 'investigation', group: 'Mashq qilish', label: 'Dastlabki tergov', sublabel: 'Ishni xabardan sudgacha yuritish', icon: Briefcase },
   { id: 'practice', group: 'Mashq qilish', label: 'Virtual amaliyot', sublabel: 'Prokuror → Tergovchi · 16 harakat', icon: FileSignature },
-  { id: 'investigation', group: 'Mashq qilish', label: 'Ish: xabardan sudgacha', sublabel: '6 qadam, so‘roq ham shu yerda', icon: Briefcase },
   { id: 'crime_scene_3d', group: 'Mashq qilish', label: '3D hodisa joyi', sublabel: 'Joyni aylanib, dalil topish', icon: Box },
   { id: 'leaderboard', group: 'Natija', label: 'Reyting', sublabel: 'Kim qanchalik to‘g‘ri bajardi', icon: Trophy },
   { id: 'analytics', group: 'Natija', label: 'O‘qituvchi paneli', sublabel: 'Talabalar xatolari bir joyda', icon: BarChart3 },
@@ -166,25 +166,48 @@ export const Layout: React.FC<LayoutProps> = ({
                 Kim sifatida kirasiz? Har bir rol o‘z kabinetida faqat o‘ziga tegishli ishni ko‘radi — xuddi haqiqiy ishdagidek.
               </p>
             </div>
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-              {ROLES.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => {
-                    setRole(r.id);
-                    onNavigate(r.id === 'oqituvchi' ? 'dashboard' : 'practice');
-                  }}
-                  className="group text-left rounded-2xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:border-amber-300/60 p-6 transition-all cursor-pointer hover:-translate-y-1"
-                >
-                  <div className="text-4xl">{r.emoji}</div>
-                  <div className="mt-4 text-xl font-bold text-white">{r.title}</div>
-                  <p className="mt-2 text-[15px] leading-relaxed text-slate-300">{r.sub}</p>
-                  <div className="mt-5 inline-flex items-center gap-2 text-[15px] font-semibold text-amber-300">
-                    Kirish <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </button>
-              ))}
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+              {ROLES.map((r) => {
+                const main = r.id === 'tergovchi';
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => {
+                      setRole(r.id);
+                      onNavigate(r.id === 'tergovchi' ? 'investigation' : r.id === 'prokuror' ? 'practice' : 'dashboard');
+                    }}
+                    className={`group text-left rounded-2xl border transition-all cursor-pointer hover:-translate-y-1 ${
+                      main
+                        ? 'md:col-span-2 border-amber-300/70 bg-gradient-to-br from-amber-400/20 via-white/[0.08] to-white/[0.04] hover:from-amber-400/30 p-7 sm:p-8 shadow-[0_0_0_1px_rgba(251,191,36,0.25),0_20px_60px_-20px_rgba(251,191,36,0.35)]'
+                        : 'border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:border-amber-300/60 p-6'
+                    }`}
+                  >
+                    <div className={main ? 'flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7' : ''}>
+                      <div className={main ? 'text-6xl' : 'text-4xl'}>{r.emoji}</div>
+                      <div className="flex-1">
+                        {main && (
+                          <div className="inline-flex items-center rounded-full bg-amber-300 px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-slate-950">
+                            Asosiy yo‘nalish · dastlabki tergov
+                          </div>
+                        )}
+                        <div className={`${main ? 'mt-3 text-3xl' : 'mt-4 text-xl'} font-bold text-white`}>{r.title}</div>
+                        <p className={`mt-2 leading-relaxed text-slate-300 ${main ? 'text-[17px] max-w-2xl' : 'text-[15px]'}`}>{r.sub}</p>
+                      </div>
+                      <div
+                        className={`inline-flex items-center gap-2 font-semibold ${
+                          main
+                            ? 'mt-5 sm:mt-0 rounded-xl bg-amber-400 group-hover:bg-amber-300 px-6 py-3.5 text-[17px] text-slate-950 shrink-0'
+                            : 'mt-5 text-[15px] text-amber-300'
+                        }`}
+                      >
+                        {main ? 'Tergovchi sifatida kirish' : 'Kirish'}
+                        <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
             <p className="mt-6 text-center text-[13px] text-slate-400">Rolni istalgan payt chap menyudagi «Rolni almashtirish» orqali o‘zgartirasiz.</p>
           </div>
@@ -218,8 +241,8 @@ export const Layout: React.FC<LayoutProps> = ({
                 <div className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
                   E-Poligon · HMQA
                 </div>
-                <div className="text-[10px] font-mono text-teal-800 hidden sm:block">
-                  Tergovchi va prokurorlar uchun trenajyor
+                <div className="text-[11px] font-semibold text-teal-800 hidden sm:block">
+                  {role ? `${roleInfo.title} kabineti` : 'Tergovchi va prokurorlar uchun trenajyor'}
                 </div>
               </div>
             </button>
