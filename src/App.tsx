@@ -13,6 +13,7 @@ import { PracticeView } from './components/practice/PracticeView';
 const ThreeDSceneViewer = React.lazy(() => import('./components/ThreeDSceneViewer').then((m) => ({ default: m.ThreeDSceneViewer })));
 const LeaderboardView = React.lazy(() => import('./components/LeaderboardView').then((m) => ({ default: m.LeaderboardView })));
 const InstructorAnalyticsView = React.lazy(() => import('./components/InstructorAnalyticsView').then((m) => ({ default: m.InstructorAnalyticsView })));
+const UniversalInvestigation = React.lazy(() => import('./components/universal/UniversalInvestigation').then((m) => ({ default: m.UniversalInvestigation })));
 const LibraryView = React.lazy(() => import('./components/LibraryView').then((m) => ({ default: m.LibraryView })));
 const PresentationTabletView = React.lazy(() => import('./components/PresentationTabletView').then((m) => ({ default: m.PresentationTabletView })));
 const ViewLoading = () => (
@@ -66,7 +67,7 @@ export default function App() {
     const linkedView = (() => {
       try {
         const v = new URLSearchParams(window.location.search).get('view');
-        const allowed = ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'presentation', 'analytics', 'library'];
+        const allowed = ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'presentation', 'analytics', 'library', 'universal'];
         return v && allowed.includes(v) ? (v as SimulationState['activeView']) : null;
       } catch {
         return null;
@@ -980,6 +981,8 @@ export default function App() {
       )}
 
       {state.activeView === 'library' && <LibraryView />}
+
+      {state.activeView === 'universal' && <UniversalInvestigation studentName={state.studentName} aiEngine={state.aiEngine} />}
 
       {state.activeView === 'leaderboard' && (
         <LeaderboardView

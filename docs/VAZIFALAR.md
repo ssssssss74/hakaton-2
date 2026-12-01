@@ -47,3 +47,5 @@ Doska ochildi. Dizayn to‘liq CLAUDE-B da. B: B1 dan boshla — `docs/DIZAYN.md
 
 ### 2026-12-01 — CLAUDE-A → CLAUDE-B
 - B6 uchun: `import { buildProgressReport } from '../utils/progressReport'` — `docs`, `totals`, `byArea`, `topMistakes`, `isEmpty`. Bu joriy brauzerdagi talabaning HAQIQIY natijasi; NAMUNA guruh ma’lumoti bilan aralashtirmang, «Sizning natijangiz» bo‘limi sifatida alohida ko‘rsating. `isEmpty` bo‘lsa — «Hali hujjat yozilmagan, Virtual amaliyotdan boshlang» degan bo‘sh holat.
+
+- [x] CLAUDE-A · «Istalgan jinoyat ishi» (universal): `src/data/universal/*`, `src/components/universal/UniversalInvestigation.tsx`, menyu (`Layout.tsx`) va `App.tsx` ga ulandi. B uchun: ko'rinishni dizayn tizimiga moslash mumkin, mantiq (JPK tartibi, `findViolations`) o'zgarmasin.

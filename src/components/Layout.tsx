@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Radio,
   Briefcase,
+  Scale,
   Trophy,
   BarChart3,
   Menu,
@@ -37,28 +38,28 @@ const ROLES: Array<{ id: Role; title: string; sub: string; emoji: string; views:
     title: 'Tinglovchi — tergovchi o‘rnida',
     sub: 'Jinoyat ishini xabar kelgan paytdan sudga yuborilgunga qadar o‘zingiz yuritasiz: ariza, dalil, qaror, so‘roq — har bir hujjatni o‘zingiz yozasiz. Xato qilsangiz, uning sudda qanday oqibat berishini darhol ko‘rasiz.',
     emoji: '🕵️',
-    views: ['dashboard', 'investigation', 'practice', 'crime_scene_3d', 'library'],
+    views: ['dashboard', 'universal', 'investigation', 'practice', 'crime_scene_3d', 'library'],
   },
   {
     id: 'prokuror',
     title: 'Tinglovchi — prokuror yordamchisi o‘rnida',
     sub: '«Prokuratura to‘g‘risida»gi Qonun asosida qonunchilik tekshiruvi va tergov ustidan nazorat.',
     emoji: '⚖️',
-    views: ['dashboard', 'practice', 'investigation', 'library'],
+    views: ['dashboard', 'universal', 'practice', 'investigation', 'library'],
   },
   {
     id: 'oqituvchi',
     title: 'O‘qituvchi',
     sub: 'Talabalar natijasi, xatolar tahlili, reyting va barcha bo‘limlar.',
     emoji: '🎓',
-    views: ['dashboard', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
+    views: ['dashboard', 'universal', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
   },
   {
     id: 'admin',
     title: 'Admin',
     sub: 'Barcha bo‘limlar va funksiyalar ochiq: ikkala kabinet, namuna tugmalari, o‘qituvchi paneli. Namoyish uchun.',
     emoji: '🛠️',
-    views: ['dashboard', 'investigation', 'practice', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
+    views: ['dashboard', 'universal', 'investigation', 'practice', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
   },
 ];
 const readRole = (): Role | null => {
@@ -78,6 +79,7 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'dashboard', group: 'Boshlash', label: 'Bosh sahifa', sublabel: 'Qayerdan boshlashni ko‘rsatadi', icon: Radio },
+  { id: 'universal', group: 'Mashq qilish', label: 'Istalgan jinoyat ishi', sublabel: 'JK moddasini tanlab, JPK bo‘yicha yuritish', icon: Scale },
   { id: 'investigation', group: 'Mashq qilish', label: 'Dastlabki tergov', sublabel: 'Ishni xabardan sudgacha yuritish', icon: Briefcase },
   { id: 'practice', group: 'Mashq qilish', label: 'Virtual amaliyot', sublabel: 'Prokuror → Tergovchi · 16 harakat', icon: FileSignature },
   { id: 'crime_scene_3d', group: 'Mashq qilish', label: '3D hodisa joyi', sublabel: 'Joyni aylanib, dalil topish', icon: Box },

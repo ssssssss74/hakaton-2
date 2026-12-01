@@ -1,4 +1,4 @@
-export type NavView = 'dashboard' | 'practice' | 'investigation' | 'crime_scene_3d' | 'leaderboard' | 'analytics' | 'presentation' | 'library';
+export type NavView = 'dashboard' | 'practice' | 'investigation' | 'crime_scene_3d' | 'leaderboard' | 'analytics' | 'presentation' | 'library' | 'universal';
 
 export type TrafficLight = 'green' | 'yellow' | 'red';
 
