@@ -34,14 +34,14 @@ const ROLE_KEY = 'e_poligon_role_v1';
 const ROLES: Array<{ id: Role; title: string; sub: string; emoji: string; views: NavView[] }> = [
   {
     id: 'tergovchi',
-    title: 'Tergovchi',
+    title: 'Tinglovchi — tergovchi o‘rnida',
     sub: 'Jinoyat ishini xabar kelgan paytdan sudga yuborilgunga qadar o‘zingiz yuritasiz: ariza, dalil, qaror, so‘roq — har bir hujjatni o‘zingiz yozasiz. Xato qilsangiz, uning sudda qanday oqibat berishini darhol ko‘rasiz.',
     emoji: '🕵️',
     views: ['dashboard', 'investigation', 'practice', 'crime_scene_3d', 'library'],
   },
   {
     id: 'prokuror',
-    title: 'Prokuror yordamchisi',
+    title: 'Tinglovchi — prokuror yordamchisi o‘rnida',
     sub: '«Prokuratura to‘g‘risida»gi Qonun asosida qonunchilik tekshiruvi va tergov ustidan nazorat.',
     emoji: '⚖️',
     views: ['dashboard', 'practice', 'investigation', 'library'],
@@ -170,7 +170,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <EPoligonLogo size="xl" className="rounded-2xl" />
               <h1 className="mt-5 text-3xl sm:text-4xl font-bold tracking-tight">E-Poligon trenajyoriga xush kelibsiz</h1>
               <p className="mt-3 max-w-2xl text-[16px] text-slate-300">
-                Kim sifatida kirasiz? Har bir rol o‘z kabinetida faqat o‘ziga tegishli ishni ko‘radi — xuddi haqiqiy ishdagidek.
+                Tinglovchi bu yerda tergovchi o‘rnida ishlaydi: ishni o‘zi yuritadi, hujjatni o‘zi yozadi, natijasini sudda ko‘radi.
               </p>
             </div>
             <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -195,7 +195,7 @@ export const Layout: React.FC<LayoutProps> = ({
                       <div className="flex-1">
                         {main && (
                           <div className="inline-flex items-center rounded-full bg-amber-300 px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-slate-950">
-                            Asosiy yo‘nalish · dastlabki tergov
+                            Tinglovchi uchun · dastlabki tergov
                           </div>
                         )}
                         <div className={`${main ? 'mt-3 text-3xl' : 'mt-4 text-xl'} font-bold text-white`}>{r.title}</div>
@@ -208,7 +208,7 @@ export const Layout: React.FC<LayoutProps> = ({
                             : 'mt-5 text-[15px] text-amber-300'
                         }`}
                       >
-                        {main ? 'Tergovchi sifatida kirish' : 'Kirish'}
+                        {main ? 'Tinglovchi sifatida kirish' : 'Kirish'}
                         <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                       </div>
                     </div>
@@ -249,7 +249,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   E-Poligon · HMQA
                 </div>
                 <div className="text-[11px] font-semibold text-teal-800 hidden sm:block">
-                  {role ? `${roleInfo.title} kabineti` : 'Tergovchi va prokurorlar uchun trenajyor'}
+                  {role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Tergovchi va prokurorlar uchun trenajyor'}
                 </div>
               </div>
             </button>
@@ -352,7 +352,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   {state.studentName}
                 </div>
                 <div className="text-[11px] text-slate-600 font-mono tabular-nums truncate">
-                  {roleInfo.title} · {state.studentGroup}
+                  {role === 'tergovchi' || role === 'prokuror' ? 'Tinglovchi' : roleInfo.title} · {state.studentGroup}
                 </div>
                 <button
                   type="button"

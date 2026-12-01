@@ -119,7 +119,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {(() => {
                 try {
                   const r = window.localStorage.getItem('e_poligon_role_v1');
-                  return r === 'admin' ? 'Admin · barcha funksiyalar' : r === 'tergovchi' ? 'Tergovchi kabineti' : r === 'prokuror' ? 'Prokuror yordamchisi kabineti' : 'Tergovchi va prokurorlar uchun trenajyor';
+                  return r === 'admin' ? 'Admin · barcha funksiyalar' : r === 'tergovchi' ? 'Tinglovchi kabineti' : r === 'prokuror' ? 'Tinglovchi kabineti · prokuror nazorati' : 'Tergovchi va prokurorlar uchun trenajyor';
                 } catch {
                   return 'Tergovchi va prokurorlar uchun trenajyor';
                 }
