@@ -332,8 +332,8 @@ export const Layout: React.FC<LayoutProps> = ({
 
           {/* Right: Operational Telemetry & Controls */}
           <div className="flex items-center gap-2.5 lg:gap-3.5 shrink-0">
-            {/* Procedural Timer */}
-            <div className="hidden sm:flex items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
+            {/* Procedural Timer — soddalik uchun yashirilgan */}
+            <div className="hidden items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
               <Clock className={`w-4 h-4 shrink-0 ${timerColor}`} />
               <div className="leading-tight space-y-1">
                 <div className="flex items-center justify-between gap-3">
@@ -359,8 +359,8 @@ export const Layout: React.FC<LayoutProps> = ({
               </div>
             </div>
 
-            {/* Student Rank + Score */}
-            <div className="hidden md:flex items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
+            {/* Student Rank + Score — soddalik uchun yashirilgan */}
+            <div className="hidden items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
               <Award className="w-4 h-4 text-ds-warning shrink-0" />
               <div className="leading-tight">
                 <div className="text-ds-warning font-semibold whitespace-nowrap">
@@ -402,11 +402,6 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        {/* Bitta oddiy qator: bu o'quv trenajyori */}
-        <div className="bg-ds-surface-2 border-t border-ds-border px-3 sm:px-4 lg:px-6 py-1.5 text-[12px] text-ds-fg/85 flex items-center gap-2">
-          <span className="inline-flex rounded-full h-2 w-2 bg-ds-accent shrink-0" />
-          <span>O‘quv trenajyori: barcha ishlar o‘ylab topilgan, haqiqiy odamlar va tizimlar ishlatilmaydi.</span>
-        </div>
       </header>
 
       <div className="flex flex-1 min-h-0">
@@ -476,13 +471,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     <div className="text-sm font-medium whitespace-nowrap truncate">
                       {item.label}
                     </div>
-                    <div
-                      className={`text-[11px] truncate ${
-                        isActive ? 'text-ds-on-primary/80' : 'text-slate-500'
-                      }`}
-                    >
-                      {item.sublabel}
-                    </div>
+
                   </div>
                   {isActive && <ChevronRight className="w-3.5 h-3.5 text-ds-on-primary/80 shrink-0" />}
                 </button>
@@ -491,30 +480,8 @@ export const Layout: React.FC<LayoutProps> = ({
             })}
           </nav>
 
-          {/* Compact Case Progress Summary */}
-          <div className="p-4 border-t border-ds-border bg-ds-surface-2 text-xs space-y-3">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-ds-fg/85">
-                <span>To‘g‘ri bajarilgan</span>
-                <span className="font-mono font-semibold tabular-nums text-ds-accent">
-                  {metrics.proceduralAccuracy}%
-                </span>
-              </div>
-              <div className="h-1.5 w-full bg-ds-surface-2 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-ds-primary to-ds-accent transition-all duration-300"
-                  style={{ width: `${metrics.proceduralAccuracy}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] text-ds-muted font-mono tabular-nums pt-1 border-t border-ds-border">
-              <span>Tugatilgan qadamlar</span>
-              <span className="text-ds-fg font-semibold">{completedStepsCount} / 6</span>
-            </div>
-            <div className="text-[11px] text-ds-muted leading-snug">
-              Huquqni muhofaza qilish akademiyasi
-            </div>
+          <div className="p-4 border-t border-ds-border text-[12px] text-ds-muted leading-snug">
+            O‘quv trenajyori: ishlar o‘ylab topilgan, real tizimlarga ulanmagan.
           </div>
         </aside>
 
@@ -539,7 +506,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <div className="p-4 border-b border-ds-border text-xs space-y-1 bg-ds-surface-2">
                 <div className="font-semibold text-ds-warning">{metrics.rankTitle}</div>
                 <div className="font-mono text-ds-muted tabular-nums">
-                  Ballingiz: {metrics.totalScore} · Qoldi: {metrics.hoursRemaining} soat
+                  {state.studentGroup}
                 </div>
               </div>
               <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
@@ -560,9 +527,6 @@ export const Layout: React.FC<LayoutProps> = ({
                       <Icon className="w-4 h-4 shrink-0" />
                       <div>
                         <div className="text-sm font-medium">{item.label}</div>
-                        <div className={`text-xs ${isActive ? 'text-ds-on-primary/80' : 'text-slate-500'}`}>
-                          {item.sublabel}
-                        </div>
                       </div>
                     </button>
                   );

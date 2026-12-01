@@ -249,7 +249,7 @@ const CaseDesk: React.FC<{
                       <span className="min-w-0">
                         <span className="block text-[14px] font-semibold leading-snug">{a.title}</span>
                         <span className={`block text-[12px] leading-snug ${active ? 'text-ds-on-primary/80' : miss.length && !d?.accepted ? 'text-amber-700' : 'text-slate-500'}`}>
-                          {d?.accepted ? (viol ? 'Bajarildi · tartib buzilgan' : 'Bajarildi') : d?.submittedAt ? 'Qaytarildi — tuzating' : miss.length ? `Avval: ${NEED_TEXT[miss[0]]}` : a.hint}
+                          {d?.accepted ? (viol ? 'Bajarildi · tartib buzilgan' : 'Bajarildi') : d?.submittedAt ? 'Qaytarildi — tuzating' : miss.length ? `Avval: ${NEED_TEXT[miss[0]]}` : ''}
                         </span>
                       </span>
                     </button>

@@ -101,8 +101,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 text-xs text-amber-300/95 font-medium">
               <EPoligonLogo size="xs" className="rounded-lg border border-ds-success/40" />
               <span>E-Poligon · Huquqni muhofaza qilish akademiyasi</span>
-              <span aria-hidden="true" className="text-ds-muted">·</span>
-              <span className="font-mono text-slate-300 tabular-nums">{activeCase.caseNumber}</span>
               {!activeCase.isDefaultCase && (
                 <button
                   type="button"
@@ -132,17 +130,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-
-            <button
-              type="button"
-              onClick={() => onNavigate('presentation')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-amber-200 bg-slate-900/80 hover:bg-slate-800 border border-amber-400/40 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer backdrop-blur-xs"
-            >
-              <Presentation className="w-4 h-4 shrink-0" />
-              <span>Qisqa taqdimot</span>
-            </button>
-          </div>
         </div>
       </section>
 

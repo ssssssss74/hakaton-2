@@ -207,7 +207,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
   };
 
   const docCase = useDocCase();
-  const isPora = docCase.id !== 'kiber';
+  const isPora = true; // barcha kazuslar: yo'riqnoma + hujjat + (6-qadamda) sud
   const stepName = (id: number, fallback: string) => (isPora ? docCase.stepTitles[id - 1] : fallback);
   const poraGuide = isPora
     ? {
@@ -236,53 +236,8 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
               <div className={`text-[12px] ${docCase.id === c.id ? 'text-ds-on-primary/80' : 'text-slate-500'}`}>{c.sub}</div>
             </button>
           ))}
-          {isPora && (
-            <span className="text-[13px] text-ds-muted">Bu kazusda har qadam — talaba o‘zi yozadigan hujjat, oxirida virtual sud.</span>
-          )}
+
         </section>
-        {/* Calm Mist-Sage AI Legal Advisor Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-gradient-to-r from-ds-surface-2 via-ds-surface-2 to-ds-surface-2 text-ds-fg px-5 py-3.5 rounded-2xl border border-ds-border-strong shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-ds-primary text-white flex items-center justify-center shrink-0 shadow-xs">
-              <Scale className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-bold text-ds-accent">
-                Yordamchi: ishingizni tekshirib beradi
-              </div>
-              <p className="text-xs text-ds-fg/85 mt-0.5 leading-relaxed">
-                Qaysi joyda xato borligini va nimani to‘g‘rilash kerakligini oddiy tilda aytadi.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <motion.button
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.97 }}
-              type="button"
-              onClick={() => onNavigate('presentation')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ds-surface hover:bg-ds-surface-2 border border-ds-border-strong text-ds-fg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Presentation className="w-3.5 h-3.5 text-ds-accent" />
-              <span>Taqdimot</span>
-            </motion.button>
-            <motion.button
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.97 }}
-              type="button"
-              onClick={() => setShowAiModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shadow-xs"
-            >
-              <span>Ishimni tekshir</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </motion.button>
-          </div>
-        </motion.div>
 
         {showAiModal && (
           <AIExpertAssistantModal
@@ -614,22 +569,24 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 <div className="space-y-5">
                   <StepDocument key={`pora-${currentStep}`} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />
                   {currentStep === 6 && <VirtualCourtroom state={state} />}
-                </div>
-              )}
+                  {docCase.id === 'kiber' && (
+                    <details className="rounded-2xl border border-ds-border bg-ds-surface">
+                      <summary className="cursor-pointer select-none px-5 py-3.5 text-[15px] font-semibold text-ds-fg">
+                        Qo‘shimcha mashq (ixtiyoriy) — ochish ▾
+                      </summary>
+                      <div className="px-3 pb-4 sm:px-4">
 
-              {!isPora && currentStep === 1 && (
+              {docCase.id === 'kiber' && currentStep === 1 && (
                 <Step1Dispatch
-                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
-                  state={state}
+                                    state={state}
                   onSelectDecision={onSelectStep1Decision}
                   onNextStep={nextStepHandler}
                 />
               )}
 
-              {!isPora && currentStep === 2 && (
+              {docCase.id === 'kiber' && currentStep === 2 && (
                 <Step2EvidenceBoard
-                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
-                  state={state}
+                                    state={state}
                   onToggleClue={onToggleEvidenceClue}
                   onCompleteStep2={onCompleteStep2}
                   onSolveDfir={onSolveDfir}
@@ -637,10 +594,9 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {!isPora && currentStep === 3 && (
+              {docCase.id === 'kiber' && currentStep === 3 && (
                 <Step3RequestsAndDecision
-                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
-                  state={state}
+                                    state={state}
                   onSendAgencyRequest={onSendAgencyRequest}
                   onUpdateDecisionForm={onUpdateDecisionForm}
                   onRunJpkAudit={onRunJpkAudit}
@@ -648,10 +604,9 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {!isPora && currentStep === 4 && (
+              {docCase.id === 'kiber' && currentStep === 4 && (
                 <Step4Interrogation
-                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
-                  state={state}
+                                    state={state}
                   isSending={isSendingInterrogation}
                   onSendQuestion={onSendInterrogationQuestion}
                   onOpenEthics={onOpenEthics}
@@ -661,10 +616,9 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {!isPora && currentStep === 5 && (
+              {docCase.id === 'kiber' && currentStep === 5 && (
                 <Step5ProsecutorReview
-                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
-                  state={state}
+                                    state={state}
                   metrics={metrics}
                   onToggleChecklist={onToggleProsecutorChecklist}
                   onSubmitToProsecutor={onSubmitToProsecutor}
@@ -674,10 +628,9 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {!isPora && currentStep === 6 && (
+              {docCase.id === 'kiber' && currentStep === 6 && (
                 <Step6VirtualCourt
-                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
-                  state={state}
+                                    state={state}
                   metrics={metrics}
                   isLoadingChallenge={isLoadingCourtChallenge}
                   isLoadingVerdict={isLoadingCourtVerdict}
@@ -685,6 +638,11 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                   onSubmitDefense={onSubmitCourtDefense}
                   onNavigate={onNavigate}
                 />
+              )}
+                      </div>
+                    </details>
+                  )}
+                </div>
               )}
             </motion.div>
           </AnimatePresence>
