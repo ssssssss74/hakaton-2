@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Library,
   Shield,
@@ -7,6 +7,8 @@ import {
   RotateCcw,
   Radio,
   Briefcase,
+  ArrowLeft,
+  Home,
   Scale,
   Trophy,
   BarChart3,
@@ -153,6 +155,41 @@ export const Layout: React.FC<LayoutProps> = ({
     setMobileNavOpen(false);
   };
 
+  // «Orqaga»: bo'limlar tarixi brauzer tarixiga yoziladi — telefonning «orqaga» tugmasi ham ishlaydi
+  const fromPop = useRef(false);
+  const [depth, setDepth] = useState(0);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const v = (e.state as { epView?: NavView } | null)?.epView;
+      if (v) {
+        fromPop.current = true;
+        setDepth((d) => Math.max(0, d - 1));
+        onNavigate(v);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [onNavigate]);
+  useEffect(() => {
+    try {
+      const cur = (window.history.state as { epView?: NavView } | null)?.epView;
+      if (fromPop.current) {
+        fromPop.current = false;
+      } else if (!cur) {
+        window.history.replaceState({ ...(window.history.state || {}), epView: state.activeView }, '');
+      } else if (cur !== state.activeView) {
+        window.history.pushState({ epView: state.activeView }, '');
+        setDepth((d) => d + 1);
+      }
+    } catch {
+      /* e'tiborsiz */
+    }
+  }, [state.activeView]);
+  const goBack = () => {
+    if (depth > 0) window.history.back();
+    else if (state.activeView !== 'dashboard') handleSelectNav('dashboard');
+  };
+
   // Honest status strip: the simulator is a training environment and is NOT
   // connected to any real government or bank system.
   const TELEMETRY_NODES = [
@@ -163,7 +200,7 @@ export const Layout: React.FC<LayoutProps> = ({
   ];
 
   return (
-    <div className="simple-ui min-h-screen flex flex-col text-slate-800 overflow-x-hidden bg-[#E3E7E5]">
+    <div className="simple-ui min-h-screen flex flex-col text-slate-800 overflow-x-clip bg-[#E3E7E5]">
       {/* Kirish: rolni tanlash */}
       {!role && !skipGate && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#14403D,#071A1B_70%)] p-4 overflow-y-auto">
@@ -240,6 +277,28 @@ export const Layout: React.FC<LayoutProps> = ({
             >
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
+            {state.activeView !== 'dashboard' && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={goBack}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#C2CFC9] bg-white hover:bg-[#DFE6E3] px-3 py-2 text-[14px] font-semibold text-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  aria-label="Orqaga"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span className="hidden sm:inline">Orqaga</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectNav('dashboard')}
+                  className="inline-flex items-center rounded-xl border border-[#C2CFC9] bg-white hover:bg-[#DFE6E3] p-2 text-slate-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  aria-label="Bosh sahifa"
+                  title="Bosh sahifa"
+                >
+                  <Home className="w-4 h-4" />
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => handleSelectNav('dashboard')}

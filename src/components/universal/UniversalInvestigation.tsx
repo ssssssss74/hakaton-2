@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronRight, FileText, Gavel, RotateCcw, Scale, Search } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, FileText, Gavel, Scale, Search } from 'lucide-react';
 import { DocumentEditor } from '../practice/DocumentEditor';
 import { usePracticeStore } from '../practice/practiceStore';
 import type { PracticeMaterial } from '../../data/practiceData';
@@ -173,6 +173,13 @@ const CaseDesk: React.FC<{
   const missingNeeds = (a: UAction) => a.needs.filter((n) => !state[n]);
   const violations = findViolations(done);
   const curMissing = missingNeeds(current);
+  const idx = actions.findIndex((a) => a.id === current.id);
+  const prevA = idx > 0 ? actions[idx - 1] : null;
+  const nextA = idx < actions.length - 1 ? actions[idx + 1] : null;
+  const go = (a: ActionId) => {
+    onAction(a);
+    window.setTimeout(() => document.getElementById('uni-doc')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
 
   const materials: PracticeMaterial[] = [
     { id: 'u1', title: `Voqea · JK ${card.jk}-modda`, meta: `${card.date}, ${card.time} · ${card.place}`, text: `${fab(card, card.suspect.name).replace(/^./, (x) => x.toUpperCase())}.${card.harm ? ` Zarar: ${card.harm}.` : ''}` },
@@ -200,7 +207,7 @@ const CaseDesk: React.FC<{
           </p>
         </div>
         <button type="button" onClick={onChangeCrime} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-[14px] font-semibold text-slate-700 cursor-pointer">
-          <RotateCcw className="w-4 h-4" /> Boshqa modda
+          <ArrowLeft className="w-4 h-4" /> Moddalar ro‘yxatiga
         </button>
       </section>
 
@@ -227,7 +234,7 @@ const CaseDesk: React.FC<{
                     <button
                       key={a.id}
                       type="button"
-                      onClick={() => onAction(a.id)}
+                      onClick={() => go(a.id)}
                       className={`w-full text-left rounded-xl px-2.5 py-2 mb-0.5 flex items-start gap-2.5 cursor-pointer transition-colors ${
                         active ? 'bg-[#0F766E] text-white' : 'hover:bg-slate-100 text-slate-800'
                       }`}
@@ -264,7 +271,28 @@ const CaseDesk: React.FC<{
               </div>
             </div>
           )}
-          <section className="rounded-2xl border border-[#C6D1CC] bg-white overflow-hidden">
+          <section id="uni-doc" className="rounded-2xl border border-[#C6D1CC] bg-white overflow-hidden scroll-mt-24">
+            <div className="px-4 sm:px-5 py-3 border-b border-slate-200 bg-[#F4F7F6] flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                disabled={!prevA}
+                onClick={() => prevA && go(prevA.id)}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-slate-700 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" /> {prevA ? prevA.title : 'Oldingi harakat'}
+              </button>
+              <span className="text-[13px] font-semibold text-slate-500">
+                {idx + 1} / {actions.length}
+              </span>
+              <button
+                type="button"
+                disabled={!nextA}
+                onClick={() => nextA && go(nextA.id)}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-white cursor-pointer"
+              >
+                {nextA ? nextA.title : 'Keyingi harakat'} <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
             <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200">
               <div className="text-[13px] font-bold uppercase tracking-wide text-teal-800">Tergovchi · {current.group}</div>
               <div className="text-[18px] font-bold text-slate-900">
@@ -322,7 +350,7 @@ const CaseDesk: React.FC<{
                     <li key={d.id} className="flex items-start gap-2.5 text-[15px]">
                       <span className={`mt-0.5 w-6 h-6 shrink-0 rounded-full grid place-items-center text-[12px] font-bold ${v.length ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{i + 1}</span>
                       <span>
-                        <button type="button" onClick={() => onAction(d.id)} className="font-semibold text-slate-900 hover:underline cursor-pointer">
+                        <button type="button" onClick={() => go(d.id)} className="font-semibold text-slate-900 hover:underline cursor-pointer">
                           {ACTION_BY_ID[d.id].title}
                         </button>
                         {v.map((x, k) => (

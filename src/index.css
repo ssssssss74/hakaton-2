@@ -14,7 +14,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -29,7 +29,7 @@
     background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
     background-attachment: fixed;
     color: #1E293B;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
