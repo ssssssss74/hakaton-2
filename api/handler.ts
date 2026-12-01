@@ -25,8 +25,12 @@ function json(result: AiResult): Response {
   });
 }
 
+/** vercel.json /api/<yo'l> ni shu funksiyaga ?route=<yo'l> bilan yo'naltiradi */
 function routeOf(url: string): string {
-  const m = new URL(url).pathname.match(/\/api\/(.*)$/);
+  const u = new URL(url);
+  const fromQuery = u.searchParams.get('route');
+  if (fromQuery) return fromQuery.replace(/^\/+|\/+$/g, '');
+  const m = u.pathname.match(/\/api\/(.*)$/);
   return (m ? m[1] : '').replace(/\/+$/, '');
 }
 
