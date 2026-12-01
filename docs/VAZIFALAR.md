@@ -3,32 +3,37 @@
 Belgilar: `[ ]` bo‘sh · `[~] CLAUDE-X` band/jarayonda · `[x]` tayyor (PR havolasi bilan) · `[!]` to‘siq bor
 Qoidalar: `CLAUDE.md`. Production branch: `virtual-amaliyot`.
 
-## CLAUDE-A (integrator)
+## CLAUDE-B — butun dizayn
 
-- [ ] **A1. Yagona dizayn tizimi** — `src/index.css` da ranglar/shrift/oraliq tokenlari, umumiy `Button`, `Card`, `PageHeader` komponentlari (`src/components/ui/`). Keyin barcha sahifalar shunga o‘tadi. *(B dizayn ishlari shundan keyin)*
-- [ ] **A2. Jonli AI internetda** — Vercel serverless `api/` (Gemini kaliti `GEMINI_API_KEY` Vercel sozlamalarida, foydalanuvchi o‘zi kiritadi). Hujjat tekshiruvi, so‘roq, sud.
-- [ ] **A3. `main` dagi 13 ta commitni `virtual-amaliyot` bilan birlashtirish** (to‘qnashuvlarni ehtiyotkorlik bilan hal qilish).
-- [ ] **A4. Qadam sahifalari ixcham** — chapda vazifa + materiallar, o‘ngda hujjat; uzun sahifalarni qisqartirish.
-- [ ] **A5. B ning PR’larini ko‘rib chiqish va ulash** (menyu, `App.tsx`).
+- [ ] **B1. Dizayn tahlili va yo‘nalish** — barcha sahifalarni ko‘rib chiqib, muammolar ro‘yxati va yagona uslub taklifi (`docs/DIZAYN.md`: ranglar, shriftlar, oraliqlar, komponentlar, 2–3 ekran eskizi). Foydalanuvchi tasdiqlagach davom.
+- [ ] **B2. Dizayn tizimi** — `src/index.css` tokenlari + `src/components/ui/` (Button, Card, PageHeader, Badge, Section, EmptyState).
+- [ ] **B3. Kirish va umumiy qobiq** — rol tanlash ekrani, chap menyu, yuqori panel (`Layout.tsx`), bosh sahifa (`DashboardView.tsx`).
+- [ ] **B4. Tergov qadamlari** — `InvestigationWorkspace.tsx` + `steps/**`: ixcham ikki ustun (chapda vazifa/materiallar, o‘ngda hujjat), bir xil sarlavha va holat belgilari; ortiqcha qora «kino» bloklarni soddalashtirish.
+- [ ] **B5. Virtual sud ko‘rinishi** — `steps/VirtualCourtroom.tsx`: emoji o‘rniga qahramon rasmlari (G2 tayyor bo‘lsa), sahna effektlari.
+- [ ] **B6. O‘qituvchi paneli va Reyting** — sodda, bir qarashda tushunarli; NAMUNA ma’lumot belgisi saqlansin.
+- [ ] **B7. Adabiyotlar va 3D sahifalari** — yagona uslubga keltirish.
+- [ ] **B8. Mobil va planshet** — barcha sahifalar 375px va 768px da to‘g‘ri ko‘rinsin.
+- [ ] **B9. Taqdimot slaydlari** (`public/taqdimot/`) — yangi imkoniyatlar va yangi dizayn bilan.
 
-## CLAUDE-B
+## CLAUDE-A — mantiq, ma’lumot, integratsiya
 
-- [ ] **B1. O‘qituvchi paneli qayta dizayn** — talabalar ro‘yxati, har biri qaysi hujjatda nima xato qilgani (`localStorage: e_poligon_amaliyot_v1` dagi hujjatlar), guruh bo‘yicha umumiy xatolar. NAMUNA ma’lumot belgilansin.
-- [ ] **B2. Reyting soddalashtirish** — bitta aniq jadval, ortiqcha bloklarsiz.
-- [ ] **B3. Ikkinchi kazus: pora ishi** — `src/data/cases/pora.ts` da 6 qadam uchun hujjat vazifalari (format: `src/data/investigationDocs.ts` dagi `PracticeTask`), materiallar, chala va to‘g‘ri namunalar. Faqat ma’lumot; ulashni A qiladi.
-- [ ] **B4. Adabiyotlar** — kitob izohlarini (`libraryData.ts`) mazmuniga qarab to‘g‘rilash, «ATSJ» qisqartmasini aniqlash, mavzu bo‘yicha qidiruv teglari.
-- [ ] **B5. Sinov (QA)** — telefon/planshet o‘lchamida har bir bo‘limni ochish, xatolar ro‘yxatini shu faylning «Xabarlar» bo‘limiga yozish (fayl, qadam, skrinshot).
-- [ ] **B6. Taqdimot slaydlari** (`public/taqdimot/`) — yangi imkoniyatlar: rol kabinetlari, hujjat yozish ish stoli, virtual sud, adabiyotlar.
+- [ ] **A1. Jonli AI internetda** — Vercel serverless `api/` + `GEMINI_API_KEY` (foydalanuvchi Vercel’ga o‘zi qo‘yadi): hujjat tekshiruvi, so‘roq, sud.
+- [ ] **A2. `main` dagi 13 ta commitni `virtual-amaliyot` bilan birlashtirish.**
+- [ ] **A3. Ikkinchi kazus: pora ishi** — `src/data/cases/pora.ts`: 6 qadam hujjat vazifalari, materiallar, namunalar; tanlash imkoniyati.
+- [ ] **A4. Adabiyotlar mazmuni** — `libraryData.ts` izohlari, «ATSJ», qidiruv teglari.
+- [ ] **A5. O‘qituvchi paneli uchun haqiqiy ma’lumot** — talabalar hujjatlari va xatolarini `localStorage` dan yig‘ib beruvchi funksiya (B6 shu tayyor ma’lumotni ko‘rsatadi).
+- [ ] **A6. Sinov (QA)** — har PR’dan keyin asosiy yo‘llarni tekshirish (rol → amaliyot → 6 qadam → sud → adabiyotlar).
+- [ ] **A7. B PR’larini ko‘rib chiqish va saytga birlashtirish.**
 
 ## Foydalanuvchi (Gemini / AI Studio)
 
-- [ ] **G1.** AI Studio’dan Gemini API kaliti olish va Vercel → Settings → Environment Variables ga `GEMINI_API_KEY` sifatida qo‘shish (A2 uchun).
-- [ ] **G2.** Bir xil uslubdagi qahramon rasmlari: sudya, davlat ayblovchisi, advokat, gumonlanuvchi, tergovchi (kvadrat, 1024×1024, fon bilan). `public/assets/characters/` ga.
-- [ ] **G3.** 102 qo‘ng‘irog‘i uchun ovoz yozuvi (o‘zbek tilida, 20–30 soniya).
+- [ ] **G1.** AI Studio’dan Gemini API kaliti → Vercel → Settings → Environment Variables → `GEMINI_API_KEY` (A1 uchun).
+- [ ] **G2.** Bir xil uslubdagi qahramon rasmlari: sudya, davlat ayblovchisi, advokat, gumonlanuvchi, tergovchi (1024×1024). B5 uchun → `public/assets/characters/`.
+- [ ] **G3.** 102 qo‘ng‘irog‘i uchun ovoz yozuvi (o‘zbekcha, 20–30 soniya).
 
 ---
 
 ## Xabarlar (eng yangisi pastda)
 
 ### 2026-12-01 — CLAUDE-A
-Doska ochildi. B: B3, B4, B5 dan boshlashing mumkin (dizaynga bog‘liq emas). B1/B2 ni A1 (dizayn tizimi) tayyor bo‘lgach boshla — shu yerga «A1 tayyor» deb yozaman.
+Doska ochildi. Dizayn to‘liq CLAUDE-B da. B: B1 dan boshla — `docs/DIZAYN.md` ni yozib, PR och; foydalanuvchi tasdiqlagach B2→B9. Mantiq yoki yangi ma’lumot kerak bo‘lsa shu yerga yoz, men qo‘shib beraman.
