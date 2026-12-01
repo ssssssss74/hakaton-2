@@ -9,6 +9,8 @@ import { Step4Interrogation } from './steps/Step4Interrogation';
 import { Step5ProsecutorReview } from './steps/Step5ProsecutorReview';
 import { Step6VirtualCourt } from './steps/Step6VirtualCourt';
 import { StepDocument } from './steps/StepDocument';
+import { VirtualCourtroom } from './steps/VirtualCourtroom';
+import { DOC_CASES, setDocCaseId, useDocCase } from '../data/cases';
 import {
   Scale,
   Check,
@@ -204,9 +206,40 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
     }
   };
 
+  const docCase = useDocCase();
+  const isPora = docCase.id === 'pora';
+  const stepName = (id: number, fallback: string) => (isPora ? docCase.stepTitles[id - 1] : fallback);
+  const poraGuide = isPora
+    ? {
+        title: docCase.stepTitles[currentStep - 1],
+        todo: [docCase.tasks[currentStep]?.brief || '', 'Pastdagi ish stolida hujjatni yozing va «Topshirish» ni bosing.'],
+        mistake: docCase.court.evidence.find((e) => e.step === currentStep)?.objection || 'Asoslanmagan, xolislarsiz yoki shoshilinch rasmiylashtirilgan hujjat sudda dalil bo‘la olmaydi.',
+      }
+    : null;
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="space-y-5">
+        {/* Kazusni tanlash */}
+        <section className="rounded-2xl border border-[#C6D1CC] bg-white px-4 py-3 flex flex-wrap items-center gap-3">
+          <span className="text-[14px] font-semibold text-slate-700">Kazus:</span>
+          {(Object.values(DOC_CASES)).map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setDocCaseId(c.id)}
+              className={`rounded-xl border px-3.5 py-2 text-left cursor-pointer transition-colors ${
+                docCase.id === c.id ? 'bg-[#0F766E] border-[#0F766E] text-white' : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              <div className="text-[14px] font-bold leading-tight">{c.title}</div>
+              <div className={`text-[12px] ${docCase.id === c.id ? 'text-teal-100' : 'text-slate-500'}`}>{c.sub}</div>
+            </button>
+          ))}
+          {isPora && (
+            <span className="text-[13px] text-slate-500">Bu kazusda har qadam — talaba o‘zi yozadigan hujjat, oxirida virtual sud.</span>
+          )}
+        </section>
         {/* Calm Mist-Sage AI Legal Advisor Strip */}
         <motion.div
           initial={{ opacity: 0, y: -8 }}
@@ -272,7 +305,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
               <span className="font-bold text-slate-900">Ish qadamlari</span>
               <span aria-hidden="true" className="text-slate-400">·</span>
               <span className="text-teal-800 font-medium">
-                0{currentStep}. {activeStepDef.shortLabel}
+                0{currentStep}. {stepName(currentStep, activeStepDef.shortLabel)}
               </span>
               <span aria-hidden="true" className="text-slate-400 hidden md:inline">·</span>
               <span className="text-slate-500 hidden md:inline">
@@ -517,7 +550,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                                   : 'text-slate-500'
                             }`}
                           />
-                          <span className="text-xs font-semibold truncate">{step.shortLabel}</span>
+                          <span className="text-xs font-semibold truncate">{stepName(step.id, step.shortLabel)}</span>
                         </div>
                         <div
                           className={`text-[10px] truncate mt-0.5 ${
@@ -540,14 +573,14 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
         </motion.section>
 
         {/* Shu qadamda nima qilish kerak */}
-        {STEP_GUIDE[currentStep] && (
+        {(poraGuide || STEP_GUIDE[currentStep]) && (() => { const G = poraGuide || STEP_GUIDE[currentStep]; return (
           <section className="rounded-2xl border-2 border-teal-600/30 bg-white px-5 py-4 grid gap-4 md:grid-cols-[1fr_auto] items-start">
             <div>
               <div className="text-lg font-bold text-slate-900">
-                {currentStep}-qadam: {STEP_GUIDE[currentStep].title} — nima qilasiz?
+                {currentStep}-qadam: {G.title} — nima qilasiz?
               </div>
               <ol className="mt-2 space-y-1.5">
-                {STEP_GUIDE[currentStep].todo.map((t, k) => (
+                {G.todo.map((t, k) => (
                   <li key={k} className="flex gap-2.5 text-[15px] text-slate-700">
                     <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-teal-700 text-white text-[13px] font-bold flex items-center justify-center">{k + 1}</span>
                     <span>{t}</span>
@@ -557,10 +590,10 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             </div>
             <div className="md:max-w-xs rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-[15px] text-red-900">
               <div className="font-semibold">Ko‘p uchraydigan xato</div>
-              <div className="mt-1">{STEP_GUIDE[currentStep].mistake}</div>
+              <div className="mt-1">{G.mistake}</div>
             </div>
           </section>
-        )}
+        ); })()}
 
         {/* Smooth Directional Transition Stage for Active Step Content */}
         <div className="relative min-h-[420px]">
@@ -577,7 +610,14 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 ease: [0.16, 1, 0.3, 1],
               }}
             >
-              {currentStep === 1 && (
+              {isPora && (
+                <div className="space-y-5">
+                  <StepDocument key={`pora-${currentStep}`} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />
+                  {currentStep === 6 && <VirtualCourtroom state={state} />}
+                </div>
+              )}
+
+              {!isPora && currentStep === 1 && (
                 <Step1Dispatch
                   documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
@@ -586,7 +626,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {currentStep === 2 && (
+              {!isPora && currentStep === 2 && (
                 <Step2EvidenceBoard
                   documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
@@ -597,7 +637,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {currentStep === 3 && (
+              {!isPora && currentStep === 3 && (
                 <Step3RequestsAndDecision
                   documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
@@ -608,7 +648,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {currentStep === 4 && (
+              {!isPora && currentStep === 4 && (
                 <Step4Interrogation
                   documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
@@ -621,7 +661,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {currentStep === 5 && (
+              {!isPora && currentStep === 5 && (
                 <Step5ProsecutorReview
                   documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
@@ -634,7 +674,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                 />
               )}
 
-              {currentStep === 6 && (
+              {!isPora && currentStep === 6 && (
                 <Step6VirtualCourt
                   documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
@@ -663,7 +703,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             <ArrowLeft className="w-3.5 h-3.5 text-teal-800" />
             <span>
               {currentStep > 1
-                ? `0${currentStep - 1}. ${STEP_DEFINITIONS[currentStep - 2].shortLabel}`
+                ? `0${currentStep - 1}. ${stepName(currentStep - 1, STEP_DEFINITIONS[currentStep - 2].shortLabel)}`
                 : 'Boshlang‘ich bosqich'}
             </span>
           </motion.button>
@@ -700,7 +740,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           >
             <span>
               {currentStep < 6
-                ? `0${currentStep + 1}. ${STEP_DEFINITIONS[currentStep].shortLabel}`
+                ? `0${currentStep + 1}. ${stepName(currentStep + 1, STEP_DEFINITIONS[currentStep].shortLabel)}`
                 : 'Yakuniy bosqich'}
             </span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -547,7 +547,7 @@ export default function App() {
 
   // Talaba qadamdagi hujjatni o'zi yozib topshirganda: jurnalga yoziladi, qabul qilinsa qadam bajariladi
   const handleDocumentSubmitted = (step: number, taskId: string, title: string, score: number, accepted: boolean) => {
-    const isProsecutorDoc = taskId === 'tg-5p-prokuror';
+    const isProsecutorDoc = taskId.endsWith('5p-prokuror');
     const labels = ['', 'Xabar keldi', 'Dalil yig‘ish', 'Ish ochish', 'So‘roq', 'Prokuror nazorati', 'Sud'];
     const newEvent = {
       id: `ev-${Date.now()}`,

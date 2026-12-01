@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Gavel, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { usePracticeStore, PracticeDocState } from '../practice/practiceStore';
-import { INVESTIGATION_TASKS, PROSECUTOR_TASK } from '../../data/investigationDocs';
+import { useDocCase } from '../../data/cases';
+import type { PracticeTask } from '../../data/practiceData';
 import { runChecks } from '../../utils/practiceEngine';
 import { playGavelSound } from '../../utils/audioEffects';
 import type { SimulationState } from '../../types/simulation';
@@ -26,21 +27,10 @@ const SEATS: Record<Speaker, { name: string; sub: string; emoji: string; color: 
   sudya: { name: 'Sudya', sub: 'Raislik qiluvchi', emoji: '⚖️', color: 'from-amber-500 to-amber-700' },
   ayblovchi: { name: 'Davlat ayblovchisi', sub: 'Siz — prokuror', emoji: '🧑‍⚖️', color: 'from-teal-600 to-teal-800' },
   himoyachi: { name: 'Himoyachi', sub: 'Advokat N. Saidov', emoji: '👔', color: 'from-slate-600 to-slate-800' },
-  sudlanuvchi: { name: 'Sudlanuvchi', sub: 'D. Tursunov', emoji: '🧍', color: 'from-rose-700 to-rose-900' },
+  sudlanuvchi: { name: 'Sudlanuvchi', sub: '', emoji: '🧍', color: 'from-rose-700 to-rose-900' },
 };
 
-const SHORT: Record<number, string> = { 1: 'Raport', 2: 'Raqamli dalillar', 3: 'Ish qo‘zg‘atish', 4: 'So‘roq', 5: 'Ayblov xulosasi' };
-
-const EVIDENCE: Array<{ step: number; name: string; objection: string }> = [
-  { step: 1, name: 'Xabarni ro‘yxatga olish raporti', objection: 'Xabar qonun tartibida ro‘yxatga olinmagan. Shundan keyingi barcha harakatlarning qonuniy asosi yo‘q.' },
-  { step: 2, name: 'Raqamli dalillarni ishga qo‘shish qarori', objection: 'Raqamli dalillar ishga belgilangan tartibda qo‘shilmagan. Bank va billing ma’lumotlari dalil sifatida maqbul emas.' },
-  { step: 3, name: 'Jinoyat ishini qo‘zg‘atish qarori', objection: 'Ish qo‘zg‘atish qarorida asos yoki modda to‘liq ko‘rsatilmagan.' },
-  { step: 4, name: 'Gumon qilinuvchini so‘roq qilish bayonnomasi', objection: 'So‘roq talabga javob bermaydi — himoyaga bo‘lgan huquq yoki tartib buzilgan. Bu ko‘rsatuv dalil bo‘la olmaydi.' },
-  { step: 5, name: 'Ayblov xulosasi', objection: 'Ayblov xulosasida dalillar va aybning mazmuni yetarli bayon qilinmagan.' },
-];
-
-function firstMissing(doc: PracticeDocState | undefined, step: number): string | null {
-  const task = INVESTIGATION_TASKS[step];
+function firstMissing(doc: PracticeDocState | undefined, task: PracticeTask | undefined): string | null {
   if (!doc?.text || !task) return null;
   const rep = runChecks(doc.text, task.checks);
   const PRIORITY = ['bosimsiz', 'advokat', 'ortiqcha', 'jk', 'prokuror', 'royxat', 'dalillar'];
@@ -57,6 +47,10 @@ function excerpt(t: string, n = 420): string {
 
 export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }) => {
   const { store } = usePracticeStore();
+  const dc = useDocCase();
+  const C = dc.court;
+  const EVIDENCE = C.evidence;
+  const tasks = dc.tasks;
   const [idx, setIdx] = useState(-1);
   const [auto, setAuto] = useState(false);
   const timer = useRef<number | null>(null);
@@ -64,13 +58,13 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
   const { lines, verdict, admitted, decisions } = useMemo(() => {
     const L: Line[] = [];
     const D: Array<{ step: number; at: number; accepted: boolean }> = [];
-    const doc = (s: number) => store.docs[INVESTIGATION_TASKS[s].id];
+    const doc = (s: number) => store.docs[tasks[s].id];
     const ok = (s: number) => Boolean(doc(s)?.accepted);
 
-    L.push({ who: 'sudya', text: 'Sud majlisi ochiq deb e’lon qilinadi. Jinoyat ishi 102-2026/TSH-0418: sudlanuvchi Tursunov Dilshod Alisherovich, JK 168-moddasi 3-qismi.' });
+    L.push({ who: 'sudya', text: C.opening });
     L.push({ who: 'sudya', text: 'Tomonlarga huquqlari tushuntirildi. Davlat ayblovchisi, dalillarni taqdim eting.' });
 
-    const informal = state.step1ChoiceId === 'informal_call';
+    const informal = dc.id === 'kiber' && state.step1ChoiceId === 'informal_call';
     let count = 0;
     const admittedSteps: number[] = [];
     for (const ev of EVIDENCE) {
@@ -88,45 +82,49 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
           ? 'Bunday hujjat ishda umuman yo‘q — tergovchi uni tuzmagan.'
           : ev.step === 1 && informal
             ? 'Tergovchi xabarni rasmiylashtirmasdan, gumonlanuvchiga norasmiy qo‘ng‘iroq qilgan.'
-            : `${ev.objection}${firstMissing(d, ev.step) ? ` Masalan, hujjatda yo‘q: «${firstMissing(d, ev.step)}».` : ''}`;
+            : `${ev.objection}${firstMissing(d, tasks[ev.step]) ? ` Masalan, hujjatda yo‘q: «${firstMissing(d, tasks[ev.step])}».` : ''}`;
         L.push({ who: 'himoyachi', text: `E’tiroz! ${why}` });
         L.push({ who: 'sudya', text: 'E’tiroz qanoatlantirildi. Hujjat dalillar qatoridan chiqarildi.', tone: 'bad' });
         D.push({ step: ev.step, at: L.length - 1, accepted: false });
       }
     }
 
-    const pros = store.docs[PROSECUTOR_TASK.id];
+    const pros = store.docs[dc.prosecutorTask.id];
     if (pros?.accepted) {
       L.push({ who: 'ayblovchi', text: 'Ayblov xulosasi prokuror tomonidan tekshirilib, asoslangan qaror bilan tasdiqlangan.', tone: 'ok' });
     } else {
       L.push({ who: 'himoyachi', text: 'Ayblov xulosasi prokuror tomonidan lozim darajada tekshirilmagan.', tone: 'bad' });
     }
 
-    L.push({ who: 'sudlanuvchi', text: 'Men aybsizman. 19-noyabr soat 14:15 da Sergelidagi avtoustaxonada edim, kartamni tanishim so‘rab olgan.' });
-    if (admittedSteps.includes(2)) {
-      L.push({ who: 'ayblovchi', text: 'Billing ma’lumotiga ko‘ra, aynan shu vaqtda sudlanuvchining qurilmasi (IMEI 354892104491820) Yunusobodda bo‘lgan. ATM #412 kamerasi uni 14:19 da qayd etgan. Alibi rad etiladi.', tone: 'ok' });
+    L.push({ who: 'sudlanuvchi', text: C.alibi });
+    if (admittedSteps.includes(C.rebuttalStep)) {
+      L.push({ who: 'ayblovchi', text: C.rebuttal, tone: 'ok' });
     } else {
-      L.push({ who: 'himoyachi', text: 'Ayblovda sudlanuvchining alibisini rad etadigan maqbul dalil yo‘q.', tone: 'bad' });
+      L.push({ who: 'himoyachi', text: C.noRebuttal, tone: 'bad' });
     }
 
-    const speech = store.docs[INVESTIGATION_TASKS[6].id];
+    const speech = dc.id === 'kiber' ? store.docs[tasks[6].id] : undefined;
     if (speech?.text && speech.text.trim().length > 40) {
       L.push({ who: 'ayblovchi', text: excerpt(speech.text), tone: speech.accepted ? 'ok' : 'neutral' });
     } else {
-      L.push({ who: 'ayblovchi', text: '(Ayblovchi nutqi tayyorlanmagan — 6-qadamda nutqni yozing.)', tone: 'bad' });
+      L.push({
+        who: 'ayblovchi',
+        text: dc.id === 'kiber' ? '(Ayblovchi nutqi tayyorlanmagan — 6-qadamda nutqni yozing.)' : `Ayblov ${count} ta maqbul dalil bilan asoslandi. Sudlanuvchiga qonunda belgilangan jazo tayinlashni so‘rayman.`,
+        tone: dc.id === 'kiber' ? 'bad' : 'neutral',
+      });
     }
     L.push({ who: 'himoyachi', text: count >= 4 ? 'Himoya sudlanuvchiga yengilroq jazo tayinlashni so‘raydi.' : 'Ayblov qonuniy dalillar bilan isbotlanmagan. Himoya sudlanuvchini oqlashni so‘raydi.' });
 
-    const key = admittedSteps.includes(2) && admittedSteps.includes(4);
+    const key = dc.id === 'kiber' ? admittedSteps.includes(2) && admittedSteps.includes(4) : admittedSteps.includes(2) && admittedSteps.includes(3);
     const v =
       count >= 4 && key && pros?.accepted
-        ? { kind: 'guilty' as const, title: 'AYBLOV HUKMI', text: 'Tursunov D.A. JK 168-moddasi 3-qismi bo‘yicha aybli deb topildi. Jabrlanuvchiga yetkazilgan zarar undirilsin.' }
+        ? { kind: 'guilty' as const, title: 'AYBLOV HUKMI', text: C.guilty }
         : count >= 2
           ? { kind: 'back' as const, title: 'QO‘SHIMCHA TERGOVGA QAYTARILDI', text: 'Dalillarning bir qismi qonunga zid tuzilgani sababli ish qo‘shimcha tergovga qaytarildi. Haqiqiy hayotda bu oylab kechikish demakdir.' }
           : { kind: 'acquit' as const, title: 'OQLOV HUKMI', text: 'Maqbul dalillar yetarli emas. Sudlanuvchi oqlandi — jinoyatchi jazosiz qolishi mumkin, jabrlanuvchi pulini qaytara olmaydi.' };
     L.push({ who: 'sudya', text: `Sud maslahatxonadan qaytdi. ${v.title}: ${v.text}`, tone: v.kind === 'guilty' ? 'ok' : 'bad' });
     return { lines: L, verdict: v, admitted: count, decisions: D };
-  }, [store, state.step1ChoiceId]);
+  }, [store, state.step1ChoiceId, dc]);
 
   const done = idx >= lines.length - 1;
   const cur = idx >= 0 ? lines[idx] : null;
@@ -202,7 +200,7 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
               >
                 <div className={`mx-auto w-16 h-16 rounded-full bg-gradient-to-br ${seat.color} flex items-center justify-center text-3xl shadow-lg`}>{seat.emoji}</div>
                 <div className="mt-2.5 font-bold text-[16px]">{seat.name}</div>
-                <div className="text-[13px] text-slate-300">{seat.sub}</div>
+                <div className="text-[13px] text-slate-300">{who === 'sudlanuvchi' ? C.defendantShort : seat.sub}</div>
                 {active && (
                   <div className="mt-2 flex justify-center gap-1" aria-hidden="true">
                     {[0, 1, 2].map((k) => (
@@ -254,7 +252,7 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
             const accepted = Boolean(dec?.accepted);
             return (
               <span key={ev.step} className={`px-2.5 py-1 rounded-lg border ${!said ? 'border-white/15 text-slate-400' : accepted ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200' : 'border-red-400/50 bg-red-500/15 text-red-200'}`}>
-                {ev.step}. {SHORT[ev.step]} {said ? (accepted ? '✓' : '✗') : ''}
+                {ev.step}. {ev.short} {said ? (accepted ? '✓' : '✗') : ''}
               </span>
             );
           })}

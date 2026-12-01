@@ -3,17 +3,7 @@ import { CheckCircle2, FileSignature, ShieldCheck } from 'lucide-react';
 import { DocumentEditor } from '../practice/DocumentEditor';
 import { usePracticeStore } from '../practice/practiceStore';
 import type { PracticeMaterial, PracticeTask } from '../../data/practiceData';
-import {
-  INVESTIGATION_DRAFTS,
-  INVESTIGATION_MATERIALS,
-  INVESTIGATION_ORG,
-  INVESTIGATION_SAMPLES,
-  INVESTIGATION_TASKS,
-  PROSECUTOR_DRAFT,
-  PROSECUTOR_ORG,
-  PROSECUTOR_SAMPLE,
-  PROSECUTOR_TASK,
-} from '../../data/investigationDocs';
+import { useDocCase } from '../../data/cases';
 
 interface StepDocumentProps {
   step: number;
@@ -39,35 +29,36 @@ interface DocSpec {
  */
 export const StepDocument: React.FC<StepDocumentProps> = ({ step, studentName, aiEngine, onSubmitted }) => {
   const { store, saveText, saveReview, submit } = usePracticeStore();
+  const dc = useDocCase();
 
   const specs: DocSpec[] = [];
-  const main = INVESTIGATION_TASKS[step];
+  const main = dc.tasks[step];
   if (main) {
     specs.push({
       task: main,
-      org: INVESTIGATION_ORG,
-      draft: INVESTIGATION_DRAFTS[step],
-      sample: INVESTIGATION_SAMPLES[step],
+      org: dc.org,
+      draft: dc.drafts[step],
+      sample: dc.samples[step],
       roleLabel: 'Tergovchi',
-      materials: INVESTIGATION_MATERIALS,
+      materials: dc.materials,
     });
   }
   if (step === 5) {
-    const ayblov = store.docs['tg-5-ayblov']?.text?.trim();
+    const lastInvDoc = [5, 4, 3, 2, 1].map((k) => store.docs[dc.tasks[k]?.id]?.text?.trim()).find(Boolean);
     specs.push({
-      task: PROSECUTOR_TASK,
-      org: PROSECUTOR_ORG,
-      draft: PROSECUTOR_DRAFT,
-      sample: PROSECUTOR_SAMPLE,
+      task: dc.prosecutorTask,
+      org: dc.prosecutorOrg,
+      draft: dc.prosecutorDraft,
+      sample: dc.prosecutorSample,
       roleLabel: 'Prokuror nazorati',
       materials: [
         {
           id: 'i0',
-          title: 'Tergovchining ayblov xulosasi',
-          meta: ayblov ? 'Siz tergovchi sifatida yozgan matn' : 'Hali yozilmagan — namunadan foydalaning',
-          text: ayblov || INVESTIGATION_SAMPLES[5],
+          title: dc.id === 'kiber' ? 'Tergovchining ayblov xulosasi' : 'Tergovchining hujjatlari',
+          meta: lastInvDoc ? 'Siz tergovchi sifatida yozgan matn' : 'Hali yozilmagan — namunadan foydalaning',
+          text: (dc.id === 'kiber' ? store.docs[dc.tasks[5].id]?.text?.trim() : lastInvDoc) || dc.samples[dc.id === 'kiber' ? 5 : 3],
         },
-        ...INVESTIGATION_MATERIALS,
+        ...dc.materials,
       ],
     });
   }
