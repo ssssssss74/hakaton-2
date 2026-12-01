@@ -31,51 +31,26 @@ const NAV_ITEMS: Array<{
   id: NavView;
   label: string;
   sublabel: string;
+  group: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    id: 'dashboard',
-    label: '102 Navbatchilik',
-    sublabel: 'Bosh sahifa va faol ish',
-    icon: Radio,
-  },
-  {
-    id: 'practice',
-    label: 'Virtual amaliyot',
-    sublabel: 'Prokuror → Tergovchi · 16 harakat',
-    icon: FileSignature,
-  },
-  {
-    id: 'investigation',
-    label: 'Tergov jarayoni',
-    sublabel: '102 → Sud (6 bosqich)',
-    icon: Briefcase,
-  },
-  {
-    id: 'crime_scene_3d',
-    label: '3D Hodisa joyi',
-    sublabel: 'WASD virtual ko‘zdan kechirish',
-    icon: Box,
-  },
-  {
-    id: 'presentation',
-    label: 'Taqdimot Plansheti',
-    sublabel: 'Statistika va 3 daqiqalik demo',
-    icon: Presentation,
-  },
-  {
-    id: 'leaderboard',
-    label: 'Reyting va Duel',
-    sublabel: 'Talabalar jadvali',
-    icon: Trophy,
-  },
-  {
-    id: 'analytics',
-    label: 'O‘qituvchi paneli',
-    sublabel: 'Tahlil va kazus yaratish',
-    icon: BarChart3,
-  },
+  { id: 'dashboard', group: 'Boshlash', label: 'Bosh sahifa', sublabel: 'Qayerdan boshlashni ko‘rsatadi', icon: Radio },
+  { id: 'practice', group: 'Mashq qilish', label: 'Virtual amaliyot', sublabel: 'Prokuror → Tergovchi · 16 harakat', icon: FileSignature },
+  { id: 'investigation', group: 'Mashq qilish', label: 'Ish: xabardan sudgacha', sublabel: '6 qadam, so‘roq ham shu yerda', icon: Briefcase },
+  { id: 'crime_scene_3d', group: 'Mashq qilish', label: '3D hodisa joyi', sublabel: 'Joyni aylanib, dalil topish', icon: Box },
+  { id: 'leaderboard', group: 'Natija', label: 'Reyting', sublabel: 'Kim qanchalik to‘g‘ri bajardi', icon: Trophy },
+  { id: 'analytics', group: 'Natija', label: 'O‘qituvchi paneli', sublabel: 'Talabalar xatolari bir joyda', icon: BarChart3 },
+  { id: 'presentation', group: 'Natija', label: 'Qisqa taqdimot', sublabel: 'Raqamlar va namoyish', icon: Presentation },
 ];
+
+// Har bo'lim tepasida bir qatorli oddiy izoh: "bu yerda nima qilinadi"
+const VIEW_HINTS: Partial<Record<NavView, string>> = {
+  dashboard: 'Pastdagi uchta yo‘ldan birini tanlang. Qaysi biridan boshlasangiz ham bo‘ladi.',
+  investigation: 'Bitta ishni xabar kelgan paytdan sud qaroriga qadar 6 qadamda o‘tasiz. Har qadamda dastur xatoni darhol ko‘rsatadi.',
+  crime_scene_3d: 'Hodisa joyini kompyuterda aylanib chiqasiz va dalillarni topasiz. Sichqoncha bilan qarang, W A S D bilan yuring.',
+  leaderboard: 'Talabalar qanchalik to‘g‘ri va tez ishlagani bo‘yicha jadval. Ma’lumotlar namuna uchun.',
+  analytics: 'O‘qituvchi har bir talabaning qayerda xato qilganini ko‘radi va yangi vazifa qo‘shadi.',
+};
 
 export const Layout: React.FC<LayoutProps> = ({
   state,
@@ -122,7 +97,7 @@ export const Layout: React.FC<LayoutProps> = ({
   ];
 
   return (
-    <div className="min-h-screen flex flex-col text-slate-800 overflow-x-hidden bg-[#E3E7E5]">
+    <div className="simple-ui min-h-screen flex flex-col text-slate-800 overflow-x-hidden bg-[#E3E7E5]">
       {/* Calm Teal-Sage Top Accent Bar */}
       <div className="h-[2px] w-full bg-gradient-to-r from-teal-700 via-emerald-600 to-slate-500 shrink-0 no-print" />
 
@@ -151,7 +126,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   E-Poligon · HMQA
                 </div>
                 <div className="text-[10px] font-mono text-teal-800 hidden sm:block">
-                  Kiber-Kriminalistika Boshqaruv Markazi
+                  Tergovchi va prokurorlar uchun trenajyor
                 </div>
               </div>
             </button>
@@ -164,7 +139,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <Clock className={`w-4 h-4 shrink-0 ${timerColor}`} />
               <div className="leading-tight space-y-1">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-slate-600 whitespace-nowrap">Protsessual muddat</span>
+                  <span className="text-slate-600 whitespace-nowrap">Ish muddati</span>
                   <span className={`font-mono font-semibold tabular-nums whitespace-nowrap ${timerColor}`}>
                     {metrics.isOverdue
                       ? `+${Math.abs(metrics.hoursRemaining)} soat o‘tdi`
@@ -194,7 +169,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   {metrics.rankTitle}
                 </div>
                 <div className="text-slate-600 font-mono tabular-nums whitespace-nowrap">
-                  Ball: {metrics.totalScore} · Etika: {state.ethicsIndex}%
+                  Ballingiz: {metrics.totalScore}
                 </div>
               </div>
             </div>
@@ -213,8 +188,8 @@ export const Layout: React.FC<LayoutProps> = ({
               }`}
             >
               <Presentation className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Taqdimot Plansheti</span>
-              <span className="sm:hidden">Planshet</span>
+              <span className="hidden sm:inline">Qisqa taqdimot</span>
+              <span className="sm:hidden">Taqdimot</span>
             </button>
 
             {/* Reset Demo Button */}
@@ -229,21 +204,10 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        {/* Simulator status strip (training mode) */}
-        <div className="bg-[#E1E7E4] border-t border-[#C6D1CC] px-3 sm:px-4 lg:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-700">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {TELEMETRY_NODES.map((node) => (
-              <span key={node.label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="relative flex h-2 w-2 shrink-0">
-                                    <span className={`relative inline-flex rounded-full h-2 w-2 ${node.tone}`} />
-                </span>
-                <span>{node.label}</span>
-              </span>
-            ))}
-          </div>
-          <span className="text-teal-900 hidden xl:inline whitespace-nowrap font-semibold">
-            HMQA «Kiberxavfsizlikni huquqiy ta’minlash» · O‘quv simulyatori
-          </span>
+        {/* Bitta oddiy qator: bu o'quv trenajyori */}
+        <div className="bg-[#E1E7E4] border-t border-[#C6D1CC] px-3 sm:px-4 lg:px-6 py-1.5 text-[12px] text-slate-700 flex items-center gap-2">
+          <span className="inline-flex rounded-full h-2 w-2 bg-teal-600 shrink-0" />
+          <span>O‘quv trenajyori: barcha ishlar o‘ylab topilgan, haqiqiy odamlar va tizimlar ishlatilmaydi.</span>
         </div>
       </header>
 
@@ -265,7 +229,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   {state.studentName}
                 </div>
                 <div className="text-[11px] text-slate-600 font-mono tabular-nums truncate">
-                  {state.studentGroup} · {state.currentStep}/6-bosqich
+                  {state.studentGroup} · {state.currentStep}/6-qadam
                 </div>
               </div>
             </div>
@@ -273,10 +237,17 @@ export const Layout: React.FC<LayoutProps> = ({
 
           {/* Primary Navigation */}
           <nav className="flex-1 p-3 space-y-1" aria-label="Asosiy menyu">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               const isActive = state.activeView === item.id;
+              const showGroup = idx === 0 || NAV_ITEMS[idx - 1].group !== item.group;
               return (
+                <React.Fragment key={item.id}>
+                {showGroup && (
+                  <div className={`px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 ${idx === 0 ? 'pt-1' : 'pt-3'} pb-1`}>
+                    {item.group}
+                  </div>
+                )}
                 <button
                   key={item.id}
                   type="button"
@@ -310,6 +281,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   </div>
                   {isActive && <ChevronRight className="w-3.5 h-3.5 text-teal-100 shrink-0" />}
                 </button>
+                </React.Fragment>
               );
             })}
           </nav>
@@ -318,7 +290,7 @@ export const Layout: React.FC<LayoutProps> = ({
           <div className="p-4 border-t border-[#D0D9D5] bg-[#E4EAE7] text-xs space-y-3">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-slate-700">
-                <span>Protsessual aniqlik</span>
+                <span>To‘g‘ri bajarilgan</span>
                 <span className="font-mono font-semibold tabular-nums text-teal-800">
                   {metrics.proceduralAccuracy}%
                 </span>
@@ -332,8 +304,8 @@ export const Layout: React.FC<LayoutProps> = ({
             </div>
 
             <div className="flex items-center justify-between text-[11px] text-slate-600 font-mono tabular-nums pt-1 border-t border-[#CBD5D0]">
-              <span>Yakunlandi</span>
-              <span className="text-slate-900 font-semibold">{completedStepsCount} / 6 bosqich</span>
+              <span>Tugatilgan qadamlar</span>
+              <span className="text-slate-900 font-semibold">{completedStepsCount} / 6</span>
             </div>
             <div className="text-[11px] text-slate-600 leading-snug">
               Huquqni muhofaza qilish akademiyasi
@@ -350,7 +322,7 @@ export const Layout: React.FC<LayoutProps> = ({
             />
             <aside className="relative z-50 w-72 max-w-[85vw] bg-[#ECEFEB] text-slate-900 flex flex-col h-full border-r border-[#C6D1CC]">
               <div className="p-4 border-b border-[#D0D9D5] flex items-center justify-between bg-[#E4EAE7]">
-                <span className="font-semibold text-sm">Navigatsiya</span>
+                <span className="font-semibold text-sm">Menyu</span>
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
@@ -362,7 +334,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <div className="p-4 border-b border-[#D0D9D5] text-xs space-y-1 bg-[#E7ECEA]">
                 <div className="font-semibold text-amber-800">{metrics.rankTitle}</div>
                 <div className="font-mono text-slate-600 tabular-nums">
-                  Ball: {metrics.totalScore} · Qoldi: {metrics.hoursRemaining} soat
+                  Ballingiz: {metrics.totalScore} · Qoldi: {metrics.hoursRemaining} soat
                 </div>
               </div>
               <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
@@ -397,6 +369,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
         {/* Main Content Viewport */}
         <main
+          data-view={state.activeView}
           className={
             state.activeView === 'crime_scene_3d'
               ? 'flex-1 min-w-0 p-3 sm:p-4 lg:p-6 w-full'
@@ -405,6 +378,12 @@ export const Layout: React.FC<LayoutProps> = ({
                 : 'flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1320px] mx-auto w-full'
           }
         >
+          {VIEW_HINTS[state.activeView] && (
+            <div className="no-print mb-4 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/80 px-4 py-2.5 text-sm text-teal-950">
+              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-700 text-[11px] font-bold text-white">i</span>
+              <span>{VIEW_HINTS[state.activeView]}</span>
+            </div>
+          )}
           {children}
         </main>
       </div>
@@ -420,9 +399,7 @@ export const Layout: React.FC<LayoutProps> = ({
               Simulyatsiyani qayta boshlaysizmi?
             </h3>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Barcha saqlangan tergov bosqichlari, protsessual ballar, so‘roq tarixi va
-              vaqt ko‘rsatkichlari tozalanadi hamda kazus 102 xabaridan boshlab qayta
-              tiklanadi.
+              Barcha natijalar o‘chadi va ish eng boshidan boshlanadi.
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">
               <button

@@ -131,8 +131,10 @@ var i=0,ok=0,bad=0,risk=0,money=0,answered=false;
 var $=function(id){return document.getElementById(id)};
 function prog(){var p=$('prog');p.innerHTML='';S.forEach(function(_,k){var e=document.createElement('i');e.className=k<i?(hist[k]?'ok':'bad'):(k===i?'cur':'');p.appendChild(e)})}
 var hist=[];
+// To'g'ri javob har qadamda boshqa joyda turadi (test kabi ko'rinmasligi uchun)
+var ORDER=[[1,0,2],[1,2,0],[0,2,1],[1,0],[0,1],[1,0]];
 function show(){answered=false;var s=S[i];$('sn').textContent=(i+1)+'-qadam / '+S.length;$('sit').innerHTML=s.t+'<small>'+s.s+'</small>';
-  var o=$('opts');o.innerHTML='';var order=s.o.map(function(x,k){return k});
+  var o=$('opts');o.innerHTML='';var order=ORDER[i]||s.o.map(function(x,k){return k});
   order.forEach(function(k,n){var x=s.o[k];var b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+'ABC'[n]+'</b><span>'+x[0]+'</span>';b.onclick=function(){pick(b,x)};o.appendChild(b)});
   $('fb').className='fb';$('nextb').className='nextb';$('light').className='light';$('lt').textContent='Qaroringizni tanlang';prog()}
 function pick(btn,x){if(answered)return;answered=true;var good=x[1]===1;

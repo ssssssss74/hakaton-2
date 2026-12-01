@@ -148,12 +148,12 @@ export const CASE_02_KNIFE_NOTE = {
 };
 
 export const STEP_DEFINITIONS = [
-  { id: 1, shortLabel: '102 Xabari', fullTitle: '102 Xabari va Dastlabki qaror' },
-  { id: 2, shortLabel: 'Dalillar doskasi', fullTitle: 'Raqamli Dalillar va «Dalillar doskasi»' },
-  { id: 3, shortLabel: 'So‘rov va Qaror', fullTitle: 'Idoralararo so‘rovlar va Jinoyat ishi qo‘zg‘atish' },
-  { id: 4, shortLabel: 'AI-So‘roq', fullTitle: 'AI-So‘roq, «Svetofor» va Etika dilemmasi' },
-  { id: 5, shortLabel: 'Prokuror nazorati', fullTitle: 'Ayblov xulosasi va Prokuror nazorati' },
-  { id: 6, shortLabel: 'Virtual Sud', fullTitle: 'Virtual Sud Majlisi va «Xatolar xaritasi»' },
+  { id: 1, shortLabel: 'Xabar keldi', fullTitle: '102 Xabari va Dastlabki qaror' },
+  { id: 2, shortLabel: 'Dalil yig‘ish', fullTitle: 'Raqamli Dalillar va «Dalillar doskasi»' },
+  { id: 3, shortLabel: 'Ish ochish', fullTitle: 'Idoralararo so‘rovlar va Jinoyat ishi qo‘zg‘atish' },
+  { id: 4, shortLabel: 'So‘roq', fullTitle: 'AI-So‘roq, «Svetofor» va Etika dilemmasi' },
+  { id: 5, shortLabel: 'Prokuror tekshiradi', fullTitle: 'Ayblov xulosasi va Prokuror nazorati' },
+  { id: 6, shortLabel: 'Sud', fullTitle: 'Virtual Sud Majlisi va «Xatolar xaritasi»' },
 ];
 
 export const STEP1_OPTIONS = [
@@ -613,7 +613,8 @@ const GENERATED_SAMPLE: StudentLeaderboardEntry[] = Array.from({ length: 40 }, (
   const total = Math.round((pa + dc + es + cc) / 4 * 1.45 - 20);
   return {
     id: `ns-${i + 1}`,
-    name: `${SAMPLE_LAST[(i * 3) % SAMPLE_LAST.length]} ${SAMPLE_FIRST[(i * 7 + 3) % SAMPLE_FIRST.length]}`,
+    // ism va familiya jinsi mos: juft indeks — erkak, toq — ayol
+    name: `${SAMPLE_LAST[((i * 3) % 10) * 2 + (((i * 7 + 3) % SAMPLE_FIRST.length) % 2)]} ${SAMPLE_FIRST[(i * 7 + 3) % SAMPLE_FIRST.length]}`,
     group: SAMPLE_GROUPS[i % SAMPLE_GROUPS.length],
     rankTitle: sampleRank(total),
     proceduralAccuracy: pa,

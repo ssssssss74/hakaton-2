@@ -7,11 +7,16 @@ import React, { useState, useEffect } from 'react';
 import { Layout } from './components/Layout';
 import { DashboardView } from './components/DashboardView';
 import { InvestigationWorkspace } from './components/InvestigationWorkspace';
-import { LeaderboardView } from './components/LeaderboardView';
-import { InstructorAnalyticsView } from './components/InstructorAnalyticsView';
-import { PresentationTabletView } from './components/PresentationTabletView';
-import { ThreeDSceneViewer } from './components/ThreeDSceneViewer';
 import { PracticeView } from './components/practice/PracticeView';
+
+// Og'ir bo'limlar faqat ochilganda yuklanadi (sahifa tezroq ochiladi)
+const ThreeDSceneViewer = React.lazy(() => import('./components/ThreeDSceneViewer').then((m) => ({ default: m.ThreeDSceneViewer })));
+const LeaderboardView = React.lazy(() => import('./components/LeaderboardView').then((m) => ({ default: m.LeaderboardView })));
+const InstructorAnalyticsView = React.lazy(() => import('./components/InstructorAnalyticsView').then((m) => ({ default: m.InstructorAnalyticsView })));
+const PresentationTabletView = React.lazy(() => import('./components/PresentationTabletView').then((m) => ({ default: m.PresentationTabletView })));
+const ViewLoading = () => (
+  <div className="flex items-center justify-center py-24 text-slate-600 text-base">Yuklanmoqda…</div>
+);
 import {
   computeMetrics,
   formatSimTime,
@@ -539,6 +544,51 @@ export default function App() {
     }));
   };
 
+  // Talaba qadamdagi hujjatni o'zi yozib topshirganda: jurnalga yoziladi, qabul qilinsa qadam bajariladi
+  const handleDocumentSubmitted = (step: number, taskId: string, title: string, score: number, accepted: boolean) => {
+    const isProsecutorDoc = taskId === 'tg-5p-prokuror';
+    const labels = ['', 'Xabar keldi', 'Dalil yig‘ish', 'Ish ochish', 'So‘roq', 'Prokuror nazorati', 'Sud'];
+    const newEvent = {
+      id: `ev-${Date.now()}`,
+      step,
+      stepLabel: labels[step] || `${step}-qadam`,
+      timestampSim: formatSimTime(state.hoursUsed + 1),
+      title: accepted ? `Hujjat qabul qilindi: ${title}` : `Hujjat qaytarildi: ${title}`,
+      detail: accepted
+        ? `Talaba hujjatni o‘zi yozdi. Rekvizitlar: ${score}%.`
+        : `Rekvizitlar ${score}% — majburiy qismlar yetishmaydi, hujjat qayta ishlashga qaytarildi.`,
+      status: accepted ? ('green' as const) : ('red' as const),
+      jpkRef: 'Hujjat talablari',
+      scoreDelta: accepted ? 15 : -5,
+      hoursSpent: 1,
+    };
+    setState((prev) => {
+      const next: SimulationState = {
+        ...prev,
+        hoursUsed: prev.hoursUsed + 1,
+        timeline: [newEvent, ...prev.timeline],
+      };
+      if (!accepted) return next;
+      next.maxUnlockedStep = Math.max(prev.maxUnlockedStep, Math.min(6, step + 1));
+      if (step === 1) {
+        next.step1Completed = true;
+        next.step1ChoiceId = 'lawful_register';
+      }
+      if (step === 2) next.step2Completed = true;
+      if (step === 3) {
+        next.step3Completed = true;
+        next.decisionForm = { ...prev.decisionForm, audited: true, auditPassed: true, auditIssues: [] };
+      }
+      if (step === 4) next.step4Completed = true;
+      if (step === 5 && isProsecutorDoc) {
+        next.step5Completed = true;
+        next.prosecutorReview = { ...prev.prosecutorReview, submitted: true, status: 'approved', flags: [] };
+      }
+      if (step === 6) next.step6Completed = true;
+      return next;
+    });
+  };
+
   const handleCompleteStep4 = () => {
     setState((prev) => ({
       ...prev,
@@ -913,9 +963,11 @@ export default function App() {
           onSubmitCourtDefense={handleSubmitCourtDefense}
           onNavigate={handleNavigate}
           onSelectEngine={handleSetAiEngine}
+          onDocumentSubmitted={handleDocumentSubmitted}
         />
       )}
 
+      <React.Suspense fallback={<ViewLoading />}>
       {state.activeView === 'crime_scene_3d' && (
         <ThreeDSceneViewer
           fullViewport
@@ -950,6 +1002,7 @@ export default function App() {
           onActivateCase={handleActivateCase}
         />
       )}
+      </React.Suspense>
     </Layout>
   );
 }

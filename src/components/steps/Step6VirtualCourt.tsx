@@ -18,6 +18,7 @@ import { CASE_02_KNIFE_NOTE, PROSECUTOR_CHECKLIST, resolveActiveCaseMeta } from 
 import { playGavelSound } from '../../utils/audioEffects';
 import { VISUAL_ASSETS } from '../../assets/visuals';
 import { PrintableProtocolCertificate } from '../PrintableProtocolCertificate';
+import { VirtualCourtroom } from './VirtualCourtroom';
 
 interface Step6VirtualCourtProps {
   state: SimulationState;
@@ -27,9 +28,12 @@ interface Step6VirtualCourtProps {
   onStartCourtHearing: () => Promise<void>;
   onSubmitDefense: (defense: string) => Promise<void>;
   onNavigate: (view: NavView) => void;
+  /** Talaba shu qadamda O'ZI yozadigan hujjat(lar) */
+  documentSlot?: React.ReactNode;
 }
 
 export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
+  documentSlot,
   state,
   metrics,
   isLoadingChallenge,
@@ -102,6 +106,12 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Avval nutqni yozadi, so'ng virtual sud majlisi */}
+      {documentSlot}
+
+      {/* Virtual sud majlisi: talaba yozgan hujjatlar sudda dalil sifatida */}
+      <VirtualCourtroom state={state} />
+
       {/* Cinematic Virtual Courtroom Header Banner */}
       <section className="rounded-2xl overflow-hidden bg-[#102021] border border-teal-500/30 shadow-xl">
         <div className="relative bg-[#0D1A1B] text-slate-100 border-b border-teal-500/20 overflow-hidden">
@@ -132,7 +142,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                   6-bosqich · Virtual Sud Zali · O‘zR JPK 25, 95¹-moddalar
                 </div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-100 mt-0.5">
-                  Virtual Sud Majlisi — Prokuror, Sudya va Himoyachi Tortishuvi
+                  Sud majlisi: prokuror, sudya va advokat
                 </h2>
                 <p className="text-xs text-slate-200 mt-0.5 max-w-2xl">
                   3 tomonlama protsessual muhokama: Prokuror dalillar bazasi, Sudya isbotlanganlik darajasi va Himoyachining JPK 95¹ e’tirozi.
@@ -464,10 +474,10 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
       {/* Final 4 Scorecard Metrics */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Protsessual aniqlik', value: metrics.proceduralAccuracy, color: 'bg-[#1D4ED8]' },
-          { label: 'Muddatlarga rioya', value: metrics.deadlineCompliance, color: 'bg-[#059669]' },
-          { label: 'Dalillar mustahkamligi', value: metrics.evidenceStrength, color: 'bg-[#D97706]' },
-          { label: 'Sudga bexato o‘tish ulushi', value: metrics.cleanCourtRate, color: 'bg-[#0F172A]' },
+          { label: 'Qoidaga to‘g‘ri', value: metrics.proceduralAccuracy, color: 'bg-[#1D4ED8]' },
+          { label: 'Vaqtida bajarildi', value: metrics.deadlineCompliance, color: 'bg-[#059669]' },
+          { label: 'Dalillar kuchi', value: metrics.evidenceStrength, color: 'bg-[#D97706]' },
+          { label: 'Sudda qaytmaydi', value: metrics.cleanCourtRate, color: 'bg-[#0F172A]' },
         ].map((metric) => (
           <div key={metric.label} className="surface-card rounded-xl p-5 space-y-2.5">
             <div className="text-xs font-medium text-slate-600">{metric.label}</div>
@@ -489,7 +499,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h3 className="text-base font-bold text-[#0F172A]">
-              Qarorlar jurnali va «Xatolar xaritasi» — Xronologik tahlil
+              «Xatolar xaritasi»: qaysi qadamda nima bo‘ldi
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
               102 xabaridan sud majlisigacha qabul qilingan barcha qarorlar, vaqt va JPK moddalariga muvofiqlik xaritasi

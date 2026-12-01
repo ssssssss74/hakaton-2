@@ -410,13 +410,14 @@ body:hover #help{opacity:.6}
   function list(){return all.filter(function(s){return showReserve||!s.dataset.reserve})}
   function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')';fitFrame()}
   function steps(sl){return [].slice.call(sl.querySelectorAll('[data-step]'))}
-  function next(){var cur=list()[i];var hidden=steps(cur).filter(function(x){return !x.classList.contains('shown')});
-    if(hidden.length){var lo=Math.min.apply(null,hidden.map(function(x){return +x.dataset.step}));hidden.forEach(function(x){if(+x.dataset.step===lo)x.classList.add('shown')})}else go(i+1)}
-  function prev(){var cur=list()[i];var sh=steps(cur).filter(function(x){return x.classList.contains('shown')});
-    if(sh.length){var hi=Math.max.apply(null,sh.map(function(x){return +x.dataset.step}));sh.forEach(function(x){if(+x.dataset.step===hi)x.classList.remove('shown')})}else go(i-1,true)}
+  function next(){go(i+1)}
+  function prev(){go(i-1)}
   function go(n,showAll){var L=list();i=Math.max(0,Math.min(L.length-1,n));
-    steps(L[i]).forEach(function(x){x.classList.toggle('shown',!!showAll)});all.forEach(function(s){s.classList.remove('on')});
+    all.forEach(function(s){s.classList.remove('on');steps(s).forEach(function(x){x.classList.remove('shown');x.style.transitionDelay=''})});
     var cur=L[i];void cur.offsetWidth;cur.classList.add('on');
+    // hamma qism birdaniga, lekin ketma-ket animatsiya bilan chiqadi
+    var last=0;[].forEach.call(cur.querySelectorAll('.a'),function(a){var d=parseFloat(a.style.getPropertyValue('--d'))||0;if(d>last)last=d});
+    steps(cur).forEach(function(x){x.style.transitionDelay=(last+0.35+(+x.dataset.step-1)*0.3)+'s';x.classList.add('shown')});
     document.getElementById('bar').style.width=((i+1)/L.length*100)+'%';
     document.getElementById('num').textContent=(i+1)+' / '+L.length+(cur.dataset.reserve?' · zaxira':'');
     document.getElementById('nt').textContent=cur.dataset.note||'';

@@ -45,15 +45,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const kpiCards = [
     {
-      label: 'Protsessual aniqlik',
+      label: 'Qoidaga to‘g‘ri',
       value: `${metrics.proceduralAccuracy}%`,
       percent: metrics.proceduralAccuracy,
-      sub: 'JPK normalariga muvofiqlik',
+      sub: 'Qonun talabiga mos harakatlar',
       barColor: 'bg-[#1D4ED8]',
       textColor: 'text-[#0F172A]',
     },
     {
-      label: 'Muddatlarga rioya',
+      label: 'Vaqtida bajarildi',
       value: `${metrics.deadlineCompliance}%`,
       percent: metrics.deadlineCompliance,
       sub: `Sarflandi: ${state.hoursUsed} / ${state.totalHoursBudget} soat`,
@@ -61,7 +61,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       textColor: metrics.isOverdue ? 'text-[#DC2626]' : 'text-[#0F172A]',
     },
     {
-      label: 'Dalillar mustahkamligi',
+      label: 'Dalillar kuchi',
       value: `${metrics.evidenceStrength}%`,
       percent: metrics.evidenceStrength,
       sub: `Doskada: ${state.pinnedClueIds.length} ta dalil`,
@@ -69,10 +69,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       textColor: 'text-[#0F172A]',
     },
     {
-      label: 'Sudga bexato o‘tish ulushi',
+      label: 'Sudda qaytmaydi',
       value: `${metrics.cleanCourtRate}%`,
       percent: metrics.cleanCourtRate,
-      sub: `Halollik indeksi: ${state.ethicsIndex}%`,
+      sub: `Odob-axloq: ${state.ethicsIndex}%`,
       barColor: 'bg-[#0F172A]',
       textColor: 'text-[#1D4ED8]',
     },
@@ -116,28 +116,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
-              102 Navbatchilik qismi va Virtual Tergov Markazi
+              Tergovchi va prokurorlar uchun trenajyor
             </h1>
 
             <p className="text-sm text-slate-200/90 leading-relaxed max-w-xl">
-              102 tezkor xabaridan boshlab 3D hodisa joyini ko‘zdan kechirish, raqamli dalillar tahlili,
-              AI-so‘roq va virtual sud hukmigacha bo‘lgan yaxlit jinoyat-protsessual poligon.
+              Talaba bitta ishni boshidan oxirigacha o‘zi yuritadi: xabar qabul qiladi, dalil yig‘adi,
+              so‘roq qiladi va sudda natijasini ko‘radi. Xato qilsa, dastur darhol aytadi.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onStartInvestigation(state.currentStep)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-sm"
-            >
-              <span>
-                {completedSteps === 0
-                  ? 'Tergov ishini boshlash'
-                  : `${state.currentStep}-bosqichdan davom ettirish`}
-              </span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
-            </button>
 
             <button
               type="button"
@@ -145,12 +133,75 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-amber-200 bg-slate-900/80 hover:bg-slate-800 border border-amber-400/40 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer backdrop-blur-xs"
             >
               <Presentation className="w-4 h-4 shrink-0" />
-              <span>Taqdimot Plansheti</span>
+              <span>Qisqa taqdimot</span>
             </button>
           </div>
         </div>
       </section>
 
+      {/* Uchta asosiy yo'l: kirgan odam darhol nima qilishni ko'radi */}
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold text-slate-900">Nimadan boshlaysiz?</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              n: '1',
+              title: 'Virtual amaliyot',
+              text: 'Prokuror yordamchisi yoki tergovchi sifatida haqiqiy hujjatlarni o‘zingiz yozasiz. Dastur kamchilikni ko‘rsatadi.',
+              btn: 'Amaliyotni boshlash',
+              img: VISUAL_ASSETS.prosecutorDesk,
+              go: () => onNavigate('practice'),
+              accent: 'bg-amber-500 hover:bg-amber-600 text-slate-950',
+            },
+            {
+              n: '2',
+              title: 'Ish: xabardan sudgacha',
+              text: 'Bitta jinoyat ishini 6 qadamda yuritasiz: xabar, dalil, ish ochish, so‘roq, prokuror, sud.',
+              btn: completedSteps === 0 ? 'Ishni boshlash' : `${state.currentStep}-qadamdan davom etish`,
+              img: VISUAL_ASSETS.dispatch102,
+              go: () => onStartInvestigation(state.currentStep),
+              accent: 'bg-[#0F766E] hover:bg-[#115E59] text-white',
+            },
+            {
+              n: '3',
+              title: '3D hodisa joyi',
+              text: 'Hodisa joyini kompyuterda aylanib chiqasiz va dalillarni o‘zingiz topasiz.',
+              btn: '3D joyga kirish',
+              img: VISUAL_ASSETS.crimeSceneLab,
+              go: () => onNavigate('crime_scene_3d'),
+              accent: 'bg-slate-900 hover:bg-slate-800 text-white',
+            },
+          ].map((c) => (
+            <button
+              key={c.n}
+              type="button"
+              onClick={c.go}
+              className="group text-left rounded-2xl overflow-hidden bg-white border border-[#C6D1CC] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col"
+            >
+              <div className="relative h-36 overflow-hidden bg-slate-800">
+                <img src={c.img} alt="" className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" />
+                <span className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white text-slate-900 font-bold text-lg flex items-center justify-center shadow">{c.n}</span>
+              </div>
+              <div className="p-5 flex flex-col gap-3 flex-1">
+                <div className="text-lg font-bold text-slate-900">{c.title}</div>
+                <p className="text-[15px] leading-relaxed text-slate-600 flex-1">{c.text}</p>
+                <span className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-[15px] ${c.accent}`}>
+                  {c.btn} <ArrowRight className="w-4 h-4" />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Qolgan tafsilotlar yig'ilgan */}
+      <details className="group rounded-2xl border border-[#C6D1CC] bg-[#EEF1EF]">
+        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-slate-800 flex items-center justify-between">
+          <span>Batafsil: joriy ish, ko‘rsatkichlar va boshqa kazuslar</span>
+          <span className="text-sm font-normal text-teal-800 group-open:hidden">Ochish ▾</span>
+          <span className="text-sm font-normal text-teal-800 hidden group-open:inline">Yopish ▴</span>
+        </summary>
+        <div className="space-y-7 p-4 pt-0">
       {/* Virtual amaliyot: prokuror yordamchisi → tergovchi */}
       <section className="relative rounded-2xl overflow-hidden border border-[#1C4742] bg-[#0B2021] text-white shadow-md">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_right,rgba(245,158,11,0.16),transparent_55%)]" />
@@ -311,7 +362,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Tergov bosqichlari xaritasi (102 dan Sudgacha)
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Barcha 6 bosqich erkin ko‘rish va taqdimot uchun ochiq
+                Hamma 6 qadam ochiq
               </p>
             </div>
             <span className="text-xs font-mono font-semibold tabular-nums text-[#1D4ED8]">
@@ -449,6 +500,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </section>
       </div>
+        </div>
+      </details>
     </div>
   );
 };

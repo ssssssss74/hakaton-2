@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReviewResult } from '../../utils/practiceEngine';
 import { PRACTICE_CASE } from '../../data/practiceData';
 
@@ -49,9 +49,30 @@ export function usePracticeStore() {
     return () => window.removeEventListener('epoligon-practice-reset', onReset);
   }, []);
 
+  // Bir sahifada bir nechta joy (masalan, tergov qadami va virtual sud) bir xil saqlamani ishlatadi:
+  // biri yozsa, qolganlari yangilanadi.
+  const fromSync = useRef(false);
   useEffect(() => {
+    const onSync = () => {
+      const next = load();
+      setStore((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
+        fromSync.current = true;
+        return next;
+      });
+    };
+    window.addEventListener('epoligon-practice-sync', onSync);
+    return () => window.removeEventListener('epoligon-practice-sync', onSync);
+  }, []);
+
+  useEffect(() => {
+    if (fromSync.current) {
+      fromSync.current = false;
+      return;
+    }
     try {
       window.localStorage.setItem(KEY, JSON.stringify(store));
+      window.dispatchEvent(new Event('epoligon-practice-sync'));
     } catch {
       /* xotira to‘lgan yoki taqiqlangan — ishlashda davom etamiz */
     }

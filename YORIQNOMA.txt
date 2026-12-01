@@ -1,0 +1,33 @@
+E-POLIGON — ISHGA TUSHIRISH YO'RIQNOMASI
+=========================================
+
+1-MARTA (yangi kompyuterda)
+  1. Node.js o'rnating: https://nodejs.org  (LTS versiya, "Next" bosib o'rnatish)
+  2. Zipni ish stoliga oching (o'ng tugma -> "Извлечь все" / "Extract all").
+  3. Ochilgan papkadagi ISHGA-TUSHIRISH faylini ikki marta bosing.
+     Birinchi marta 2-5 daqiqa kutasiz (kutubxonalar yuklanadi, internet kerak).
+
+HAR SAFAR
+  1. ISHGA-TUSHIRISH ni ikki marta bosing.
+  2. Qora oynada "server running on ... 3000" chiqishini kuting.
+     Bu oynani YOPMANG — u yopilsa sayt ham to'xtaydi.
+  3. Chrome o'zi ochiladi. Ochilmasa, manzilni o'zingiz yozing.
+
+MANZILLAR (Chrome'da)
+  Taqdimot (slaydlar):  http://localhost:3000/taqdimot/
+  Platforma:            http://localhost:3000
+
+TAQDIMOT TUGMALARI
+  -> / <-   keyingi / oldingi slayd
+  F         to'liq ekran
+  N         nutq matni va taymer
+  Z         zaxira slayd
+  Esc       platforma oynasini yopish
+
+MUAMMO BO'LSA
+  - Eski versiya ko'rinsa:     Ctrl+Shift+R (kerak bo'lsa 2 marta)
+  - Qora oyna darhol yopilsa:  Node.js o'rnatilmagan — 1-bandni bajaring
+  - "Sahifa ochilmaydi":        qora oyna yopilgan — ISHGA-TUSHIRISH ni qayta bosing
+  - Boshqa eski qora oyna ochiq bo'lsa, avval uni yoping.
+
+DIQQAT: hakamlarga Netlify saytini (tergovlabai.netlify.app) ochmang — u eski versiya.

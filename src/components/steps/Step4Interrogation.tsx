@@ -35,9 +35,12 @@ interface Step4InterrogationProps {
   onAnswerEthics: (choiceId: string) => void;
   onCompleteStep4: () => void;
   onNextStep: () => void;
+  /** Talaba shu qadamda O'ZI yozadigan hujjat(lar) */
+  documentSlot?: React.ReactNode;
 }
 
 export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
+  documentSlot,
   state,
   isSending,
   onSendQuestion,
@@ -49,7 +52,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
   const [inputText, setInputText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
-  const [isAudioEnabled, setIsAudioEnabled] = useState(true);
+  const [isAudioEnabled, setIsAudioEnabled] = useState(false);
   const [showVoiceInfo, setShowVoiceInfo] = useState(false);
   const [activeSpeakingId, setActiveSpeakingId] = useState<string | null>(null);
   const [demoSampleIdx, setDemoSampleIdx] = useState(0);
@@ -710,7 +713,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
           <div className="surface-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <ShieldAlert className="w-4 h-4 text-teal-800" />
-              <span>«Svetofor» real-vaqt indikatori</span>
+              <span>«Svetofor»: savolingiz qanday?</span>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
@@ -731,7 +734,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
               </div>
               <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
                 <div className="font-semibold text-red-900">
-                  Qizil — JPK xavfi! (-10 ball)
+                  Qizil — qonun buzilishi (-10 ball)
                 </div>
                 <div className="text-red-800 mt-0.5">
                   Bosim, tahdid, yo‘naltiruvchi yoki himoya huquqini buzuvchi savol.
@@ -745,7 +748,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
                 <Scale className="w-4 h-4 text-[#D97706]" />
-                <span>Etika dilemmasi (PF-257)</span>
+                <span>Odob-axloq sinovi</span>
               </div>
               <span className="font-mono text-xs font-semibold tabular-nums text-slate-700">
                 Indeks: {state.ethicsIndex}%
@@ -797,7 +800,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>PF-257 Etika qarori:</span>
+                <span>Odob-axloq sinovi:</span>
                 <span className="font-semibold">
                   {state.ethicsState.answered ? 'Bajarildi' : 'Kutilmoqda'}
                 </span>
@@ -833,6 +836,9 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
           </div>
         </div>
       </div>
+
+      {/* So'roq tugagach — bayonnomani talaba o'zi yozadi */}
+      {documentSlot}
 
       {/* PF-257 Ethical Dilemma Modal */}
       <AnimatePresence>

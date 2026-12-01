@@ -24,11 +24,14 @@ interface Step1DispatchProps {
   state: SimulationState;
   onSelectDecision: (optionId: string) => void;
   onNextStep: () => void;
+  /** Talaba shu qadamda O'ZI yozadigan hujjat(lar) */
+  documentSlot?: React.ReactNode;
 }
 
 const WAVE_BARS = [24, 52, 78, 42, 92, 65, 35, 84, 58, 96, 48, 72, 38, 86, 62, 44, 74, 30];
 
 export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
+  documentSlot,
   state,
   onSelectDecision,
   onNextStep,
@@ -240,153 +243,8 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
         </div>
       </motion.section>
 
-      {/* =================================================================== */}
-      {/* VISUAL TACTICAL DECISION CARDS                                      */}
-      {/* =================================================================== */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.32, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-        className="surface-card rounded-2xl p-6 space-y-4"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#CFD8D4]">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Tezkor protsessual harakatni tanlang
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Qaroringiz 72 soatlik taymerga va «Xato narxi» jurnaliga darhol ta’sir qiladi.
-            </p>
-          </div>
-          <span className="font-mono text-[11px] font-semibold text-teal-900 bg-[#DCE7E3] border border-[#B2C7C0] px-2.5 py-1 rounded-lg">
-            JPK 322 · 329-modda
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {STEP1_OPTIONS.map((opt, idx) => {
-            const isSelected = state.step1ChoiceId === opt.id;
-            const disabled = state.step1Completed;
-            const Icon =
-              opt.status === 'green'
-                ? ShieldCheck
-                : opt.status === 'yellow'
-                  ? FileWarning
-                  : Ban;
-
-            return (
-              <motion.button
-                key={opt.id}
-                type="button"
-                disabled={disabled}
-                onClick={() => onSelectDecision(opt.id)}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.24,
-                  delay: 0.05 + idx * 0.05,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                whileHover={disabled ? undefined : { y: -3 }}
-                whileTap={disabled ? undefined : { scale: 0.985 }}
-                className={`text-left p-5 rounded-xl border flex flex-col justify-between gap-4 transition-colors ${
-                  isSelected
-                    ? opt.status === 'green'
-                      ? 'bg-[#DDF0E8] border-teal-600 shadow-sm'
-                      : opt.status === 'yellow'
-                        ? 'bg-amber-50/95 border-amber-500 shadow-sm'
-                        : 'bg-red-50/95 border-red-400 shadow-sm'
-                    : disabled
-                      ? 'bg-[#E9EEEC] border-[#CDD7D2] opacity-55 cursor-not-allowed'
-                      : 'bg-[#F5F7F6] border-[#C6D1CC] hover:border-[#0F766E] hover:bg-[#E7F0EC] cursor-pointer'
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
-                        isSelected && opt.status === 'green'
-                          ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                          : isSelected && opt.status === 'yellow'
-                            ? 'bg-amber-500 text-white border-amber-500'
-                            : isSelected && opt.status === 'red'
-                              ? 'bg-red-600 text-white border-red-600'
-                              : 'bg-[#E5ECE9] text-teal-900 border-[#C0CFC9]'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold tabular-nums text-slate-600">
-                      <Clock className="w-3.5 h-3.5 text-teal-700" />
-                      <span>{opt.hoursSpent} soat</span>
-                    </span>
-                  </div>
-
-                  <div className="text-sm font-bold text-slate-900 leading-snug">{opt.title}</div>
-                  <p className="text-xs text-slate-600 leading-relaxed">{opt.description}</p>
-                </div>
-
-                <div className="pt-2 border-t border-[#CFD8D4] flex items-center justify-between text-[11px] font-semibold text-teal-800">
-                  <span>{isSelected ? 'Tanlangan qaror' : 'Qarorni qabul qilish'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-
-        {/* Immediate Feedback Panel */}
-        <AnimatePresence>
-          {chosenOption && (
-            <motion.div
-              key={chosenOption.id}
-              initial={{ opacity: 0, y: 10, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className={`mt-4 p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                chosenOption.status === 'green'
-                  ? 'bg-[#DCF0E7] border-teal-500/60 text-teal-950'
-                  : chosenOption.status === 'yellow'
-                    ? 'bg-amber-50/90 border-amber-300 text-amber-950'
-                    : 'bg-red-50/90 border-red-300 text-red-950'
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                {chosenOption.status === 'green' && (
-                  <CheckCircle2 className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
-                )}
-                {chosenOption.status === 'yellow' && (
-                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                )}
-                {chosenOption.status === 'red' && (
-                  <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                )}
-                <div className="space-y-1">
-                  <div className="text-sm font-semibold">
-                    {chosenOption.jpkRef} ·{' '}
-                    {chosenOption.scoreDelta >= 0
-                      ? `+${chosenOption.scoreDelta} ball`
-                      : `${chosenOption.scoreDelta} ball`}
-                  </div>
-                  <p className="text-xs leading-relaxed opacity-90">{chosenOption.feedback}</p>
-                </div>
-              </div>
-
-              <motion.button
-                whileHover={{ x: 2 }}
-                whileTap={{ scale: 0.97 }}
-                type="button"
-                onClick={onNextStep}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
-              >
-                <span>2-bosqich: 3D Joy va Dalillar</span>
-                <ArrowRight className="w-4 h-4" />
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+      {/* Talaba qaror variantini tanlamaydi — raportni o'zi yozadi */}
+      {documentSlot}
     </div>
   );
 };

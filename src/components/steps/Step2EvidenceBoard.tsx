@@ -18,7 +18,7 @@ import {
 } from '../../data/caseData';
 import { SimulationState } from '../../types/simulation';
 import { computeSha256 } from '../../utils/audioEffects';
-import { ThreeDSceneViewer } from '../ThreeDSceneViewer';
+const ThreeDSceneViewer = React.lazy(() => import('../ThreeDSceneViewer').then((m) => ({ default: m.ThreeDSceneViewer })));
 import { CyberTraceGraph } from '../CyberTraceGraph';
 import { DigitalCustodyPassport } from '../DigitalCustodyPassport';
 import { FORENSIC_EVIDENCE_CATALOG, SMART_LOCK_PASSPORT } from '../../scene/evidenceCatalog';
@@ -29,11 +29,14 @@ interface Step2EvidenceBoardProps {
   onCompleteStep2: () => void;
   onSolveDfir: (caseId: 'case1' | 'case2', artifact: string) => void;
   onNextStep: () => void;
+  /** Talaba shu qadamda O'ZI yozadigan hujjat(lar) */
+  documentSlot?: React.ReactNode;
 }
 
 type EvidenceTab = 'bank' | 'chat' | 'billing' | 'passports';
 
 export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
+  documentSlot,
   state,
   onToggleClue,
   onCompleteStep2,
@@ -67,14 +70,23 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
 
   return (
     <div className="space-y-6">
+      <React.Suspense fallback={<div className="surface-card rounded-2xl h-[420px] flex items-center justify-center text-slate-600">3D sahna yuklanmoqda…</div>}>
       <ThreeDSceneViewer
         pinnedClues={state.pinnedClueIds}
         onTogglePinClue={onToggleClue}
         chainBroken={chainBroken}
         investigatorName={state.studentName}
       />
+      </React.Suspense>
 
-      {/* Interactive Kiber-izlar Xaritasi + Mini-DFIR */}
+      {/* Murakkab qism: yig'ib qo'yilgan, xohlagan odam ochib ko'radi */}
+      <details className="surface-card rounded-2xl group">
+        <summary className="cursor-pointer select-none px-6 py-4 text-base font-semibold text-slate-800 flex items-center justify-between">
+          <span>Qo‘shimcha: pul va xabarlar izini kuzatish (murakkab daraja)</span>
+          <span className="text-sm font-normal text-teal-800 group-open:hidden">Ochish ▾</span>
+          <span className="text-sm font-normal text-teal-800 hidden group-open:inline">Yopish ▴</span>
+        </summary>
+        <div className="p-3 pt-0">
       <CyberTraceGraph
         activeCaseId={
           state.activeCaseId === 'CASE-02-KNIFE-NOTE' ||
@@ -88,6 +100,8 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
         investigatorName={state.studentName}
         onSolveDfir={onSolveDfir}
       />
+        </div>
+      </details>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left: Interactive Digital Evidence Viewer */}
@@ -364,7 +378,7 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E5ECE9] hover:bg-[#D7E4DF] text-slate-800 font-mono transition-colors cursor-pointer"
                       >
                         <Shield className="w-3 h-3 text-teal-800" />
-                        <span>{isVerifying ? 'Hash hisoblanmoqda...' : 'SHA-256 butunlikni tekshirish'}</span>
+                        <span>{isVerifying ? 'Tekshirilmoqda...' : 'Dalil o‘zgarmaganini tekshirish'}</span>
                       </button>
                     ) : (
                       <div className="flex flex-col gap-0.5 w-full">
@@ -463,7 +477,7 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
                       : 'bg-[#DCE3E0] text-slate-500 cursor-not-allowed'
                   }`}
                 >
-                  Dalillar doskasini rasmiylashtirish (JPK 81-modda)
+                  Tanlangan dalillarni saqlash va davom etish
                 </motion.button>
               ) : (
                 <motion.button
@@ -481,6 +495,8 @@ export const Step2EvidenceBoard: React.FC<Step2EvidenceBoardProps> = ({
           </div>
         </div>
       </div>
+      {/* Dalillarni ishga qo'shish qarorini talaba o'zi yozadi */}
+      {documentSlot}
     </div>
   );
 };

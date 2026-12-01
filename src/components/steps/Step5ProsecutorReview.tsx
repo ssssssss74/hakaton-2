@@ -25,9 +25,12 @@ interface Step5ProsecutorReviewProps {
   onRemediateIssues: () => void;
   onProceedWithRisk: () => void;
   onNextStep: () => void;
+  /** Talaba shu qadamda O'ZI yozadigan hujjat(lar) */
+  documentSlot?: React.ReactNode;
 }
 
 export const Step5ProsecutorReview: React.FC<Step5ProsecutorReviewProps> = ({
+  documentSlot,
   state,
   metrics,
   onToggleChecklist,
@@ -87,14 +90,14 @@ export const Step5ProsecutorReview: React.FC<Step5ProsecutorReviewProps> = ({
               <span>5-BOSQICH · VIRTUAL PROKUROR NAZORATI (JPK 379–384-M)</span>
             </div>
             <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-white leading-tight">
-              Ayblov xulosasi auditi va Sudga ruxsat muhrini olish
+              Prokuror ayblov xulosasini tekshiradi
             </h2>
             <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-teal-100">
               <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35">
                 Dalillar: {totalEvidenceCount} ta biriktirilgan
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35">
-                Chek-list: {prosecutorReview.checklist.length}/{activeChecklist.length}
+                Hujjatlar: ayblov xulosasi + prokuror qarori
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35">
                 Qolgan muddat: {metrics.hoursRemaining} soat
@@ -170,258 +173,8 @@ export const Step5ProsecutorReview: React.FC<Step5ProsecutorReviewProps> = ({
         </div>
       </motion.section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Indictment Summary & Checklist */}
-        <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-5">
-          <div className="pb-3 border-b border-slate-100">
-            <h2 className="text-lg font-bold text-[#0F172A]">
-              5-bosqich: Ayblov xulosasi loyihasi
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              To‘plangan dalillar va protsessual talablarni tasdiqlab, jinoyat ishini Virtual Prokuror nazoratiga yuboring.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-600">
-              Ayblov xulosasiga kiritilgan dalillar ({pinnedEvidence.length + pinned3DEvidence.length} ta)
-            </div>
-            {pinnedEvidence.length + pinned3DEvidence.length === 0 ? (
-              <div className="text-xs text-[#EF4444] bg-red-50 border border-red-200 rounded-lg p-3">
-                Dalillar doskasida birorta dalil mahkamlanmagan!
-              </div>
-            ) : (
-              <ul className="space-y-2">
-                {pinnedEvidence.map((ev) => (
-                  <li
-                    key={ev.id}
-                    className="text-xs p-3 rounded-lg bg-slate-50 border border-slate-200"
-                  >
-                    <div className="font-semibold text-[#0F172A]">{ev.title}</div>
-                    <div className="text-slate-500 mt-0.5">
-                      {ev.sourceLabel} · {ev.jpkNote}
-                    </div>
-                  </li>
-                ))}
-                {pinned3DEvidence.map((ev) => (
-                  <li
-                    key={ev.id}
-                    className="text-xs p-3 rounded-lg bg-amber-50/70 border border-amber-200"
-                  >
-                    <div className="font-semibold text-[#0F172A]">
-                      3D Dalil: {ev.title} ({ev.expertiseReport?.reportNumber ?? ev.id})
-                    </div>
-                    <div className="text-slate-600 mt-0.5">
-                      {ev.category} · {ev.jpkRef}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="space-y-2.5">
-            <div className="text-xs font-semibold text-slate-600">
-              {isKnifeNoteCase
-                ? 'Prokuror nazorati ro‘yxati — CASE-02-KNIFE-NOTE (JPK 95¹, 137, 172, 184, 203–204², 384)'
-                : 'Ayblov xulosasini tasdiqlash nazorat ro‘yxati (JPK 379-modda)'}
-            </div>
-            {activeChecklist.map((item) => {
-              const checked = prosecutorReview.checklist.includes(item.id);
-              return (
-                    <label
-                      key={item.id}
-                      className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[#C6D1CC] bg-[#F5F7F6] hover:bg-[#EAF1EE] text-xs text-slate-800 cursor-pointer transition-colors"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={prosecutorReview.submitted}
-                        onChange={() => onToggleChecklist(item.id)}
-                        className="mt-0.5 rounded border-slate-300 text-[#0F766E] focus:ring-[#0F766E]"
-                      />
-                      <span>{item.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-
-              {!prosecutorReview.submitted && (
-                <motion.button
-                  whileTap={allChecked ? { scale: 0.98 } : undefined}
-                  type="button"
-                  disabled={!allChecked}
-                  onClick={onSubmitToProsecutor}
-                  className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors ${
-                    allChecked
-                      ? 'bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer shadow-xs'
-                      : 'bg-[#DCE3E0] text-slate-500 cursor-not-allowed'
-                  }`}
-                >
-                  <FileSignature className="w-4 h-4" />
-                  <span>Virtual Prokurorga yuborish (JPK 381-modda)</span>
-                </motion.button>
-              )}
-            </div>
-
-            {/* Right: Virtual Prosecutor Audit Output */}
-            <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-5">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#CFD8D4]">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-teal-800" />
-                  <h3 className="text-base font-bold text-slate-900">
-                    Virtual Prokuror nazorati xulosasi
-                  </h3>
-                </div>
-                <span className="text-xs font-mono tabular-nums text-slate-600">
-                  1–4 bosqichlar auditi
-                </span>
-              </div>
-
-          {!prosecutorReview.submitted ? (
-            <div className="py-10 text-center space-y-2 text-slate-500">
-              <p className="text-sm font-medium text-slate-700">
-                Prokuror tekshiruvi hali boshlanmagan
-              </p>
-              <p className="text-xs max-w-sm mx-auto leading-relaxed">
-                Chap tomondagi nazorat ro‘yxatini tasdiqlab ishni yuborganingizda, Virtual
-                Prokuror 1–4-bosqichlardagi barcha harakatlaringizni JPK mezonlari bo‘yicha
-                audit qiladi.
-              </p>
-            </div>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-4"
-            >
-              {/* Verdict Header */}
-              <div
-                className={`p-4 rounded-xl border flex items-start gap-3 ${
-                  prosecutorReview.status === 'approved'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : prosecutorReview.status === 'warning'
-                      ? 'bg-amber-50 border-amber-200 text-amber-950'
-                      : 'bg-red-50 border-red-200 text-red-950'
-                }`}
-              >
-                {prosecutorReview.status === 'approved' && (
-                  <CheckCircle2 className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
-                )}
-                {prosecutorReview.status === 'warning' && (
-                  <AlertTriangle className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
-                )}
-                {prosecutorReview.status === 'rejected' && (
-                  <XCircle className="w-5 h-5 text-[#EF4444] shrink-0 mt-0.5" />
-                )}
-                <div className="space-y-1 text-xs">
-                  <div className="text-sm font-bold">
-                    {prosecutorReview.status === 'approved'
-                      ? "Ayblov xulosasi Prokuror tomonidan tasdiqlandi!"
-                      : prosecutorReview.status === 'warning'
-                        ? "Shartli e'tirozlar bilan qayd etildi"
-                        : "Jiddiy protsessual kamchiliklar aniqlandi («Xato narxi»)"}
-                  </div>
-                  <p className="leading-relaxed opacity-90">
-                    {prosecutorReview.status === 'approved'
-                      ? "Barcha bosqichlarda JPK talablari, muddatlar va dalillar zanjiri to‘liq ta’minlangan. Ishni sudga yuborishga ruxsat berildi."
-                      : "Quyidagi kamchiliklar sud majlisida himoyachi tomonidan e'tiroz sifatida ko'tarilishi mumkin. Ularni qo'shimcha tergov harakati (+4 soat) bilan tuzatishingiz yoki tavakkal bilan sudga chiqishingiz mumkin."}
-                  </p>
-                </div>
-              </div>
-
-              {/* Flagged Mistakes List */}
-              {prosecutorReview.flags.length > 0 && (
-                <div className="space-y-2.5">
-                  <div className="text-xs font-semibold text-slate-700">
-                    Aniqlangan protsessual xatolar ({prosecutorReview.flags.length} ta):
-                  </div>
-                  {prosecutorReview.flags.map((flag) => (
-                    <div
-                      key={flag.id}
-                      className={`p-3.5 rounded-lg border text-xs space-y-1 ${
-                        flag.severity === 'red'
-                          ? 'bg-red-50/70 border-red-200 text-red-950'
-                          : 'bg-amber-50/70 border-amber-200 text-amber-950'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span>{flag.title}</span>
-                        <span className="font-mono text-[11px] shrink-0">{flag.jpkRef}</span>
-                      </div>
-                      <p className="opacity-90 leading-relaxed">{flag.explanation}</p>
-                      <div className="font-mono text-[11px] font-semibold">
-                        Xato narxi: {flag.penaltyText}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Actions after Prosecutor Audit */}
-              {prosecutorReview.flags.length > 0 &&
-              !prosecutorReview.remediated &&
-              !prosecutorReview.proceededWithRisk ? (
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    type="button"
-                    onClick={onRemediateIssues}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#134E4A] hover:bg-[#0F3F3C] rounded-xl cursor-pointer shadow-xs"
-                  >
-                    <Wrench className="w-4 h-4" />
-                    <span>Kamchiliklarni tuzatish (+4 soat)</span>
-                  </motion.button>
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    type="button"
-                    onClick={onProceedWithRisk}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-red-700 bg-[#F5F7F6] border border-red-300 hover:bg-red-50 rounded-xl cursor-pointer"
-                  >
-                    <span>Tavakkal bilan sudga yuborish</span>
-                  </motion.button>
-                </div>
-              ) : (
-                <div className="pt-2 space-y-3">
-                  {prosecutorReview.remediated && (
-                    <div className="text-xs text-teal-900 bg-[#DCF0E7] border border-teal-500/50 rounded-xl p-3">
-                      Qo‘shimcha protsessual bayonnoma tuzildi (+4 soat). Kamchiliklar qisman bartaraf etilib, ish sudga yo‘naltirildi.
-                    </div>
-                  )}
-
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    type="button"
-                    onClick={() => setShowDocModal(true)}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-slate-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl transition-colors cursor-pointer"
-                  >
-                    <FileText className="w-4 h-4 text-amber-700" />
-                    <span>Rasmiy Ayblov xulosasi blankasi (Gerbli PDF)</span>
-                  </motion.button>
-
-                  <motion.button
-                    whileHover={{ x: 2 }}
-                    whileTap={{ scale: 0.98 }}
-                    type="button"
-                    onClick={onNextStep}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl cursor-pointer shadow-xs"
-                  >
-                    <span>6-bosqich: Virtual Sud Majlisi</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </motion.button>
-                </div>
-              )}
-
-              {/* Mini Summary Metrics */}
-              <div className="pt-3 border-t border-[#CFD8D4] flex items-center justify-between text-xs text-slate-600 font-mono tabular-nums">
-                <span>Qolgan muddat: {metrics.hoursRemaining} soat</span>
-                <span>Joriy ball: {metrics.totalScore}</span>
-              </div>
-            </motion.div>
-          )}
-        </div>
-      </div>
+      {/* Ro'yxatga belgi qo'yish o'rniga: tergovchi ayblov xulosasini yozadi, prokuror uni tekshirib qaror yozadi */}
+      {documentSlot}
 
       {/* Official Indictment Document Modal */}
       {showDocModal && (

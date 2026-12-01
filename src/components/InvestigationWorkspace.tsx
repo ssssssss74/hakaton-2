@@ -8,6 +8,7 @@ import { Step3RequestsAndDecision } from './steps/Step3RequestsAndDecision';
 import { Step4Interrogation } from './steps/Step4Interrogation';
 import { Step5ProsecutorReview } from './steps/Step5ProsecutorReview';
 import { Step6VirtualCourt } from './steps/Step6VirtualCourt';
+import { StepDocument } from './steps/StepDocument';
 import {
   Scale,
   Check,
@@ -55,6 +56,7 @@ interface InvestigationWorkspaceProps {
   onSubmitCourtDefense: (defense: string) => Promise<void>;
   onNavigate: (view: NavView) => void;
   onSelectEngine: (engine: 'gemini' | 'claude') => void;
+  onDocumentSubmitted?: (step: number, taskId: string, title: string, score: number, accepted: boolean) => void;
 }
 
 const STEP_ICONS: Record<number, React.ComponentType<{ className?: string }>> = {
@@ -84,6 +86,41 @@ const STEP_TRANSITION_VARIANTS = {
   }),
 };
 
+
+// Har qadam uchun oddiy yo'riqnoma: "nima qilish kerak" va "ko'p uchraydigan xato"
+const STEP_GUIDE: Record<number, { title: string; todo: string[]; mistake: string }> = {
+  1: {
+    title: 'Xabar keldi',
+    todo: ['Fuqaroning 102 ga qilgan murojaatini eshiting va o‘qing.', 'Pastdagi ish stolida boshliqqa raport yozing: kim, qachon, qanday zarar ko‘rdi, xabar ro‘yxatga olindi.', '“Topshirish” — dastur nima yetishmasligini aytadi.'],
+    mistake: 'Xabarni rasman ro‘yxatga olmasdan, “norasmiy” ish boshlash.',
+  },
+  2: {
+    title: 'Dalil yig‘ish',
+    todo: ['3D xonada sariq belgili dalillarni toping, bank va telefon ma’lumotlarini o‘rganing.', 'Ishga aloqador 3 ta asosiy dalilni doskaga qo‘shing.', 'Pastda dalillarni ishga qo‘shish to‘g‘risida qaror yozing.'],
+    mistake: 'Ishga aloqasi yo‘q ma’lumotni dalil deb tanlash.',
+  },
+  3: {
+    title: 'Ish ochish',
+    todo: ['Kerakli idoralarga so‘rov yuboring va javoblarni o‘qing.', 'Pastda jinoyat ishini qo‘zg‘atish to‘g‘risida qarorni o‘zingiz yozing.', '“AI nazoratchi prokuror tekshiruvi” bilan kamchiliklarni ko‘ring, so‘ng topshiring.'],
+    mistake: 'Qarorda asos yoki moddani ko‘rsatmaslik — ish keyin qaytadi.',
+  },
+  4: {
+    title: 'So‘roq',
+    todo: ['Gumonlanuvchiga savollarni o‘zingiz yozing: yashil chiroq — to‘g‘ri, qizil — bosim yoki huquq buzilishi.', 'So‘roqdan so‘ng pastda so‘roq bayonnomasini yozing.'],
+    mistake: 'Qo‘rqitish, advokatsiz gaplashish, “tan ol” deb bosim qilish.',
+  },
+  5: {
+    title: 'Prokuror tekshiradi',
+    todo: ['Tergovchi sifatida ayblov xulosasini yozing.', 'So‘ng prokuror sifatida uni tekshirib, qaror yozing: sudga yuborish yoki qaytarish.'],
+    mistake: 'Kamchilikni tuzatmay, “shunday ham o‘tadi” deb yuborish.',
+  },
+  6: {
+    title: 'Sud',
+    todo: ['Sudda o‘qiladigan nutqingizni yozing.', '“Virtual sudni boshlash” — sud siz yozgan har bir hujjatni dalil sifatida ko‘radi va hukm chiqaradi.'],
+    mistake: 'Oldingi qadamlardagi xatolar sudda oqlov hukmiga olib keladi.',
+  },
+};
+
 export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
   state,
   metrics,
@@ -110,6 +147,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
   onSubmitCourtDefense,
   onNavigate,
   onSelectEngine,
+  onDocumentSubmitted,
 }) => {
   const currentStep = state.currentStep;
   const [showAiModal, setShowAiModal] = useState(false);
@@ -182,10 +220,10 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold text-teal-900">
-                E-Poligon AI · Prokuror va JPK maslahatchisi
+                Yordamchi: ishingizni tekshirib beradi
               </div>
               <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                Joriy tergov bosqichi va to‘plangan dalillar bo‘yicha real vaqtda huquqiy audit xulosasini oling.
+                Qaysi joyda xato borligini va nimani to‘g‘rilash kerakligini oddiy tilda aytadi.
               </p>
             </div>
           </div>
@@ -198,7 +236,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F2F4F3] hover:bg-[#E2EAE6] border border-[#BBCAC3] text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               <Presentation className="w-3.5 h-3.5 text-teal-700" />
-              <span>Planshet</span>
+              <span>Taqdimot</span>
             </motion.button>
             <motion.button
               whileHover={{ y: -1 }}
@@ -207,7 +245,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
               onClick={() => setShowAiModal(true)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shadow-xs"
             >
-              <span>AI Ekspert Tahlili</span>
+              <span>Ishimni tekshir</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </motion.button>
           </div>
@@ -231,14 +269,14 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           {/* Top Bar: Route Context + Live Journal + Progress */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-2 text-slate-600">
-              <span className="font-bold text-slate-900">Protsessual marshrut</span>
+              <span className="font-bold text-slate-900">Ish qadamlari</span>
               <span aria-hidden="true" className="text-slate-400">·</span>
               <span className="text-teal-800 font-medium">
                 0{currentStep}. {activeStepDef.shortLabel}
               </span>
               <span aria-hidden="true" className="text-slate-400 hidden md:inline">·</span>
               <span className="text-slate-500 hidden md:inline">
-                Barcha 6 bosqich erkin o‘tish uchun ochiq
+                Hamma 6 qadam ochiq
               </span>
             </div>
 
@@ -501,6 +539,29 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           </LayoutGroup>
         </motion.section>
 
+        {/* Shu qadamda nima qilish kerak */}
+        {STEP_GUIDE[currentStep] && (
+          <section className="rounded-2xl border-2 border-teal-600/30 bg-white px-5 py-4 grid gap-4 md:grid-cols-[1fr_auto] items-start">
+            <div>
+              <div className="text-lg font-bold text-slate-900">
+                {currentStep}-qadam: {STEP_GUIDE[currentStep].title} — nima qilasiz?
+              </div>
+              <ol className="mt-2 space-y-1.5">
+                {STEP_GUIDE[currentStep].todo.map((t, k) => (
+                  <li key={k} className="flex gap-2.5 text-[15px] text-slate-700">
+                    <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-teal-700 text-white text-[13px] font-bold flex items-center justify-center">{k + 1}</span>
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="md:max-w-xs rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-[15px] text-red-900">
+              <div className="font-semibold">Ko‘p uchraydigan xato</div>
+              <div className="mt-1">{STEP_GUIDE[currentStep].mistake}</div>
+            </div>
+          </section>
+        )}
+
         {/* Smooth Directional Transition Stage for Active Step Content */}
         <div className="relative min-h-[420px]">
           <AnimatePresence mode="wait" custom={direction} initial={false}>
@@ -518,6 +579,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
             >
               {currentStep === 1 && (
                 <Step1Dispatch
+                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
                   onSelectDecision={onSelectStep1Decision}
                   onNextStep={nextStepHandler}
@@ -526,6 +588,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
               {currentStep === 2 && (
                 <Step2EvidenceBoard
+                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
                   onToggleClue={onToggleEvidenceClue}
                   onCompleteStep2={onCompleteStep2}
@@ -536,6 +599,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
               {currentStep === 3 && (
                 <Step3RequestsAndDecision
+                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
                   onSendAgencyRequest={onSendAgencyRequest}
                   onUpdateDecisionForm={onUpdateDecisionForm}
@@ -546,6 +610,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
               {currentStep === 4 && (
                 <Step4Interrogation
+                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
                   isSending={isSendingInterrogation}
                   onSendQuestion={onSendInterrogationQuestion}
@@ -558,6 +623,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
               {currentStep === 5 && (
                 <Step5ProsecutorReview
+                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
                   metrics={metrics}
                   onToggleChecklist={onToggleProsecutorChecklist}
@@ -570,6 +636,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
               {currentStep === 6 && (
                 <Step6VirtualCourt
+                  documentSlot={<StepDocument key={currentStep} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />}
                   state={state}
                   metrics={metrics}
                   isLoadingChallenge={isLoadingCourtChallenge}

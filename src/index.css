@@ -163,3 +163,26 @@
     print-color-adjust: exact;
   }
 }
+
+
+/* ===== Oddiy va o'qiladigan ko'rinish =====
+   Mayda (10–12px) yozuvlarni kattalashtiradi, texnik "mono" shriftni oddiy shriftga
+   almashtiradi. «Virtual amaliyot» bo'limi (data-view=practice) o'zgarmaydi. */
+.simple-ui :is(.text-\[9px\], .text-\[10px\], .text-\[11px\]):not(main[data-view="practice"] *):not(.no-simplify *) {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+.simple-ui :is(.text-\[12px\], .text-xs):not(main[data-view="practice"] *):not(.no-simplify *) {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+.simple-ui .text-sm:not(main[data-view="practice"] *):not(.no-simplify *) {
+  font-size: 15px !important;
+}
+.simple-ui .font-mono:not(main[data-view="practice"] *):not(.no-simplify *):not(input):not(textarea) {
+  font-family: inherit !important;
+  letter-spacing: normal !important;
+}
+.simple-ui :is(.uppercase, .tracking-wider, .tracking-widest):not(main[data-view="practice"] *):not(.no-simplify *) {
+  letter-spacing: 0.02em !important;
+}

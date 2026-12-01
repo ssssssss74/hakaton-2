@@ -116,7 +116,7 @@ export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = (
             Huquqni muhofaza qilish akademiyasi · O‘qituvchi va kafedra paneli
           </div>
           <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
-            O‘qituvchi Tahlil Paneli va Kazus Konstruktori
+            O‘qituvchi paneli
             <span className="ml-2 align-middle inline-flex items-center text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">NAMUNA MA’LUMOT</span>
           </h1>
         </div>
@@ -160,7 +160,7 @@ export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = (
           </div>
         </div>
         <div className="surface-card rounded-xl p-5">
-          <div className="text-xs font-medium text-slate-500">Sudga bexato o‘tish</div>
+          <div className="text-xs font-medium text-slate-500">Sudda qaytmaydi</div>
           <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-[#1D4ED8]">
             {avgCourtRate}%
           </div>
@@ -265,6 +265,13 @@ export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = (
         </div>
       </section>
 
+      <details className="group rounded-2xl border border-[#C6D1CC] bg-[#EEF1EF]">
+        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-slate-800 flex items-center justify-between">
+          <span>Batafsil: grafiklar, har bir talaba natijasi va o‘qituvchi qo‘shgan kazuslar</span>
+          <span className="text-sm font-normal text-teal-800 group-open:hidden">Ochish ▾</span>
+          <span className="text-sm font-normal text-teal-800 hidden group-open:inline">Yopish ▴</span>
+        </summary>
+        <div className="space-y-6 p-4 pt-0">
       {/* Recharts Analytics Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Chart 1: Error Hotspots */}
@@ -432,6 +439,9 @@ export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = (
           })}
         </div>
       </div>
+
+        </div>
+      </details>
 
       {/* Add Custom Case Modal */}
       {modalOpen && (

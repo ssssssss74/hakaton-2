@@ -1,0 +1,63 @@
+JONLI NAMOYISH: "Bitta jinoyat ishini virtual tergov qiling" desa
+==================================================================
+
+OLDINDAN (ertalab)
+  - Serverni yoqing, Chrome'da 2 ta tab oching:
+      1) http://localhost:3000/taqdimot/      (slaydlar)
+      2) http://localhost:3000                (platforma)
+  - Platformada tepadagi "Qayta boshlash" -> "Ha" (toza holat).
+  - Kechqurun 2 marta to'liq mashq qiling, vaqtini o'lchang.
+
+---------------------------------------------------------------
+A-VARIANT (2-3 daqiqa, ENG YAXSHISI): "Xato narxi: pora ishi"
+  Ochish: taqdimot 7-slayd -> katta oltin karta "Xato narxi".
+  To'g'ri javoblar har qadamda boshqa harfda (test kabi ko'rinmasin):
+     1-B  2-C  3-A  4-B  5-A  6-B
+  Namoyish usuli:
+    1-qadam: ataylab A ni bosing ("darhol ushlayman")
+             -> qizil chiroq va "sudda nima bo'ladi" chiqadi.
+             Hakamga: "Haqiqiy hayotda shu xato ishni yiqitadi."
+    Enter bilan davom eting, qolganlarini to'g'ri javob bilan o'ting:
+             2-C, 3-A, 4-B, 5-A, 6-B.
+    Oxirida: 5 to'g'ri, 1 xato va haqiqiy ish bilan solishtirish.
+
+---------------------------------------------------------------
+B-VARIANT (5-7 daqiqa, chuqurroq): "Ish: xabardan sudgacha"
+  Kazus: bank kartasidan 42,5 mln so'm kiberfiribgarlik.
+  Har qadamda test YO'Q: pastda "ISH STOLI" — talaba hujjatni o'zi yozadi.
+  Ish stolida: chapda topshiriq va ish materiallari, o'rtada qog'oz,
+  o'ngda majburiy qismlar ro'yxati va ball.
+
+  Namoyish usuli (istalgan qadamda):
+    "Demo: chala hujjat" -> "Topshirish" = QAYTARILDI (past ball,
+      nima yetishmayotgani qizil bilan).
+    Matnni o'chiring -> "Demo: to'g'ri yozilgan namuna" -> "Topshirish"
+      = QABUL QILINDI 100%, "Bajarildi" soni oshadi, jurnalga yoziladi.
+
+  1 Xabar keldi   -> 102 ovozini eshiting -> raport yozing.
+  2 Dalil yig'ish -> 3D xona, bank/telegram/billing -> doskaga 3 dalil
+                     (supermarket va Sergeli KERAK EMAS) -> dalil qarori.
+  3 Ish ochish    -> idoralarga so'rov yuboring -> qo'zg'atish qarori.
+  4 So'roq        -> avval "Noto'g'ri savol (bosim)" = QIZIL chiroq,
+                     keyin "To'g'ri savol" -> so'roq bayonnomasi.
+  5 Prokuror      -> tergovchi sifatida ayblov xulosasi, so'ng PROKUROR
+                     sifatida uni tekshirib qaror yozasiz.
+  6 Sud           -> nutq yozing -> "Virtual sudni boshlash": sud siz yozgan
+                     har bir hujjatni dalil sifatida ko'radi, xato hujjatga
+                     himoyachi e'tiroz qiladi -> hukm.
+    ENG KUCHLI LAHZA: 4-qadamdagi bayonnomani chala topshirib sudni
+    ko'rsating (himoyachi e'tirozi, yomon hukm), keyin tuzatib,
+    sudni "Qayta" boshlang -> ayblov hukmi.
+
+---------------------------------------------------------------
+QO'SHIMCHA (agar so'rashsa)
+  - Hujjat yozish: Virtual amaliyot -> hujjat oching ->
+    "Demo: chala hujjat" -> tekshirish = past ball, kamchiliklar ro'yxati.
+  - 3D: "3D hodisa joyi", sichqoncha + W A S D, sariq belgilar = dalillar.
+
+GAPIRISH UCHUN BITTA JUMLA
+  "Talaba xatoni sudda emas, shu yerda qiladi va oqibatini darhol ko'radi."
+
+AGAR NIMADIR ISHLAMASA
+  - Ctrl+Shift+R. Bo'lmasa, A-variantga o'ting (u eng ishonchli).
+  - Internet shart emas: platforma oflayn ishlaydi.

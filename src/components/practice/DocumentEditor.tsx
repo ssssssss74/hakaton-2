@@ -36,6 +36,13 @@ interface DocumentEditorProps {
   onSubmit: (score: number, accepted: boolean) => void;
   onSendCase?: () => void;
   onBack: () => void;
+  /** Ixtiyoriy (boshqa bo'limlar uchun): tashkilot nomi, orqaga tugmasi, demo matnlar */
+  orgOverride?: string;
+  backLabel?: string;
+  demoDraft?: string;
+  fullSample?: string;
+  hideBack?: boolean;
+  paperMinHeight?: number;
 }
 
 const MIN_WORDS_FOR_ACTIONS = 30;
@@ -57,6 +64,12 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
   onSubmit,
   onSendCase,
   onBack,
+  orgOverride,
+  backLabel,
+  demoDraft,
+  fullSample,
+  hideBack,
+  paperMinHeight = 720,
 }) => {
   const [text, setText] = useState(doc?.text || '');
   const [openMaterial, setOpenMaterial] = useState<string | null>(materials[0]?.id || null);
@@ -90,12 +103,12 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
     const el = areaRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.max(720, el.scrollHeight)}px`;
+    el.style.height = `${Math.max(paperMinHeight, el.scrollHeight)}px`;
   }, [text, task.id]);
 
   const report = useMemo(() => runChecks(text, task.checks), [text, task.checks]);
   const enoughText = report.words >= MIN_WORDS_FOR_ACTIONS;
-  const org =
+  const org = orgOverride ? orgOverride :
     task.role === 'prokuror'
       ? PRACTICE_CASE.prosecutorOffice
       : `${PRACTICE_CASE.prosecutorOffice} · Jinoyat ishi ${PRACTICE_CASE.caseNumber}`;
@@ -182,6 +195,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
     <div className="space-y-5">
       {/* Yuqori panel */}
       <div className="flex flex-wrap items-center gap-3 justify-between">
+        {!hideBack && (
         <button
           type="button"
           onClick={() => {
@@ -191,8 +205,9 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
           className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-xl bg-white/80 hover:bg-white border border-slate-300 text-slate-700 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Vazifalar ro‘yxati
+          {backLabel || 'Vazifalar ro‘yxati'}
         </button>
+        )}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span
             className={`px-2.5 py-1 rounded-lg font-semibold ${
@@ -279,7 +294,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 'Sana, joy, tuzuvchi, kirish qismi, asosiy qism, xulosa va imzolar…\n' +
                 'O‘ng tomondagi «Hujjat tuzilmasi» namunalar to‘plamidagi tartibni eslatadi, ammo matnni siz yozasiz.'
               }
-              className="w-full resize-none border-0 outline-none bg-transparent font-serif text-[16px] leading-[1.7] text-slate-900 placeholder:text-slate-400 min-h-[720px]"
+              className="w-full resize-none border-0 outline-none bg-transparent font-serif text-[16px] leading-[1.7] text-slate-900 placeholder:text-slate-400"
               style={{ fontFamily: '"Times New Roman", Times, serif' }}
             />
           </div>
@@ -310,7 +325,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const draft =
+                    const draft = demoDraft ||
                       `2026-yil 29-noyabr, Oqtepa tumani.\n\n${task.docSubtitle} ${task.docTitle.toLowerCase()}.\n\n` +
                       'Men, ish materiallari bilan tanishib, quyidagilarni aniqladim: Oqtepa tuman tibbiyot birlashmasida dori vositalari xaridida qonun buzilishi holatlari bor. ' +
                       'Mas’ul shaxslar tushuntirish berdi, hujjatlar o‘rganildi. Shu sababli tegishli chora ko‘rish zarur deb hisoblayman.';
@@ -320,6 +335,18 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 cursor-pointer"
                 >
                   Demo: chala hujjat namunasini qo‘yish
+                </button>
+              )}
+              {fullSample && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setText(fullSample);
+                    onChangeText(fullSample);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 cursor-pointer"
+                >
+                  Demo: to‘g‘ri yozilgan namunani qo‘yish
                 </button>
               )}
               <button
