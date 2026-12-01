@@ -68,7 +68,7 @@ export const LibraryView: React.FC = () => {
     return LIBRARY_ITEMS.filter(
       (i) =>
         (cat === 'all' || i.category === cat) &&
-        (!q || `${i.title} ${i.original} ${i.about}`.toLowerCase().includes(q)),
+        (!q || `${i.title} ${i.original} ${i.about} ${i.meta} ${i.tags || ''}`.toLowerCase().includes(q)),
     );
   }, [query, cat]);
 
@@ -159,6 +159,7 @@ export const LibraryView: React.FC = () => {
                       </span>
                     </div>
                     <h3 className="mt-2 text-[16px] font-bold leading-snug text-slate-900">{item.title}</h3>
+                    <p className="mt-0.5 text-[13px] text-slate-500">{item.meta}</p>
                     <p className="mt-1 text-[14px] leading-relaxed text-slate-600">{item.about}</p>
                     {item.usedIn && (
                       <p className="mt-1 text-[13px] text-teal-800">Kerak bo‘ladi: {item.usedIn}</p>
@@ -211,6 +212,7 @@ export const LibraryView: React.FC = () => {
                   {LIBRARY_CATEGORIES.find((x) => x.id === reading.category)?.title}
                 </div>
                 <div className="truncate text-lg font-bold">{reading.title}</div>
+                <div className="truncate text-[13px] text-slate-300">{reading.meta}</div>
               </div>
               <div className="flex items-center gap-2">
                 <a

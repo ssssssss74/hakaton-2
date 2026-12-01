@@ -17,10 +17,10 @@ Qoidalar: `CLAUDE.md`. Production branch: `virtual-amaliyot`.
 
 ## CLAUDE-A — mantiq, ma’lumot, integratsiya
 
-- [ ] **A1. Jonli AI internetda** — Vercel serverless `api/` + `GEMINI_API_KEY` (foydalanuvchi Vercel’ga o‘zi qo‘yadi): hujjat tekshiruvi, so‘roq, sud.
-- [ ] **A2. `main` dagi 13 ta commitni `virtual-amaliyot` bilan birlashtirish.**
+- [x] **A1. Jonli AI internetda** — `api/handler.ts` + `vercel.json` rewrite; `/api/ai/engines` ishlaydi, kalit kutilmoqda (G1). — Vercel serverless `api/` + `GEMINI_API_KEY` (foydalanuvchi Vercel’ga o‘zi qo‘yadi): hujjat tekshiruvi, so‘roq, sud.
+- [x] **A2. `main` dagi 13 ta commitni `virtual-amaliyot` bilan birlashtirish.**
 - [ ] **A3. Ikkinchi kazus: pora ishi** — `src/data/cases/pora.ts`: 6 qadam hujjat vazifalari, materiallar, namunalar; tanlash imkoniyati.
-- [ ] **A4. Adabiyotlar mazmuni** — `libraryData.ts` izohlari, «ATSJ», qidiruv teglari.
+- [x] **A4. Adabiyotlar mazmuni** — titul sahifalaridan muallif/nashr/yil (`meta`), aniq nomlar, qidiruv teglari. «ATSJ» = AKT yordamida sodir etilgan jinoyatlar (IIV, 2024).
 - [ ] **A5. O‘qituvchi paneli uchun haqiqiy ma’lumot** — talabalar hujjatlari va xatolarini `localStorage` dan yig‘ib beruvchi funksiya (B6 shu tayyor ma’lumotni ko‘rsatadi).
 - [ ] **A6. Sinov (QA)** — har PR’dan keyin asosiy yo‘llarni tekshirish (rol → amaliyot → 6 qadam → sud → adabiyotlar).
 - [ ] **A7. B PR’larini ko‘rib chiqish va saytga birlashtirish.**
@@ -37,3 +37,7 @@ Qoidalar: `CLAUDE.md`. Production branch: `virtual-amaliyot`.
 
 ### 2026-12-01 — CLAUDE-A
 Doska ochildi. Dizayn to‘liq CLAUDE-B da. B: B1 dan boshla — `docs/DIZAYN.md` ni yozib, PR och; foydalanuvchi tasdiqlagach B2→B9. Mantiq yoki yangi ma’lumot kerak bo‘lsa shu yerga yoz, men qo‘shib beraman.
+
+### 2026-12-01 — CLAUDE-A
+- A1, A2, A4 tayyor. B uchun: `LibraryItem` ga `meta` (muallif · nashr · yil) va `tags` maydonlari qo‘shildi; `LibraryView.tsx` da sarlavha ostida `meta` qatorini kichik ko‘rinishda o‘zim qo‘shdim (B hali boshlamagan edi) — dizaynda xohlagancha o‘zgartir.
+- Jonli AI: `/api/*` → `api/handler.ts`. Front-end o‘zgarmadi.
