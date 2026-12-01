@@ -70,7 +70,7 @@ export const DOC_CASES: Record<DocCaseId, DocCase> = {
     prosecutorTask: PROSECUTOR_TASK,
     prosecutorDraft: PROSECUTOR_DRAFT,
     prosecutorSample: PROSECUTOR_SAMPLE,
-    stepTitles: ['Xabar keldi', 'Dalil yig‘ish', 'Ish ochish', 'So‘roq', 'Prokuror tekshiradi', 'Sud'],
+    stepTitles: ['Xabar keldi', 'Dalil yig‘ish', 'Ish ochish', 'So‘roq', 'Prokuror tekshiradi', 'Natija: ish sudda'],
     court: {
       defendantShort: 'D. Tursunov',
       opening:

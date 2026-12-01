@@ -22,6 +22,7 @@ import {
   runChecks,
 } from '../../utils/practiceEngine';
 import type { PracticeDocState } from './practiceStore';
+import { canUseDemo } from '../../utils/demoAccess';
 import { ScoreRing, formatDateTime } from './practiceUi';
 
 interface DocumentEditorProps {
@@ -71,6 +72,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
   hideBack,
   paperMinHeight = 720,
 }) => {
+  const showDemo = canUseDemo();
   const [text, setText] = useState(doc?.text || '');
   const [openMaterial, setOpenMaterial] = useState<string | null>(materials[0]?.id || null);
   const [showStructure, setShowStructure] = useState(true);
@@ -321,7 +323,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             </div>
 
             <div className="grid grid-cols-1 gap-2">
-              {!text.trim() && (
+              {showDemo && !text.trim() && (
                 <button
                   type="button"
                   onClick={() => {
@@ -337,7 +339,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   Demo: chala hujjat namunasini qo‘yish
                 </button>
               )}
-              {fullSample && (
+              {showDemo && fullSample && (
                 <button
                   type="button"
                   onClick={() => {
