@@ -40,7 +40,25 @@ type Tab = PracticeRole | 'jild';
 export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngine }) => {
   const { store, saveText, saveReview, submit, sendCase, unlockDemo, reset, exportCase, importCase } =
     usePracticeStore();
-  const [tab, setTab] = useState<Tab>(store.caseSentAt ? 'tergovchi' : 'prokuror');
+  // Kirishda tanlangan rol: tergovchi yoki prokuror yordamchisi faqat o'z kabinetini ko'radi
+  const userRole = (() => {
+    try {
+      return window.localStorage.getItem('e_poligon_role_v1');
+    } catch {
+      return null;
+    }
+  })();
+  const [tab, setTabRaw] = useState<Tab>(
+    userRole === 'tergovchi' ? 'tergovchi' : userRole === 'prokuror' ? 'prokuror' : store.caseSentAt ? 'tergovchi' : 'prokuror',
+  );
+  useEffect(() => {
+    if (userRole === 'tergovchi' && tab === 'prokuror') setTabRaw('tergovchi');
+    if (userRole === 'prokuror' && tab === 'tergovchi') setTabRaw('prokuror');
+  }, [userRole, tab]);
+  const setTab = (t: Tab) => {
+    if ((userRole === 'prokuror' && t === 'tergovchi') || (userRole === 'tergovchi' && t === 'prokuror')) return;
+    setTabRaw(t);
+  };
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -282,7 +300,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
             ['tergovchi', 'Tergovchi', invOpen ? `${invAccepted}/16` : 'yopiq'],
             ['jild', 'Ish jildi', `${totalAccepted}/${PRACTICE_TASKS.length}`],
           ] as Array<[Tab, string, string]>
-        ).map(([id, label, badge]) => (
+        )
+          .filter(([id]) => !(userRole === 'tergovchi' && id === 'prokuror') && !(userRole === 'prokuror' && id === 'tergovchi'))
+          .map(([id, label, badge]) => (
           <button
             key={id}
             role="tab"

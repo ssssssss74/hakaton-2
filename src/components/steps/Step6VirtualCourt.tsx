@@ -112,6 +112,13 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
       {/* Virtual sud majlisi: talaba yozgan hujjatlar sudda dalil sifatida */}
       <VirtualCourtroom state={state} />
 
+      <details className="group rounded-2xl border border-[#C6D1CC] bg-[#EEF1EF]">
+        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-slate-800 flex items-center justify-between">
+          <span>Qo‘shimcha: sudya savollariga yozma javob berish va xatolar xaritasi</span>
+          <span className="text-sm font-normal text-teal-800 group-open:hidden">Ochish ▾</span>
+          <span className="text-sm font-normal text-teal-800 hidden group-open:inline">Yopish ▴</span>
+        </summary>
+        <div className="space-y-6 p-4 pt-0">
       {/* Cinematic Virtual Courtroom Header Banner */}
       <section className="rounded-2xl overflow-hidden bg-[#102021] border border-teal-500/30 shadow-xl">
         <div className="relative bg-[#0D1A1B] text-slate-100 border-b border-teal-500/20 overflow-hidden">
@@ -638,6 +645,8 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
           onClose={() => setShowPrintModal(false)}
         />
       )}
+        </div>
+      </details>
     </div>
   );
 };
