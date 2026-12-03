@@ -370,7 +370,8 @@ export async function elevenTts(body: any): Promise<AiResult> {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: model, language_code: 'uz' }),
+      // Til matndan avtomatik aniqlanadi (eleven_v3 «uz» kodini qabul qilmaydi); kerak bo'lsa ELEVENLABS_LANG bilan beriladi
+      body: JSON.stringify(process.env.ELEVENLABS_LANG ? { text, model_id: model, language_code: process.env.ELEVENLABS_LANG } : { text, model_id: model }),
       signal: ctrl.signal,
     });
     if (!res.ok) {
