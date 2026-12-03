@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Radio,
   Briefcase,
+  Search,
   ArrowLeft,
   Home,
   Scale,
@@ -76,15 +77,63 @@ const readRole = (): Role | null => {
 // Dizayn tizimi (Virtual Investigator): har ekran o'z mavzusida.
 // Dark — boshqaruv/obzor ekranlari; Light — hujjat yoziladigan ekranlar.
 const VIEW_THEME: Record<NavView, 'dark' | 'light'> = {
-  dashboard: 'dark',
-  investigation: 'dark',
-  crime_scene_3d: 'dark',
-  leaderboard: 'dark',
-  analytics: 'dark',
-  presentation: 'dark',
-  library: 'dark',
+  dashboard: 'light',
+  investigation: 'light',
+  crime_scene_3d: 'light',
+  leaderboard: 'light',
+  analytics: 'light',
+  presentation: 'light',
+  library: 'light',
   practice: 'light',
   universal: 'light',
+};
+
+function normTxt(x: string) {
+  return x.toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
+}
+const NavSearch: React.FC<{ items: { id: NavView; label: string; sublabel: string }[]; onPick: (v: NavView) => void }> = ({ items, onPick }) => {
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const hits = q.trim() ? items.filter((i) => normTxt(`${i.label} ${i.sublabel}`).includes(normTxt(q.trim()))) : items;
+  const pick = (v: NavView) => {
+    onPick(v);
+    setQ('');
+    setOpen(false);
+  };
+  return (
+    <div className="relative w-full max-w-[460px]">
+      <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-ds-muted pointer-events-none" />
+      <input
+        value={q}
+        onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => window.setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) pick(hits[0].id); if (e.key === 'Escape') setOpen(false); }}
+        placeholder="Bo‘lim yoki bosqichni qidiring…"
+        className="w-full rounded-full bg-ds-surface border border-ds-border shadow-sm pl-10 pr-4 py-2.5 text-[14px] text-ds-fg placeholder:text-ds-muted focus:outline-none focus:border-ds-primary"
+        aria-label="Qidiruv"
+      />
+      {open && hits.length > 0 && (
+        <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-ds-surface border border-ds-border shadow-xl p-1.5 z-40">
+          {hits.map((h) => (
+            <button key={h.id} type="button" onMouseDown={() => pick(h.id)} className="w-full text-left rounded-xl px-3 py-2 hover:bg-ds-surface-2 cursor-pointer">
+              <div className="text-[14px] font-semibold text-ds-fg">{h.label}</div>
+              <div className="text-[12px] text-ds-muted">{h.sublabel}</div>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const RAIL_SHORT: Partial<Record<NavView, string>> = {
+  universal: 'Istalgan ish',
+  investigation: 'Tergov ishi',
+  crime_scene_3d: '3D joy',
+  analytics: 'O‘qituvchi',
+  presentation: 'Taqdimot',
+  library: 'Adabiyotlar',
 };
 
 const NAV_ITEMS: Array<{
@@ -172,6 +221,7 @@ export const Layout: React.FC<LayoutProps> = ({
   // «Orqaga»: bo'limlar tarixi brauzer tarixiga yoziladi — telefonning «orqaga» tugmasi ham ishlaydi
   const fromPop = useRef(false);
   const [depth, setDepth] = useState(0);
+  const [userMenu, setUserMenu] = useState(false);
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const v = (e.state as { epView?: NavView } | null)?.epView;
@@ -214,7 +264,7 @@ export const Layout: React.FC<LayoutProps> = ({
   ];
 
   return (
-    <div data-theme="dark" className="simple-ui min-h-screen flex flex-col text-ds-fg overflow-x-clip bg-ds-bg">
+    <div data-theme="light" className="simple-ui min-h-screen flex flex-col text-ds-fg overflow-x-clip bg-ds-bg">
       {/* Kirish: rolni tanlash */}
       {!role && !skipGate && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#1E2C40,#090E18_70%)] p-4 overflow-y-auto">
@@ -269,221 +319,108 @@ export const Layout: React.FC<LayoutProps> = ({
                 );
               })}
             </div>
-            <p className="mt-6 text-center text-[13px] text-ds-muted">Rolni istalgan payt chap menyudagi «Rolni almashtirish» orqali o‘zgartirasiz.</p>
+            <p className="mt-6 text-center text-[13px] text-ds-muted">Rolni istalgan payt yuqori o‘ng burchakdagi ismingizni bosib, «Rolni almashtirish» orqali o‘zgartirasiz.</p>
           </div>
         </div>
       )}
 
-      {/* Calm Teal-Sage Top Accent Bar */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-ds-primary via-ds-accent to-ds-accent-2 shrink-0 no-print" />
 
-      {/* Soft Matte Neutral-Gray Header */}
-      <header className="no-print sticky top-0 z-30 bg-ds-bg/85 backdrop-blur-md text-ds-fg border-b border-ds-border shadow-xs">
-        {/* Top Row: Brand + Operational Controls */}
-        <div className="min-h-[60px] px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-3">
-          {/* Left: Brand Wordmark */}
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="flex flex-1 min-h-0">
+        {/* Ikonkali chap ustun (desktop) */}
+        <aside className="no-print hidden lg:flex w-[92px] shrink-0 flex-col items-center bg-ds-surface border-r border-ds-border sticky top-0 h-screen py-4">
+          <button type="button" onClick={() => handleSelectNav('dashboard')} className="cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-primary" title="Bosh sahifa">
+            <EPoligonLogo size="sm" />
+          </button>
+          <nav className="mt-5 flex-1 w-full flex flex-col items-center gap-1 overflow-y-auto px-1.5" aria-label="Asosiy menyu">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = state.activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  title={item.sublabel}
+                  onClick={() => handleSelectNav(item.id)}
+                  className="group relative w-full flex flex-col items-center gap-0.5 py-1 rounded-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-primary"
+                >
+                  {isActive && <span className="absolute -left-1.5 top-2.5 h-7 w-1 rounded-r-full bg-ds-primary" />}
+                  <span
+                    className={`w-10 h-10 rounded-2xl grid place-items-center transition-all ${
+                      isActive ? 'bg-ds-primary text-white shadow-lg shadow-blue-600/30' : 'text-ds-muted group-hover:bg-ds-surface-2 group-hover:text-ds-fg'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <span className={`text-[11px] leading-tight text-center px-0.5 ${isActive ? 'font-semibold text-ds-fg' : 'text-ds-muted'}`}>{RAIL_SHORT[item.id] || item.label}</span>
+                  <span className="sr-only">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+          <div className="flex flex-col items-center gap-1.5 pt-3">
+            <button type="button" onClick={() => setConfirmResetOpen(true)} title="Qayta boshlash" className="w-11 h-11 rounded-2xl grid place-items-center text-ds-muted hover:bg-ds-surface-2 hover:text-ds-fg cursor-pointer">
+              <RotateCcw className="w-5 h-5" />
+            </button>
+          </div>
+        </aside>
+
+        <div className="flex-1 min-w-0 flex flex-col">
+        {/* Yuqori panel: sarlavha, qidiruv, foydalanuvchi */}
+        <header className="no-print sticky top-0 z-30 bg-ds-bg/85 backdrop-blur-md text-ds-fg">
+          <div className="min-h-[72px] px-3 sm:px-5 lg:px-8 flex items-center gap-3 lg:gap-5">
             <button
               type="button"
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              className="lg:hidden p-2 rounded-lg text-ds-fg/85 hover:bg-ds-surface-2 hover:text-ds-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent cursor-pointer"
+              className="lg:hidden p-2 rounded-xl text-ds-fg hover:bg-ds-surface cursor-pointer"
               aria-label="Menyuni ochish"
             >
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             {state.activeView !== 'dashboard' && (
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 px-3 py-2 text-[14px] font-semibold text-ds-fg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
-                  aria-label="Orqaga"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span className="hidden sm:inline">Orqaga</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectNav('dashboard')}
-                  className="inline-flex items-center rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 p-2 text-ds-fg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent"
-                  aria-label="Bosh sahifa"
-                  title="Bosh sahifa"
-                >
-                  <Home className="w-4 h-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label="Orqaga"
+                title="Orqaga"
+                className="inline-flex items-center gap-1.5 rounded-full bg-ds-surface border border-ds-border shadow-sm hover:shadow px-3 py-2 text-[14px] font-semibold text-ds-fg cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">Orqaga</span>
+              </button>
             )}
-            <button
-              type="button"
-              onClick={() => handleSelectNav('dashboard')}
-              className="flex items-center gap-3 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none group"
-            >
-              <EPoligonLogo size="sm" className="group-hover:border-ds-primary transition-colors" />
-              <div className="leading-tight">
-                <div className="text-sm sm:text-base font-bold tracking-tight text-ds-fg">
-                  E-Poligon · HMQA
-                </div>
-                <div className="text-[11px] font-semibold text-ds-accent hidden sm:block">
-                  {role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Tergovchi va prokurorlar uchun trenajyor'}
-                </div>
-              </div>
-            </button>
-          </div>
-
-          {/* Right: Operational Telemetry & Controls */}
-          <div className="flex items-center gap-2.5 lg:gap-3.5 shrink-0">
-            {/* Procedural Timer — soddalik uchun yashirilgan */}
-            <div className="hidden items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
-              <Clock className={`w-4 h-4 shrink-0 ${timerColor}`} />
-              <div className="leading-tight space-y-1">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-ds-muted whitespace-nowrap">Ish muddati</span>
-                  <span className={`font-mono font-semibold tabular-nums whitespace-nowrap ${timerColor}`}>
-                    {metrics.isOverdue
-                      ? `+${Math.abs(metrics.hoursRemaining)} soat o‘tdi`
-                      : `${metrics.hoursRemaining}/${state.totalHoursBudget} soat`}
+            <div className="leading-tight min-w-0">
+              <div className="text-[12px] text-ds-muted">E-Poligon · HMQA</div>
+              <div className="text-[17px] font-bold text-ds-fg truncate">{NAV_ITEMS.find((n) => n.id === state.activeView)?.label || 'Bosh sahifa'}</div>
+            </div>
+            <div className="flex-1 hidden md:flex justify-center">
+              <NavSearch items={navItems} onPick={(v) => handleSelectNav(v)} />
+            </div>
+            <div className="ml-auto md:ml-0 flex items-center gap-3 shrink-0">
+              <PWAInstallButton />
+              <div className="relative">
+                <button type="button" onClick={() => setUserMenu((o) => !o)} className="flex items-center gap-3 rounded-full pl-3 pr-1 py-1 hover:bg-ds-surface cursor-pointer" aria-label="Foydalanuvchi menyusi">
+                  <span className="hidden sm:block text-right leading-tight">
+                    <span className="block text-[14px] font-semibold text-ds-fg">{state.studentName}</span>
+                    <span className="block text-[12px] text-ds-muted">
+                      {role === 'tergovchi' || role === 'prokuror' ? 'Tinglovchi' : roleInfo.title} · {state.studentGroup}
+                    </span>
                   </span>
-                </div>
-                <div className="h-1.5 w-32 bg-ds-surface-2 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      metrics.isOverdue
-                        ? 'bg-red-600'
-                        : metrics.hoursRemaining <= 20
-                          ? 'bg-amber-600'
-                          : 'bg-ds-accent'
-                    }`}
-                    style={{ width: `${metrics.isOverdue ? 100 : hoursPercent}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Student Rank + Score — soddalik uchun yashirilgan */}
-            <div className="hidden items-center gap-2.5 text-xs border-r border-ds-border pr-3 lg:pr-4">
-              <Award className="w-4 h-4 text-ds-warning shrink-0" />
-              <div className="leading-tight">
-                <div className="text-ds-warning font-semibold whitespace-nowrap">
-                  {metrics.rankTitle}
-                </div>
-                <div className="text-ds-muted font-mono tabular-nums whitespace-nowrap">
-                  Ballingiz: {metrics.totalScore}
-                </div>
-              </div>
-            </div>
-
-            {/* In-App PWA Local Install Button */}
-            <PWAInstallButton />
-
-            {/* Presentation Tablet Button */}
-            <button
-              type="button"
-              onClick={() => handleSelectNav('presentation')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent shadow-xs ${
-                state.activeView === 'presentation'
-                  ? 'bg-ds-primary text-white border border-ds-primary shadow-sm'
-                  : 'text-ds-accent bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong'
-              }`}
-            >
-              <Presentation className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Qisqa taqdimot</span>
-              <span className="sm:hidden">Taqdimot</span>
-            </button>
-
-            {/* Reset Demo Button */}
-            <button
-              type="button"
-              onClick={() => setConfirmResetOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-ds-fg/85 hover:text-ds-fg bg-ds-surface hover:bg-ds-surface-2 border border-ds-border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden xl:inline">Qayta boshlash</span>
-            </button>
-          </div>
-        </div>
-
-      </header>
-
-      <div className="flex flex-1 min-h-0">
-        {/* Soft Matte Gray Sidebar Navigation (Desktop) */}
-        <aside className="no-print hidden lg:flex w-64 shrink-0 flex-col bg-ds-sidebar border-r border-ds-border">
-          {/* Cadet Identity Card */}
-          <div className="p-4 border-b border-ds-border bg-ds-surface-2">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-ds-surface-2 border border-ds-border-strong flex items-center justify-center font-display font-bold text-xs text-ds-accent shrink-0">
-                {state.studentName
-                  .split(' ')
-                  .map((p) => p[0])
-                  .slice(0, 2)
-                  .join('')}
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-ds-fg truncate">
-                  {state.studentName}
-                </div>
-                <div className="text-[11px] text-ds-muted font-mono tabular-nums truncate">
-                  {role === 'tergovchi' || role === 'prokuror' ? 'Tinglovchi' : roleInfo.title} · {state.studentGroup}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setRole(null)}
-                  className="mt-0.5 text-[12px] font-semibold text-ds-accent hover:text-ds-accent cursor-pointer"
-                >
-                  Rolni almashtirish
+                  <span className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white grid place-items-center text-[14px] font-bold shadow-md shadow-indigo-500/30">
+                    {state.studentName.split(' ').map((p) => p[0]).slice(0, 2).join('')}
+                  </span>
                 </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Primary Navigation */}
-          <nav className="flex-1 p-3 space-y-1" aria-label="Asosiy menyu">
-            {navItems.map((item, idx) => {
-              const Icon = item.icon;
-              const isActive = state.activeView === item.id;
-              const showGroup = idx === 0 || navItems[idx - 1].group !== item.group;
-              return (
-                <React.Fragment key={item.id}>
-                {showGroup && (
-                  <div className={`px-3 text-[10px] font-semibold uppercase tracking-wider text-ds-muted ${idx === 0 ? 'pt-1' : 'pt-3'} pb-1`}>
-                    {item.group}
+                {userMenu && (
+                  <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-ds-surface border border-ds-border shadow-xl p-2 z-40">
+                    <div className="px-3 py-2 text-[13px] text-ds-muted">{role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Rol tanlanmagan'}</div>
+                    <button type="button" onClick={() => { setUserMenu(false); setRole(null); }} className="w-full text-left rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ds-fg hover:bg-ds-surface-2 cursor-pointer">Rolni almashtirish</button>
+                    <button type="button" onClick={() => { setUserMenu(false); handleSelectNav('presentation'); }} className="w-full text-left rounded-xl px-3 py-2.5 text-[14px] text-ds-fg hover:bg-ds-surface-2 cursor-pointer">Qisqa taqdimot</button>
+                    <button type="button" onClick={() => { setUserMenu(false); setConfirmResetOpen(true); }} className="w-full text-left rounded-xl px-3 py-2.5 text-[14px] text-ds-fg hover:bg-ds-surface-2 cursor-pointer">Qayta boshlash</button>
                   </div>
                 )}
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectNav(item.id)}
-                  className={`group relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer border ${
-                    isActive
-                      ? 'bg-ds-primary border-ds-primary text-white shadow-xs'
-                      : 'border-transparent text-ds-fg/85 hover:bg-ds-surface-2 hover:text-ds-fg'
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive
-                        ? 'text-ds-on-primary/80'
-                        : item.id === 'presentation'
-                          ? 'text-amber-700'
-                          : 'text-ds-muted group-hover:text-ds-accent'
-                    }`}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium whitespace-nowrap truncate">
-                      {item.label}
-                    </div>
-
-                  </div>
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 text-ds-on-primary/80 shrink-0" />}
-                </button>
-                </React.Fragment>
-              );
-            })}
-          </nav>
-
-          <div className="p-4 border-t border-ds-border text-[12px] text-ds-muted leading-snug">
-            O‘quv trenajyori: ishlar o‘ylab topilgan, real tizimlarga ulanmagan.
+              </div>
+            </div>
           </div>
-        </aside>
+        </header>
 
         {/* Mobile Drawer */}
         {mobileNavOpen && (
@@ -548,7 +485,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 : 'flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1320px] mx-auto w-full'
           }
         >
-          {VIEW_HINTS[state.activeView] && (
+          {state.activeView !== 'dashboard' && VIEW_HINTS[state.activeView] && (
             <div className="no-print mb-4 flex items-start gap-2.5 rounded-xl border border-ds-accent/30 bg-ds-accent/10 px-4 py-2.5 text-sm text-ds-fg">
               <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ds-accent text-[11px] font-bold text-ds-on-primary">i</span>
               <span>{VIEW_HINTS[state.activeView]}</span>
@@ -556,6 +493,7 @@ export const Layout: React.FC<LayoutProps> = ({
           )}
           {children}
         </main>
+        </div>
         </div>
       </div>
 

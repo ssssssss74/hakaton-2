@@ -13,7 +13,7 @@ import {
 } from '../data/libraryData';
 
 const CAT_STYLE: Record<LibraryCategoryId, { band: string; chip: string }> = {
-  darslik: { band: 'from-[#0F3B3A] to-[#0B2526]', chip: 'bg-teal-100 text-ds-accent border-ds-accent/30' },
+  darslik: { band: 'from-[#1E3A8A] to-[#172554]', chip: 'bg-blue-100 text-blue-800 border-ds-accent/30' },
   sharh: { band: 'from-[#3B2A0F] to-[#251A0B]', chip: 'bg-ds-warning/15 text-ds-warning border-ds-warning/30' },
   qollanma: { band: 'from-[#1E2A44] to-[#121A2B]', chip: 'bg-sky-100 text-sky-900 border-sky-300' },
   namuna: { band: 'from-[#3A1E2A] to-[#24121A]', chip: 'bg-rose-100 text-ds-danger border-ds-danger/30' },
@@ -75,7 +75,7 @@ export const LibraryView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Sarlavha */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#0B2526] via-[#103433] to-[#0B2526] text-white px-6 sm:px-8 py-7 shadow-lg">
+      <section className="rounded-[28px] bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1E40AF] text-white px-6 sm:px-8 py-7 shadow-xl shadow-blue-600/25">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <div className="text-[13px] font-semibold uppercase tracking-wider text-amber-300">Kutubxona</div>

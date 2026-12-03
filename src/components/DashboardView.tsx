@@ -14,6 +14,8 @@ import { STEP_DEFINITIONS, resolveActiveCaseMeta } from '../data/caseData';
 import { ComputedMetrics, NavView, SimulationState } from '../types/simulation';
 import { VISUAL_ASSETS } from '../assets/visuals';
 import { EPoligonLogo } from './EPoligonLogo';
+import { useDocCase } from '../data/cases';
+import { usePracticeStore } from './practice/practiceStore';
 
 interface DashboardViewProps {
   state: SimulationState;
@@ -33,6 +35,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [sceneImgFailed, setSceneImgFailed] = useState(false);
   const activeCase = resolveActiveCaseMeta(state.activeCaseId, state.customCases);
+  const dc = useDocCase();
+  const { store } = usePracticeStore();
 
   const completedSteps = [
     state.step1Completed,
@@ -80,58 +84,129 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-7">
-      {/* Editorial Forensic Command Hero Banner (Single Dominant Focal Anchor) */}
-      <section className="relative rounded-2xl overflow-hidden bg-[#0B1221] text-white border border-slate-800 shadow-lg">
-        {!heroImgFailed ? (
-          <img
-            src={VISUAL_ASSETS.forensicCommand}
-            alt="Huquqni muhofaza qilish akademiyasi tergov markazi"
-            referrerPolicy="no-referrer"
-            onError={() => setHeroImgFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0B1221] via-[#132242] to-[#1E293B]" />
-        )}
-        {/* Measured Contrast Scrim (>= 4.5:1 text legibility) */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1221]/95 via-[#0B1221]/82 to-[#0B1221]/45" />
+      {/* Salomlashuv va «bento» panel (epoligon.netlify.app uslubi) */}
+      {(() => {
+        const h = new Date().getHours();
+        const hello = h < 5 ? 'Xayrli tun' : h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : h < 22 ? 'Xayrli kech' : 'Xayrli tun';
+        const first = state.studentName.replace(/\(.*?\)/g, '').trim().split(/\s+/)[1] || state.studentName.split(' ')[0];
+        const ids: string[] = [];
+        for (const n of [1, 2, 3, 4, 5, 6]) {
+          for (const x of dc.extra?.[n] || []) ids.push(x.task.id);
+          if (dc.tasks[n]) ids.push(dc.tasks[n].id);
+        }
+        ids.push(dc.prosecutorTask.id);
+        const accepted = ids.filter((id) => store.docs[id]?.accepted).length;
+        const returned = ids.filter((id) => store.docs[id]?.submittedAt && !store.docs[id]?.accepted).length;
+        const stepDone = (n: number) => Boolean(dc.tasks[n] && store.docs[dc.tasks[n].id]?.accepted);
+        const doneSteps = [1, 2, 3, 4, 5, 6].filter(stepDone).length;
+        const current = [1, 2, 3, 4, 5, 6].find((n) => !stepDone(n)) || 6;
+        const jk = (dc.sub.match(/JK\s*\d+/) || ['JK'])[0];
+        const caseNo = (dc.org.split('·')[1] || '').replace('Jinoyat ishi', '').trim();
+        return (
+          <>
+            <section className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 className="text-3xl sm:text-[34px] font-bold tracking-tight text-ds-fg">
+                  {hello}, {first}
+                </h1>
+                <p className="mt-1 text-[15px] text-ds-muted">Haqiqiy ishni xavfsiz poligonda yuriting: bitta jinoyat ishi — xabardan sud hukmigacha.</p>
+              </div>
+              <div className="inline-flex items-center gap-2 text-[14px] font-medium text-ds-success">
+                <CheckCircle2 className="w-4 h-4" /> Har bir xato JPK moddasi bilan ko‘rsatiladi
+              </div>
+            </section>
 
-        <div className="relative z-10 p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs text-amber-300/95 font-medium">
-              <EPoligonLogo size="xs" className="rounded-lg border border-ds-success/40" />
-              <span>E-Poligon · Huquqni muhofaza qilish akademiyasi</span>
-              {!activeCase.isDefaultCase && (
+            <section className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] xl:grid-cols-[1fr_1.25fr_0.85fr] gap-5">
+              {/* Ish yo'li */}
+              <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1E40AF] text-white p-6 shadow-xl shadow-blue-600/25">
+                <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full border border-white/20" />
+                <div className="relative flex items-center justify-between text-[14px] font-semibold">
+                  <span>Ish yo‘li</span>
+                  <span className="text-white/80">№ {caseNo}</span>
+                </div>
+                <div className="relative mt-5 flex items-end gap-2">
+                  <span className="text-[64px] leading-none font-extrabold tracking-tight">{metrics.totalScore}</span>
+                  <span className="mb-2 text-[16px] text-white/85">ball</span>
+                </div>
+                <div className="relative mt-3 text-[16px] font-bold">{jk}-modda — {dc.title}</div>
+                <div className="relative text-[14px] text-white/80">{doneSteps === 0 ? 'Hali boshlanmagan' : doneSteps === 6 ? 'Ish sudga yetdi' : `${current}-qadamda: ${dc.stepTitles[current - 1]}`}</div>
+                <div className="relative mt-5 grid grid-cols-3 gap-2.5">
+                  {[
+                    { v: `${doneSteps}/6`, l: 'qadam', I: CheckCircle2 },
+                    { v: `${accepted}/${ids.length}`, l: 'hujjat', I: FileSignature },
+                    { v: `${returned}`, l: 'qaytarilgan', I: AlertTriangle },
+                  ].map(({ v, l, I }) => (
+                    <div key={l} className="rounded-2xl bg-white/15 backdrop-blur-sm py-3 text-center">
+                      <I className="w-4 h-4 mx-auto text-white/85" />
+                      <div className="mt-1 text-[18px] font-bold">{v}</div>
+                      <div className="text-[12px] text-white/80">{l}</div>
+                    </div>
+                  ))}
+                </div>
                 <button
                   type="button"
-                  onClick={() => onActivateCase('case-168', false)}
-                  className="ml-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-[11px] text-amber-200 transition-colors cursor-pointer"
+                  onClick={() => onNavigate('investigation')}
+                  className="relative mt-5 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-white text-[#1D4ED8] font-semibold py-3 text-[15px] hover:bg-blue-50 cursor-pointer"
                 >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Asosiy kazusga qaytish</span>
+                  {doneSteps === 0 ? 'Tergovni boshlash' : 'Tergovni davom ettirish'} <ArrowRight className="w-4 h-4" />
                 </button>
-              )}
-            </div>
+              </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
-              {(() => {
-                try {
-                  const r = window.localStorage.getItem('e_poligon_role_v1');
-                  return r === 'admin' ? 'Admin · barcha funksiyalar' : r === 'tergovchi' ? 'Tinglovchi kabineti' : r === 'prokuror' ? 'Tinglovchi kabineti · prokuror nazorati' : 'Tergovchi va prokurorlar uchun trenajyor';
-                } catch {
-                  return 'Tergovchi va prokurorlar uchun trenajyor';
-                }
-              })()}
-            </h1>
+              {/* Ish bosqichlari */}
+              <div className="rounded-[28px] bg-ds-surface p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_28px_rgba(15,23,42,0.06)]">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[17px] font-bold text-ds-fg">Ish bosqichlari</h2>
+                  <span className="text-[13px] text-ds-muted">{doneSteps} / 6 yakunlandi</span>
+                </div>
+                <ol className="mt-4 space-y-1.5">
+                  {dc.stepTitles.map((t, i) => {
+                    const n = i + 1;
+                    const done = stepDone(n);
+                    const now = n === current && !done;
+                    return (
+                      <li key={n}>
+                        <button
+                          type="button"
+                          onClick={() => onStartInvestigation(n)}
+                          className={`w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left cursor-pointer transition-colors ${
+                            now ? 'bg-ds-primary text-white shadow-md shadow-blue-600/25' : 'hover:bg-ds-surface-2 text-ds-fg'
+                          }`}
+                        >
+                          <span className={`w-7 h-7 shrink-0 rounded-full grid place-items-center text-[13px] font-bold ${now ? 'bg-white/20' : done ? 'bg-green-100 text-green-700' : 'bg-ds-surface-2 text-ds-muted'}`}>
+                            {done ? '✓' : n}
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-[14px] font-semibold truncate">{t}</span>
+                            <span className={`block text-[12px] truncate ${now ? 'text-white/80' : 'text-ds-muted'}`}>{dc.stepPhases[i]}</span>
+                          </span>
+                          {now && <span className="text-[12px] font-semibold rounded-full bg-white/20 px-2.5 py-0.5">hozir</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
 
-            <p className="text-sm text-slate-200/90 leading-relaxed max-w-xl">
-              Talaba bitta ishni boshidan oxirigacha o‘zi yuritadi: xabar qabul qiladi, dalil yig‘adi,
-              so‘roq qiladi va sudda natijasini ko‘radi. Xato qilsa, dastur darhol aytadi.
-            </p>
-          </div>
-
-        </div>
-      </section>
+              {/* Voqea joyi */}
+              <div className="relative overflow-hidden rounded-[28px] min-h-[300px] lg:col-span-2 xl:col-span-1 bg-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_28px_rgba(15,23,42,0.06)]">
+                {!sceneImgFailed ? (
+                  <img src={VISUAL_ASSETS.crimeSceneLab} alt="Voqea joyi" referrerPolicy="no-referrer" onError={() => setSceneImgFailed(true)} className="absolute inset-0 w-full h-full object-cover" />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-slate-200 to-slate-300" />
+                )}
+                <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/90 backdrop-blur p-4">
+                  <div className="text-[12px] text-slate-500">Kazus</div>
+                  <div className="text-[15px] font-bold text-slate-900">{dc.title}</div>
+                  <div className="text-[13px] text-slate-600">{dc.sub}</div>
+                  <button type="button" onClick={() => onNavigate('universal')} className="mt-2 text-[13px] font-semibold text-[#2563EB] hover:underline cursor-pointer">
+                    Boshqa jinoyat turini tanlash →
+                  </button>
+                </div>
+              </div>
+            </section>
+          </>
+        );
+      })()}
 
       {/* Uchta asosiy yo'l: kirgan odam darhol nima qilishni ko'radi */}
       <section className="space-y-3">

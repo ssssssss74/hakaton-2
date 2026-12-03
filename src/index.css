@@ -35,24 +35,31 @@
 }
 
 [data-theme="light"] {
-  --ds-bg: #F5F7FA;
+  --ds-bg: #F3F5F9;
   --ds-sidebar: #FFFFFF;
   --ds-surface: #FFFFFF;
-  --ds-surface-2: #F1F5F9;
-  --ds-border: #E2E8F0;
-  --ds-border-strong: #CBD5E1;
-  --ds-primary: #1D4ED8;
-  --ds-primary-hover: #2563EB;
-  --ds-accent: #0891B2;
-  --ds-accent-2: #7C3AED;
-  --ds-success: #059669;
+  --ds-surface-2: #F4F6FA;
+  --ds-border: #E8ECF2;
+  --ds-border-strong: #D5DCE6;
+  --ds-primary: #2563EB;
+  --ds-primary-hover: #1D4ED8;
+  --ds-accent: #2563EB;
+  --ds-accent-2: #6366F1;
+  --ds-success: #16A34A;
   --ds-warning: #D97706;
   --ds-danger: #DC2626;
-  --ds-fg: #1E293B;
+  --ds-fg: #0F172A;
   --ds-muted: #64748B;
   --ds-on-primary: #FFFFFF;
-  --ds-link: #1D4ED8;
-  color-scheme: light;
+  --ds-link: #2563EB;
+}
+
+/* Yumshoq «bento» kartalar (epoligon.netlify.app uslubi) */
+[data-theme="light"] main .rounded-2xl.bg-ds-surface,
+[data-theme="light"] main .surface-card {
+  border-radius: 22px;
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 28px rgba(15, 23, 42, 0.06);
 }
 
 /* base qatlamida: ichki panellarning o'z bg-klasslari ustun bo'lishi uchun */
