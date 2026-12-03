@@ -516,7 +516,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                                 : 'text-ds-muted'
                           }`}
                         >
-                          {isCurrent ? 'Faol bosqich' : isCompleted ? 'Yakunlandi' : 'Ochiq'}
+                          {docCase.stepPhases[step.id - 1]}{isCompleted ? ' · ✓' : ''}
                         </div>
                       </div>
                     </motion.button>
@@ -532,7 +532,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
           <section className="rounded-2xl border-2 border-ds-primary/30 bg-ds-surface px-5 py-4 grid gap-4 md:grid-cols-[1fr_auto] items-start">
             <div>
               <div className="text-lg font-bold text-ds-fg">
-                {currentStep}-qadam: {G.title} — nima qilasiz?
+                {currentStep}-qadam · {docCase.stepPhases[currentStep - 1]}: {G.title} — nima qilasiz?
               </div>
               <ol className="mt-2 space-y-1.5">
                 {G.todo.map((t, k) => (

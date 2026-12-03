@@ -19,6 +19,8 @@ export type ActionId =
   | 'ushlash'
   | 'gumon'
   | 'tintuv'
+  | 'olib'
+  | 'yuborish'
   | 'ekspertiza'
   | 'ayblov'
   | 'ayblanuvchi'
@@ -44,7 +46,15 @@ export interface UAction {
   sample: (c: CrimeCard) => string;
 }
 
-export const GROUPS = ['Xabar va tekshiruv', 'Ish qo‘zg‘atish', 'Tergov harakatlari', 'Ushlash va gumon', 'Ayblov', 'Yakun'];
+// JPK bosqichlari: tergovga qadar tekshiruv (329-modda, 10 sutka, prokuror 1 oygacha uzaytiradi) →
+// tekshiruv natijasi bo'yicha bitta qaror (330-modda) → dastlabki tergov (350-modda) → yakun.
+export const GROUPS = ['Tergovga qadar tekshiruv', 'Tekshiruv natijasi: qaror', 'Ushlash va gumon qilinuvchi', 'Dastlabki tergov: tergov harakatlari', 'Ayblov', 'Yakun'];
+export const GROUP_NOTE: Record<string, string> = {
+  'Tergovga qadar tekshiruv': 'JPK 329: 10 sutka. Hujjat va tushuntirish olish, hodisa joyini ko‘zdan kechirish, ekspertiza, olib qo‘yish, ushlash mumkin; boshqa tergov harakatlari mumkin emas.',
+  'Tekshiruv natijasi: qaror': 'JPK 330: uchtadan faqat bittasi — ish qo‘zg‘atish, rad etish yoki tergovga qarashliligi bo‘yicha yuborish.',
+  'Ushlash va gumon qilinuvchi': 'Ushlash ish qo‘zg‘atilgunga qadar ham mumkin; so‘roq esa faqat ish qo‘zg‘atilgandan keyin.',
+  'Dastlabki tergov: tergov harakatlari': 'JPK 350: ish ish yurituvga qabul qilingandan keyin.',
+};
 
 const T = 'Tergovchi, kapitan Qodirov T.';
 const tail = (c: CrimeCard) => `${c.dateLong}, ${c.district}.`;
@@ -58,7 +68,7 @@ const name = (p: { name: string; short: string }) => [p.name.split(' ')[0]];
 export const ACTIONS: UAction[] = [
   {
     id: 'raport',
-    group: 'Xabar va tekshiruv',
+    group: 'Tergovga qadar tekshiruv',
     title: 'Xabarni ro‘yxatga olish (raport)',
     hint: 'Ish shu bilan boshlanadi: ariza qayd etiladi',
     needs: [],
@@ -91,7 +101,7 @@ Imzo: ________`,
   },
   {
     id: 'tushuntirish',
-    group: 'Xabar va tekshiruv',
+    group: 'Tergovga qadar tekshiruv',
     title: 'Tushuntirish olish',
     hint: 'Tergovga qadar tekshiruvda',
     needs: [],
@@ -124,7 +134,7 @@ ${T}: ________ (imzo)`,
   },
   {
     id: 'hjk',
-    group: 'Xabar va tekshiruv',
+    group: 'Tergovga qadar tekshiruv',
     title: 'Hodisa joyini ko‘zdan kechirish',
     hint: 'Ish qo‘zg‘atilgunga qadar ham mumkin',
     needs: [],
@@ -163,7 +173,7 @@ ${T}: ________ (imzo)`,
   },
   {
     id: 'qozgatish',
-    group: 'Ish qo‘zg‘atish',
+    group: 'Tekshiruv natijasi: qaror',
     title: 'Jinoyat ishini qo‘zg‘atish',
     hint: 'Sabab + asos + JK moddasi',
     needs: [],
@@ -206,7 +216,7 @@ Imzo: ________`,
   },
   {
     id: 'rad',
-    group: 'Ish qo‘zg‘atish',
+    group: 'Tekshiruv natijasi: qaror',
     title: 'Ish qo‘zg‘atishni rad etish',
     hint: 'Faqat jinoyat alomati bo‘lmasa',
     needs: [],
@@ -243,8 +253,84 @@ ${T}
 Imzo: ________`,
   },
   {
+    id: 'olib',
+    group: 'Tergovga qadar tekshiruv',
+    title: 'Olib qo‘yish',
+    hint: 'Tekshiruvda ham mumkin (JPK 329)',
+    needs: [],
+    docKind: 'Bayonnoma',
+    docSubtitle: 'Olib qo‘yish',
+    docTitle: 'BAYONNOMA',
+    legalBasis: 'JPK: olib qo‘yish (tergovga qadar tekshiruvda ham — 329-modda)',
+    brief: (c) => `Ish uchun ahamiyatli narsa yoki hujjatni (${c.item}) olib qo‘ying: asos, xolislar, avval ixtiyoriy topshirish taklifi, nima olindi, qadoqlash va muhrlash.`,
+    structure: ['Sana, joy, vaqt (boshlandi/tugadi)', 'Asos', 'Xolislar, ishtirokchilar, huquqlar', 'Ixtiyoriy topshirish taklifi', 'Nima olib qo‘yildi', 'Qadoqlash va muhrlash', 'Imzolar'],
+    checks: (c) => [
+      common.date(),
+      common.timeRange(),
+      common.author(),
+      { id: 'xolis', label: 'Xolislar ishtirok etgani', norm: 'Xolislar ishtiroki', critical: true, test: re('xolis') },
+      { id: 'ixtiyoriy', label: 'Ixtiyoriy topshirish taklif qilingani', norm: 'Olib qo‘yish tartibi', critical: true, test: re('ixtiyoriy') },
+      { id: 'nima', label: `Olib qo‘yilgan narsa: ${c.item}`, norm: 'Bayonnoma tarkibi', critical: true, test: re(c.itemToken) },
+      { id: 'muhr', label: 'Qadoqlangan va muhrlangan', norm: 'Dalilni saqlash', critical: true, test: every(re('qadoq'), re('muhr')) },
+      common.signatures(),
+    ],
+    sample: (c) => `Olib qo‘yish
+BAYONNOMA
+
+${c.dateLong}, ${c.district}.
+Boshlandi: 16:00. Tugadi: 16:40.
+
+${T} ${c.reporter.short}ning arizasi bo‘yicha tergovga qadar tekshiruv doirasida, xolislar Aliyeva N. va Toshpulatov R. ishtirokida olib qo‘yish o‘tkazdi. Ishtirokchilarga huquqlari tushuntirildi.
+
+Olib qo‘yishdan oldin ${c.item}ni ixtiyoriy topshirish taklif qilindi; ixtiyoriy topshirildi.
+
+Olib qo‘yilgan narsa: ${c.item}. U qadoqlandi va xolislar imzosi bilan muhrlandi.
+
+Bayonnoma o‘qib berildi, arz va mulohazalar yo‘q.
+Xolislar: ________ ________
+${T}: ________ (imzo)`,
+  },
+  {
+    id: 'yuborish',
+    group: 'Tekshiruv natijasi: qaror',
+    title: 'Tergovga qarashliligi bo‘yicha yuborish',
+    hint: 'Ish boshqa organ yoki hududga tegishli bo‘lsa',
+    needs: [],
+    docKind: 'Qaror',
+    docSubtitle: 'Ariza (xabar)ni tergovga qarashliligi bo‘yicha yuborish to‘g‘risida',
+    docTitle: 'QAROR',
+    legalBasis: 'JPK 330, 335-moddalar',
+    brief: () => 'Agar jinoyat boshqa hududda sodir etilgan yoki boshqa organ tergoviga tegishli bo‘lsa, arizani tegishli organga yuborish haqida qaror yozing: nima uchun, qaysi organga, arizachiga va prokurorga xabar.',
+    structure: ['Sana, joy, tuzuvchi', 'ANIQLADIM: ariza mazmuni', 'Nega boshqa organga tegishli', 'QAROR QILDIM: qaysi organga yuborilsin', 'Arizachiga va prokurorga xabar', 'Imzo'],
+    checks: () => [
+      common.date(),
+      common.author(),
+      common.aniqladim(),
+      { id: 'sabab', label: 'Nega boshqa organ yoki hududga tegishli', norm: 'Tergovga qarashlilik', critical: true, test: re('tergovga qarashli', 'hududida sodir', 'tegishli organ') },
+      common.qarorQildim(),
+      { id: 'xabar', label: 'Arizachiga va prokurorga xabar', norm: 'Ariza beruvchining huquqi', critical: true, test: every(re('arizachi'), re('prokuror', 'prokuratura')) },
+      common.signatures(),
+    ],
+    sample: (c) => `Ariza (xabar)ni tergovga qarashliligi bo‘yicha yuborish to‘g‘risida
+QAROR
+
+${tail(c)}
+
+${T} ${c.reporter.short}ning arizasini ko‘rib chiqib,
+
+ANIQLADIM:
+(Faraz qilinsin:) arizada ko‘rsatilgan qilmish Samarqand shahri hududida sodir etilgan va tekshiruv harakatlarini o‘sha joyda o‘tkazish zarur. Ariza tergovga qarashliligi bo‘yicha tegishli organga tegishli.
+
+QAROR QILDIM:
+1. Ariza materiallari Samarqand shahar IIB Tergov bo‘limiga tergovga qarashliligi bo‘yicha yuborilsin.
+2. Bu haqda arizachi ${c.reporter.short}ga va prokurorga xabar berilsin.
+
+${T}
+Imzo: ________`,
+  },
+  {
     id: 'jabrlanuvchi',
-    group: 'Ish qo‘zg‘atish',
+    group: 'Dastlabki tergov: tergov harakatlari',
     title: 'Jabrlanuvchi deb topish',
     hint: 'Zarar ko‘rgan shaxs huquq oladi',
     needs: ['initiated'],
@@ -285,7 +371,7 @@ Imzo: ________`,
   },
   {
     id: 'guvoh',
-    group: 'Tergov harakatlari',
+    group: 'Dastlabki tergov: tergov harakatlari',
     title: 'Guvohni so‘roq qilish',
     hint: 'Yolg‘on ko‘rsatuv uchun javobgarlik',
     needs: ['initiated'],
@@ -328,14 +414,14 @@ ${T}: ________ (imzo)`,
   },
   {
     id: 'ushlash',
-    group: 'Ushlash va gumon',
+    group: 'Ushlash va gumon qilinuvchi',
     title: 'Gumon qilinuvchini ushlash',
     hint: 'Asos, soat, huquqlar, prokurorga xabar',
-    needs: ['initiated'],
+    needs: [],
     docKind: 'Bayonnoma',
     docSubtitle: 'Gumon qilinuvchini ushlash',
     docTitle: 'BAYONNOMA',
-    legalBasis: 'JPK: gumon qilinuvchini ushlash asoslari va tartibi',
+    legalBasis: 'JPK: gumon qilinuvchini ushlash (ish qo‘zg‘atilgunga qadar ham — 222, 224, 329-moddalar)',
     brief: (c) => `${c.suspect.short}ni ushlash bayonnomasini tuzing: ushlash asosi (${c.detainGround}), aniq vaqti, huquqlari va himoyachi, prokurorga va qarindoshlariga xabar berilishi.`,
     structure: ['Sana, joy, ushlangan vaqti (soat, daqiqa)', 'Ushlangan shaxs', 'Ushlash asosi', 'Huquqlari tushuntirildi, himoyachi', 'Shaxsiy tintuv natijasi', 'Prokurorga va qarindoshlariga xabar', 'Imzolar'],
     checks: (c) => [
@@ -356,7 +442,7 @@ BAYONNOMA
 ${c.dateLong}, ${c.district} IIB.
 Ushlangan vaqti: 09:30.
 
-${T} JK ${c.jk}-moddasi bo‘yicha qo‘zg‘atilgan jinoyat ishi bo‘yicha ${c.suspect.name}ni (${c.suspect.born}-y.t., ${c.suspect.address}) gumon qilinuvchi sifatida ushladi.
+${T} JK ${c.jk}-moddasida nazarda tutilgan jinoyat yuzasidan ${c.suspect.name}ni (${c.suspect.born}-y.t., ${c.suspect.address}) gumon qilinuvchi sifatida ushladi.
 
 Ushlash asosi: ${c.detainGround}.
 
@@ -369,7 +455,7 @@ ${T}: ________ (imzo)`,
   },
   {
     id: 'gumon',
-    group: 'Ushlash va gumon',
+    group: 'Ushlash va gumon qilinuvchi',
     title: 'Gumon qilinuvchini so‘roq qilish',
     hint: 'Faqat advokat bilan, bosimsiz',
     needs: ['initiated', 'detained'],
@@ -414,7 +500,7 @@ ${T}: ________ (imzo)`,
   },
   {
     id: 'tintuv',
-    group: 'Tergov harakatlari',
+    group: 'Dastlabki tergov: tergov harakatlari',
     title: 'Tintuv',
     hint: 'Qaror asosida, xolislar bilan',
     needs: ['initiated'],
@@ -453,10 +539,10 @@ ${T}: ________ (imzo)`,
   },
   {
     id: 'ekspertiza',
-    group: 'Tergov harakatlari',
+    group: 'Tergovga qadar tekshiruv',
     title: 'Ekspertiza tayinlash',
-    hint: 'Aniq savollar, himoyani tanishtirish',
-    needs: ['initiated'],
+    hint: 'Tekshiruvda ham mumkin (JPK 329)',
+    needs: [],
     docKind: 'Qaror',
     docSubtitle: 'Ekspertiza tayinlash to‘g‘risida',
     docTitle: 'QAROR',
@@ -698,13 +784,14 @@ export function findViolations(done: { id: ActionId; at: number }[]): Violation[
   for (const d of done) {
     const a = ACTION_BY_ID[d.id];
     if (a.needs.includes('initiated') && (!init || d.at < init))
-      out.push({ action: d.id, text: `«${a.title}» jinoyat ishi qo‘zg‘atilmasdan bajarilgan. Bu dalil sudda maqbul deb topilmasligi mumkin.` });
+      out.push({ action: d.id, text: `«${a.title}» jinoyat ishi qo‘zg‘atilmasdan bajarilgan. Tergovga qadar tekshiruvda bu harakat mumkin emas (JPK 329) — dalil maqbul bo‘lmaydi.` });
     if (a.needs.includes('detained') && (!det || d.at < det))
-      out.push({ action: d.id, text: `«${a.title}»: shaxs ushlanmagan yoki gumon qilinuvchi maqomi rasmiylashtirilmagan.` });
+      out.push({ action: d.id, text: `«${a.title}»: shaxs gumon qilinuvchi sifatida rasmiylashtirilmagan (ushlash bayonnomasi yo‘q).` });
     if (a.needs.includes('charged') && (!chg || d.at < chg))
       out.push({ action: d.id, text: `«${a.title}» ayblov e’lon qilinmasdan bajarilgan.` });
   }
   if (init && !at('raport')) out.push({ action: 'qozgatish', text: 'Ish qo‘zg‘atilgan, lekin uning sababi — ariza/xabar ro‘yxatga olinmagan (raport yo‘q).' });
-  if (init && at('rad')) out.push({ action: 'rad', text: 'Bir xabar bo‘yicha ham ish qo‘zg‘atish, ham rad etish qarori bor — bu bir-biriga zid.' });
+  if (init && at('rad')) out.push({ action: 'rad', text: 'Bir xabar bo‘yicha ham ish qo‘zg‘atish, ham rad etish qarori bor — JPK 330 bo‘yicha faqat bitta qaror qabul qilinadi.' });
+  if (at('yuborish') && (init || at('rad'))) out.push({ action: 'yuborish', text: 'Ariza boshqa organga yuborilgan, lekin shu xabar bo‘yicha o‘zingiz ham qaror qabul qilgansiz — JPK 330 ga zid.' });
   return out;
 }

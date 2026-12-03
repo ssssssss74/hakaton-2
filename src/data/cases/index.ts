@@ -53,7 +53,17 @@ export interface DocCase {
   prosecutorDraft: string;
   prosecutorSample: string;
   stepTitles: string[]; // 6 ta qadam nomi
+  stepPhases: string[]; // har qadam qaysi JPK bosqichiga tegishli
   court: CourtScript;
+}
+
+function swap23<T>(r: Record<number, T>, fixOrder = false): Record<number, T> {
+  const o = { ...r, 2: r[3], 3: r[2] };
+  if (fixOrder) {
+    (o as Record<number, unknown>)[2] = { ...(r[3] as object), order: 2 };
+    (o as Record<number, unknown>)[3] = { ...(r[2] as object), order: 3 };
+  }
+  return o;
 }
 
 export const DOC_CASES: Record<DocCaseId, DocCase> = {
@@ -63,27 +73,30 @@ export const DOC_CASES: Record<DocCaseId, DocCase> = {
     sub: 'Bank kartasidan 42,5 mln so‘m · JK 168-modda',
     org: INVESTIGATION_ORG,
     prosecutorOrg: PROSECUTOR_ORG,
-    tasks: INVESTIGATION_TASKS,
+    // JPK 329: ish qo'zg'atilgunga qadar dalilni «ishga qo'shib» bo'lmaydi — shuning uchun
+    // ish qo'zg'atish (2) dalillarni ishga qo'shishdan (3) oldin turadi.
+    tasks: swap23(INVESTIGATION_TASKS, true),
     materials: INVESTIGATION_MATERIALS,
-    drafts: INVESTIGATION_DRAFTS,
-    samples: INVESTIGATION_SAMPLES,
+    drafts: swap23(INVESTIGATION_DRAFTS),
+    samples: swap23(INVESTIGATION_SAMPLES),
     prosecutorTask: PROSECUTOR_TASK,
     prosecutorDraft: PROSECUTOR_DRAFT,
     prosecutorSample: PROSECUTOR_SAMPLE,
-    stepTitles: ['Xabar keldi', 'Dalil yig‘ish', 'Ish ochish', 'So‘roq', 'Prokuror tekshiradi', 'Natija: ish sudda'],
+    stepTitles: ['Xabarni ro‘yxatga olish', 'Ish qo‘zg‘atish', 'Dalillarni ishga qo‘shish', 'So‘roq', 'Ayblov xulosasi va prokuror', 'Sud: ayblovni asoslash'],
+    stepPhases: ['Tergovga qadar tekshiruv', 'Ish qo‘zg‘atish', 'Dastlabki tergov', 'Dastlabki tergov', 'Dastlabki tergov → prokuror', 'Sud'],
     court: {
       defendantShort: 'D. Tursunov',
       opening:
         'Sud majlisi ochiq deb e’lon qilinadi. Jinoyat ishi 102-2026/TSH-0418: sudlanuvchi Tursunov Dilshod Alisherovich, JK 168-moddasi 3-qismi.',
       evidence: [
         { step: 1, name: 'Xabarni ro‘yxatga olish raporti', short: 'Raport', objection: 'Xabar qonun tartibida ro‘yxatga olinmagan. Shundan keyingi barcha harakatlarning qonuniy asosi yo‘q.' },
-        { step: 2, name: 'Raqamli dalillarni ishga qo‘shish qarori', short: 'Raqamli dalillar', objection: 'Raqamli dalillar ishga belgilangan tartibda qo‘shilmagan. Bank va billing ma’lumotlari dalil sifatida maqbul emas.' },
-        { step: 3, name: 'Jinoyat ishini qo‘zg‘atish qarori', short: 'Ish qo‘zg‘atish', objection: 'Ish qo‘zg‘atish qarorida asos yoki modda to‘liq ko‘rsatilmagan.' },
+        { step: 2, name: 'Jinoyat ishini qo‘zg‘atish qarori', short: 'Ish qo‘zg‘atish', objection: 'Ish qo‘zg‘atish qarorida asos yoki modda to‘liq ko‘rsatilmagan. Shundan keyingi tergov harakatlari shubha ostida.' },
+        { step: 3, name: 'Raqamli dalillarni ishga qo‘shish qarori', short: 'Raqamli dalillar', objection: 'Raqamli dalillar ishga belgilangan tartibda qo‘shilmagan. Bank va billing ma’lumotlari dalil sifatida maqbul emas.' },
         { step: 4, name: 'Gumon qilinuvchini so‘roq qilish bayonnomasi', short: 'So‘roq', objection: 'So‘roq talabga javob bermaydi — himoyaga bo‘lgan huquq yoki tartib buzilgan. Bu ko‘rsatuv dalil bo‘la olmaydi.' },
         { step: 5, name: 'Ayblov xulosasi', short: 'Ayblov xulosasi', objection: 'Ayblov xulosasida dalillar va aybning mazmuni yetarli bayon qilinmagan.' },
       ],
       alibi: 'Men aybsizman. 19-noyabr soat 14:15 da Sergelidagi avtoustaxonada edim, kartamni tanishim so‘rab olgan.',
-      rebuttalStep: 2,
+      rebuttalStep: 3,
       rebuttal:
         'Billing ma’lumotiga ko‘ra, aynan shu vaqtda sudlanuvchining qurilmasi (IMEI 354892104491820) Yunusobodda bo‘lgan. ATM #412 kamerasi uni 14:19 da qayd etgan. Alibi rad etiladi.',
       noRebuttal: 'Ayblovda sudlanuvchining alibisini rad etadigan maqbul dalil yo‘q.',
@@ -103,7 +116,8 @@ export const DOC_CASES: Record<DocCaseId, DocCase> = {
     prosecutorTask: OGRILIK_PROSECUTOR_TASK,
     prosecutorDraft: OGRILIK_PROSECUTOR_DRAFT,
     prosecutorSample: OGRILIK_PROSECUTOR_SAMPLE,
-    stepTitles: ['Ariza', 'Hodisa joyi', 'Ish qo‘zg‘atish', 'So‘roq', 'Ekspertiza', 'Ayblov'],
+    stepTitles: ['Arizani ro‘yxatga olish', 'Hodisa joyini ko‘zdan kechirish', 'Ish qo‘zg‘atish', 'Gumon qilinuvchi so‘rog‘i', 'Ekspertiza', 'Ayblov'],
+    stepPhases: ['Tergovga qadar tekshiruv', 'Tergovga qadar tekshiruv', 'Ish qo‘zg‘atish', 'Dastlabki tergov', 'Dastlabki tergov', 'Dastlabki tergov'],
     court: {
       defendantShort: 'J. Sobirov',
       opening:

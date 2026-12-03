@@ -140,7 +140,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {[
             {
               n: '1',
-              title: 'Dastlabki tergov',
+              title: 'Sudgacha ish yuritish',
               text: 'Bitta jinoyat ishini xabar kelgandan sudga qadar yuritasiz. Har qadamda hujjatni o‘zingiz yozasiz — xato qilsangiz, sud uni ko‘rsatadi.',
               btn: completedSteps === 0 ? 'Tergovni boshlash' : `${state.currentStep}-qadamdan davom etish`,
               img: VISUAL_ASSETS.dispatch102,

@@ -96,7 +96,7 @@ const NAV_ITEMS: Array<{
 }> = [
   { id: 'dashboard', group: 'Boshlash', label: 'Bosh sahifa', sublabel: 'Qayerdan boshlashni ko‘rsatadi', icon: Radio },
   { id: 'universal', group: 'Mashq qilish', label: 'Istalgan jinoyat ishi', sublabel: 'JK moddasini tanlab, JPK bo‘yicha yuritish', icon: Scale },
-  { id: 'investigation', group: 'Mashq qilish', label: 'Dastlabki tergov', sublabel: 'Ishni xabardan sudgacha yuritish', icon: Briefcase },
+  { id: 'investigation', group: 'Mashq qilish', label: 'Sudgacha ish yuritish', sublabel: 'Tekshiruv → ish qo‘zg‘atish → tergov → sud', icon: Briefcase },
   { id: 'practice', group: 'Mashq qilish', label: 'Virtual amaliyot', sublabel: 'Prokuror → Tergovchi · 16 harakat', icon: FileSignature },
   { id: 'crime_scene_3d', group: 'Mashq qilish', label: '3D hodisa joyi', sublabel: 'Joyni aylanib, dalil topish', icon: Box },
   { id: 'leaderboard', group: 'Natija', label: 'Reyting', sublabel: 'Kim qanchalik to‘g‘ri bajardi', icon: Trophy },
@@ -248,7 +248,7 @@ export const Layout: React.FC<LayoutProps> = ({
                       <div className="flex-1">
                         {main && (
                           <div className="inline-flex items-center rounded-full bg-amber-300 px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-slate-950">
-                            Tinglovchi uchun · dastlabki tergov
+                            Tinglovchi uchun · sudgacha ish yuritish
                           </div>
                         )}
                         <div className={`${main ? 'mt-3 text-3xl' : 'mt-4 text-xl'} font-bold text-white`}>{r.title}</div>

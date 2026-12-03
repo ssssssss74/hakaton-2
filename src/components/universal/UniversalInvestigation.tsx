@@ -4,7 +4,7 @@ import { DocumentEditor } from '../practice/DocumentEditor';
 import { usePracticeStore } from '../practice/practiceStore';
 import type { PracticeMaterial } from '../../data/practiceData';
 import { CRIME_PRESETS, CUSTOM_KEY, customCard, fab, type CrimeCard } from '../../data/universal/crimes';
-import { ACTIONS, ACTION_BY_ID, GROUPS, draftFor, findViolations, taskIdFor, toTask, type ActionId, type UAction } from '../../data/universal/actions';
+import { ACTIONS, ACTION_BY_ID, GROUPS, GROUP_NOTE, draftFor, findViolations, taskIdFor, toTask, type ActionId, type UAction } from '../../data/universal/actions';
 
 const CASE_KEY = 'e_poligon_uni_case_v1';
 
@@ -225,6 +225,7 @@ const CaseDesk: React.FC<{
             return (
               <div key={g} className="mt-2">
                 <div className="px-2 py-1 text-[12px] font-bold uppercase tracking-wide text-ds-muted">{g}</div>
+                {GROUP_NOTE[g] && <div className="px-2 pb-1.5 text-[12px] leading-snug text-ds-muted">{GROUP_NOTE[g]}</div>}
                 {items.map((a) => {
                   const d = docOf(a.id);
                   const miss = missingNeeds(a);
