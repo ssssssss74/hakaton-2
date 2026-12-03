@@ -8,58 +8,82 @@
 }
 
 
-/* ===== Virtual Investigator · Hybrid Premium Intelligence — dizayn tokenlari =====
-   Mavzu konteynerga data-theme="dark" | "light" bilan beriladi (Layout ekran bo'yicha tanlaydi).
-   Komponentlarda: bg-ds-bg, bg-ds-surface, text-ds-fg, text-ds-muted, border-ds-border,
-   bg-ds-primary, text-ds-accent, text-ds-accent-2, text-ds-success ... */
+/* ===== Hybrid Forensic Command Center — DIZAYN TOKENLARI (yagona manba) =====
+   Hujjat: docs/DESIGN_SYSTEM.md
+   Mavzu konteynerga data-theme="light" | "dark" bilan beriladi (Layout: VIEW_THEME).
+   Light — kundalik ish, hujjatlar, boshqaruv, analitika. Dark — 3D tergov, forensic, immersive.
+   Utilitalar: bg-ds-*, text-ds-*, border-ds-*, ring-ds-focus, rounded-ds-*, shadow-ds-*, text-ds-* (shkala).
+   AA eslatma: brend accent #16877D va secondary #64748B kichik matnda AA dan o'tmaydi —
+   shuning uchun matn tokenlari #11766D / #5B6B7F (kontrast jadvali hujjatda). */
 :root,
-[data-theme="dark"] {
-  --ds-bg: #090E18;
-  --ds-sidebar: #151F30;
-  --ds-surface: #1E2C40;
-  --ds-surface-2: #253650;
-  --ds-border: rgba(148, 163, 184, 0.16);
-  --ds-border-strong: rgba(148, 163, 184, 0.3);
-  --ds-primary: #2563EB;
-  --ds-primary-hover: #3B82F6;
-  --ds-accent: #00C2FF;
-  --ds-accent-2: #7C3AED;
-  --ds-success: #10B981;
-  --ds-warning: #F59E0B;
-  --ds-danger: #F43F5E;
-  --ds-fg: #F1F5F9;
-  --ds-muted: #94A3B8;
+[data-theme="light"] {
+  --ds-bg: #F2F5F4;
+  --ds-sidebar: #FFFFFF;
+  --ds-surface: #FFFFFF;
+  --ds-surface-2: #F7F9F8;
+  --ds-elevated: #FFFFFF;
+  --ds-border: #E1E8E5;
+  --ds-border-strong: #CBD6D1;
+  --ds-border-input: #7C9189;
+  --ds-primary: #15253A;
+  --ds-primary-hover: #22385A;
   --ds-on-primary: #FFFFFF;
-  --ds-link: #60A5FA;
+  --ds-accent: #11766D;
+  --ds-accent-brand: #16877D;
+  --ds-accent-2: #D6A84F;
+  --ds-gold: #D6A84F;
+  --ds-gold-text: #8A6417;
+  --ds-on-gold: #15253A;
+  --ds-fg: #172536;
+  --ds-muted: #5B6B7F;
+  --ds-link: #11766D;
+  --ds-success: #15803D;
+  --ds-warning: #B45309;
+  --ds-danger: #B91C1C;
+  --ds-focus: #16877D;
+  --ds-overlay: rgba(11, 18, 32, 0.55);
+  --ds-shadow-card: 0 1px 2px rgba(21, 37, 58, 0.05), 0 8px 24px rgba(21, 37, 58, 0.06);
+  --ds-shadow-raised: 0 2px 4px rgba(21, 37, 58, 0.06), 0 16px 40px rgba(21, 37, 58, 0.12);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ds-bg: #0B1220;
+  --ds-sidebar: #131F30;
+  --ds-surface: #131F30;
+  --ds-surface-2: #1A2A3D;
+  --ds-elevated: #1A2A3D;
+  --ds-border: #26374B;
+  --ds-border-strong: #33475E;
+  --ds-border-input: #5A7690;
+  --ds-primary: #38B5A5;
+  --ds-primary-hover: #4FC7B7;
+  --ds-on-primary: #0B1220;
+  --ds-accent: #38B5A5;
+  --ds-accent-brand: #38B5A5;
+  --ds-accent-2: #E0B65F;
+  --ds-gold: #E0B65F;
+  --ds-gold-text: #E0B65F;
+  --ds-on-gold: #0B1220;
+  --ds-fg: #F1F5F9;
+  --ds-muted: #A0AEC0;
+  --ds-link: #38B5A5;
+  --ds-success: #4ADE80;
+  --ds-warning: #FBBF24;
+  --ds-danger: #F87171;
+  --ds-focus: #38B5A5;
+  --ds-overlay: rgba(0, 0, 0, 0.6);
+  --ds-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --ds-shadow-raised: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
 }
 
-[data-theme="light"] {
-  --ds-bg: #F3F5F9;
-  --ds-sidebar: #FFFFFF;
-  --ds-surface: #FFFFFF;
-  --ds-surface-2: #F4F6FA;
-  --ds-border: #E8ECF2;
-  --ds-border-strong: #D5DCE6;
-  --ds-primary: #2563EB;
-  --ds-primary-hover: #1D4ED8;
-  --ds-accent: #2563EB;
-  --ds-accent-2: #6366F1;
-  --ds-success: #16A34A;
-  --ds-warning: #D97706;
-  --ds-danger: #DC2626;
-  --ds-fg: #0F172A;
-  --ds-muted: #64748B;
-  --ds-on-primary: #FFFFFF;
-  --ds-link: #2563EB;
-}
-
-/* Yumshoq «bento» kartalar (epoligon.netlify.app uslubi) */
+/* Kartalar (light): yumshoq soya, chegarasiz */
 [data-theme="light"] main .rounded-2xl.bg-ds-surface,
 [data-theme="light"] main .surface-card {
-  border-radius: 22px;
+  border-radius: 16px;
   border-color: transparent;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 28px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--ds-shadow-card);
 }
 
 /* base qatlamida: ichki panellarning o'z bg-klasslari ustun bo'lishi uchun */
@@ -87,6 +111,35 @@
   --color-ds-muted: var(--ds-muted);
   --color-ds-on-primary: var(--ds-on-primary);
   --color-ds-link: var(--ds-link);
+  --color-ds-elevated: var(--ds-elevated);
+  --color-ds-border-input: var(--ds-border-input);
+  --color-ds-accent-brand: var(--ds-accent-brand);
+  --color-ds-gold: var(--ds-gold);
+  --color-ds-gold-text: var(--ds-gold-text);
+  --color-ds-on-gold: var(--ds-on-gold);
+  --color-ds-focus: var(--ds-focus);
+  --shadow-ds-card: var(--ds-shadow-card);
+  --shadow-ds-raised: var(--ds-shadow-raised);
+}
+
+/* Shkalalar: tipografiya (6 pog'ona), radius, bo'shliq 4px asosida (Tailwind: 2=8, 3=12, 4=16, 6=24, 8=32, 12=48, 16=64) */
+@theme {
+  --text-ds-caption: 13px;
+  --text-ds-caption--line-height: 1.45;
+  --text-ds-body: 15px;
+  --text-ds-body--line-height: 1.6;
+  --text-ds-body-lg: 17px;
+  --text-ds-body-lg--line-height: 1.55;
+  --text-ds-h3: 20px;
+  --text-ds-h3--line-height: 1.35;
+  --text-ds-h2: 26px;
+  --text-ds-h2--line-height: 1.25;
+  --text-ds-h1: 34px;
+  --text-ds-h1--line-height: 1.15;
+  --radius-ds-sm: 8px;
+  --radius-ds-md: 12px;
+  --radius-ds-lg: 16px;
+  --radius-ds-xl: 24px;
 }
 
 .font-editorial {
@@ -101,8 +154,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #090E18;
-    color: #F1F5F9;
+    background-color: var(--ds-bg);
+    color: var(--ds-fg);
     overflow-x: clip;
   }
 
@@ -297,3 +350,144 @@
 .simple-ui :is(.uppercase, .tracking-wider, .tracking-widest):not(main[data-view="practice"] *):not(.no-simplify *) {
   letter-spacing: 0.02em !important;
 }
+
+/* ===================================================================
+   KOMPONENTLAR — Hybrid Forensic Command Center (docs/DESIGN_SYSTEM.md)
+   Hamma holatlar: hover, focus-visible (2px fokus halqasi), active, disabled.
+   Ranglar faqat tokenlardan — light/dark konteynerda avtomatik moslashadi.
+   =================================================================== */
+@layer base {
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ds-focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* --- Buttons --- */
+  .ds-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 40px; padding: 0 16px; border-radius: var(--radius-ds-md);
+    font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap;
+    border: 1px solid transparent; cursor: pointer; user-select: none;
+    transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s;
+  }
+  .ds-btn:active:not(:disabled) { transform: translateY(1px); }
+  .ds-btn:disabled, .ds-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .ds-btn--sm { min-height: 32px; padding: 0 12px; font-size: 14px; border-radius: var(--radius-ds-sm); }
+  .ds-btn--lg { min-height: 48px; padding: 0 24px; font-size: 16px; }
+  .ds-btn--icon { width: 40px; padding: 0; }
+  .ds-btn--block { width: 100%; }
+  .ds-btn--primary { background: var(--ds-primary); color: var(--ds-on-primary); }
+  .ds-btn--primary:hover:not(:disabled) { background: var(--ds-primary-hover); }
+  .ds-btn--accent { background: var(--ds-accent); color: var(--ds-on-primary); }
+  [data-theme="light"] .ds-btn--accent { color: #FFFFFF; }
+  .ds-btn--accent:hover:not(:disabled) { filter: brightness(1.08); }
+  .ds-btn--gold { background: var(--ds-gold); color: var(--ds-on-gold); }
+  .ds-btn--gold:hover:not(:disabled) { filter: brightness(1.06); }
+  .ds-btn--secondary { background: var(--ds-surface); color: var(--ds-fg); border-color: var(--ds-border-strong); }
+  .ds-btn--secondary:hover:not(:disabled) { background: var(--ds-surface-2); border-color: var(--ds-border-input); }
+  .ds-btn--ghost { background: transparent; color: var(--ds-fg); }
+  .ds-btn--ghost:hover:not(:disabled) { background: var(--ds-surface-2); }
+  .ds-btn--danger { background: var(--ds-danger); color: #FFFFFF; }
+  [data-theme="dark"] .ds-btn--danger { color: #0B1220; }
+  .ds-btn--danger:hover:not(:disabled) { filter: brightness(1.08); }
+
+  /* --- Inputs, Selects, Textarea --- */
+  .ds-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--ds-fg); }
+  .ds-help { margin-top: 6px; font-size: 13px; color: var(--ds-muted); }
+  .ds-input, .ds-select, .ds-textarea {
+    width: 100%; min-height: 40px; padding: 8px 12px; border-radius: var(--radius-ds-md);
+    background: var(--ds-surface); color: var(--ds-fg); font-size: 15px;
+    border: 1px solid var(--ds-border-input);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .ds-input::placeholder, .ds-textarea::placeholder { color: var(--ds-muted); opacity: 1; }
+  .ds-input:hover, .ds-select:hover, .ds-textarea:hover { border-color: var(--ds-fg); }
+  .ds-input:focus-visible, .ds-select:focus-visible, .ds-textarea:focus-visible {
+    outline: none; border-color: var(--ds-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-focus) 30%, transparent);
+  }
+  .ds-input:disabled, .ds-select:disabled, .ds-textarea:disabled { opacity: .5; cursor: not-allowed; }
+  .ds-input[aria-invalid="true"], .ds-select[aria-invalid="true"], .ds-textarea[aria-invalid="true"] { border-color: var(--ds-danger); }
+  .ds-input--pill { border-radius: 999px; padding-left: 40px; }
+  .ds-select {
+    appearance: none; padding-right: 36px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237C9189' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  .ds-textarea { min-height: 96px; line-height: 1.6; resize: vertical; }
+
+  /* --- Tabs --- */
+  .ds-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--radius-ds-md); background: var(--ds-surface-2); border: 1px solid var(--ds-border); }
+  .ds-tab { min-height: 36px; padding: 0 14px; border-radius: var(--radius-ds-sm); font-size: 14px; font-weight: 600; color: var(--ds-muted); cursor: pointer; transition: background-color .15s, color .15s; }
+  .ds-tab:hover { color: var(--ds-fg); }
+  .ds-tab[aria-selected="true"] { background: var(--ds-surface); color: var(--ds-fg); box-shadow: var(--ds-shadow-card); }
+
+  /* --- Tables --- */
+  .ds-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+  .ds-table th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ds-muted); padding: 12px 16px; background: var(--ds-surface-2); border-bottom: 1px solid var(--ds-border); }
+  .ds-table td { padding: 12px 16px; border-bottom: 1px solid var(--ds-border); color: var(--ds-fg); }
+  .ds-table tbody tr:hover td { background: var(--ds-surface-2); }
+  .ds-table .ds-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* --- Dialogs --- */
+  .ds-dialog-backdrop { position: fixed; inset: 0; z-index: 90; background: var(--ds-overlay); display: grid; place-items: center; padding: 16px; }
+  .ds-dialog { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow: auto; border-radius: var(--radius-ds-xl); background: var(--ds-elevated); color: var(--ds-fg); border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-raised); }
+  .ds-dialog__head { padding: 20px 24px 8px; font-size: 20px; font-weight: 700; }
+  .ds-dialog__body { padding: 8px 24px 16px; font-size: 15px; line-height: 1.6; color: var(--ds-fg); }
+  .ds-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 20px; }
+
+  /* --- Dropdowns --- */
+  .ds-dropdown { min-width: 220px; padding: 6px; border-radius: var(--radius-ds-lg); background: var(--ds-elevated); border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-raised); z-index: 40; }
+  .ds-dropdown__item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: var(--radius-ds-sm); font-size: 14px; color: var(--ds-fg); cursor: pointer; }
+  .ds-dropdown__item:hover, .ds-dropdown__item:focus-visible { background: var(--ds-surface-2); outline-offset: -2px; }
+  .ds-dropdown__label { padding: 8px 12px; font-size: 13px; color: var(--ds-muted); }
+
+  /* --- Badges --- */
+  .ds-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .ds-badge--neutral { background: var(--ds-surface-2); color: var(--ds-fg); border-color: var(--ds-border); }
+  .ds-badge--accent { background: color-mix(in srgb, var(--ds-accent) 12%, transparent); color: var(--ds-accent); border-color: color-mix(in srgb, var(--ds-accent) 30%, transparent); }
+  .ds-badge--gold { background: color-mix(in srgb, var(--ds-gold) 22%, transparent); color: var(--ds-gold-text); border-color: color-mix(in srgb, var(--ds-gold) 45%, transparent); }
+  .ds-badge--success { background: color-mix(in srgb, var(--ds-success) 12%, transparent); color: var(--ds-success); }
+  .ds-badge--warning { background: color-mix(in srgb, var(--ds-warning) 12%, transparent); color: var(--ds-warning); }
+  .ds-badge--danger { background: color-mix(in srgb, var(--ds-danger) 10%, transparent); color: var(--ds-danger); }
+  .ds-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+  /* --- Tooltips: <span data-tooltip="Matn"> — hover va klaviatura fokusida --- */
+  [data-tooltip] { position: relative; }
+  [data-tooltip]::after {
+    content: attr(data-tooltip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px);
+    width: max-content; max-width: 260px; padding: 6px 10px; border-radius: var(--radius-ds-sm);
+    background: #15253A; color: #FFFFFF; font-size: 13px; font-weight: 500; line-height: 1.4; text-align: center; white-space: normal;
+    opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 60;
+  }
+  [data-theme="dark"] [data-tooltip]::after { background: #F1F5F9; color: #0B1220; }
+  [data-tooltip]:hover::after, [data-tooltip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
+  /* --- Navigation --- */
+  .ds-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-ds-md); font-size: 15px; font-weight: 500; color: var(--ds-muted); cursor: pointer; transition: background-color .15s, color .15s; }
+  .ds-nav-item:hover { background: var(--ds-surface-2); color: var(--ds-fg); }
+  .ds-nav-item[aria-current="page"] { background: var(--ds-primary); color: var(--ds-on-primary); }
+
+  /* --- Progress indicators --- */
+  .ds-progress { height: 8px; border-radius: 999px; background: var(--ds-surface-2); overflow: hidden; border: 1px solid var(--ds-border); }
+  .ds-progress__bar { height: 100%; width: var(--value, 0%); background: var(--ds-accent); border-radius: inherit; transition: width .3s; }
+  .ds-progress--gold .ds-progress__bar { background: var(--ds-gold); }
+  .ds-steps { display: flex; gap: 6px; }
+  .ds-steps__dot { flex: 1; height: 6px; border-radius: 999px; background: var(--ds-border); }
+  .ds-steps__dot[data-state="done"] { background: var(--ds-accent); }
+  .ds-steps__dot[data-state="current"] { background: var(--ds-gold); }
+
+  /* --- Empty / Loading / Error states --- */
+  .ds-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 32px 24px; border-radius: var(--radius-ds-lg); border: 1px dashed var(--ds-border-strong); background: var(--ds-surface); color: var(--ds-fg); }
+  .ds-state__icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted); }
+  .ds-state__title { font-size: 17px; font-weight: 700; }
+  .ds-state__text { font-size: 15px; color: var(--ds-muted); max-width: 46ch; }
+  .ds-state--error { border-style: solid; border-color: color-mix(in srgb, var(--ds-danger) 35%, transparent); }
+  .ds-state--error .ds-state__icon { color: var(--ds-danger); background: color-mix(in srgb, var(--ds-danger) 10%, transparent); }
+  .ds-spinner { width: 28px; height: 28px; border-radius: 999px; border: 3px solid var(--ds-border); border-top-color: var(--ds-accent); animation: ds-spin .8s linear infinite; }
+  .ds-skeleton { border-radius: var(--radius-ds-sm); background: linear-gradient(90deg, var(--ds-surface-2), var(--ds-border), var(--ds-surface-2)); background-size: 200% 100%; animation: ds-shimmer 1.4s ease-in-out infinite; }
+}
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@keyframes ds-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }

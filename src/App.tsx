@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { ErrorBoundary, LoadingState } from './components/ui';
 import React, { useState, useEffect } from 'react';
 import { Layout } from './components/Layout';
 import { DashboardView } from './components/DashboardView';
@@ -17,7 +18,9 @@ const UniversalInvestigation = React.lazy(() => import('./components/universal/U
 const LibraryView = React.lazy(() => import('./components/LibraryView').then((m) => ({ default: m.LibraryView })));
 const PresentationTabletView = React.lazy(() => import('./components/PresentationTabletView').then((m) => ({ default: m.PresentationTabletView })));
 const ViewLoading = () => (
-  <div className="flex items-center justify-center py-24 text-slate-600 text-base">Yuklanmoqda…</div>
+  <div className="py-16">
+    <LoadingState title="Bo‘lim yuklanmoqda…" />
+  </div>
 );
 import {
   computeMetrics,
@@ -969,6 +972,7 @@ export default function App() {
         />
       )}
 
+      <ErrorBoundary resetKey={state.activeView}>
       <React.Suspense fallback={<ViewLoading />}>
       {state.activeView === 'crime_scene_3d' && (
         <ThreeDSceneViewer
@@ -1009,6 +1013,7 @@ export default function App() {
         />
       )}
       </React.Suspense>
+      </ErrorBoundary>
     </Layout>
   );
 }

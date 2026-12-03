@@ -180,8 +180,8 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
   const shown = lines.slice(0, idx + 1);
 
   return (
-    <section className="rounded-2xl overflow-hidden border border-amber-500/30 bg-[#151F30] text-slate-100 shadow-xl">
-      <div className="px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#1B2A20] via-[#14211F] to-[#0E1A1B]">
+    <section data-theme="dark" className="rounded-ds-lg overflow-hidden border border-ds-border bg-ds-surface text-ds-fg shadow-ds-raised">
+      <div className="px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-ds-elevated">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-ds-warning/20 border border-ds-warning/50 flex items-center justify-center">
             <Gavel className="w-5 h-5 text-amber-300" />

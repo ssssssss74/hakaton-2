@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { ComputedMetrics, NavView, SimulationState } from '../types/simulation';
 import { PWAInstallButton, OfflineIndicator } from './PWAInstallButton';
+import { Button, Dialog } from './ui';
 import { EPoligonLogo } from './EPoligonLogo';
 
 interface LayoutProps {
@@ -79,7 +80,7 @@ const readRole = (): Role | null => {
 const VIEW_THEME: Record<NavView, 'dark' | 'light'> = {
   dashboard: 'light',
   investigation: 'light',
-  crime_scene_3d: 'light',
+  crime_scene_3d: 'dark',
   leaderboard: 'light',
   analytics: 'light',
   presentation: 'light',
@@ -110,13 +111,13 @@ const NavSearch: React.FC<{ items: { id: NavView; label: string; sublabel: strin
         onBlur={() => window.setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) pick(hits[0].id); if (e.key === 'Escape') setOpen(false); }}
         placeholder="Bo‘lim yoki bosqichni qidiring…"
-        className="w-full rounded-full bg-ds-surface border border-ds-border shadow-sm pl-10 pr-4 py-2.5 text-[14px] text-ds-fg placeholder:text-ds-muted focus:outline-none focus:border-ds-primary"
+        className="ds-input ds-input--pill shadow-ds-card"
         aria-label="Qidiruv"
       />
       {open && hits.length > 0 && (
-        <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-ds-surface border border-ds-border shadow-xl p-1.5 z-40">
+        <div className="ds-dropdown absolute left-0 right-0 mt-2" role="listbox">
           {hits.map((h) => (
-            <button key={h.id} type="button" onMouseDown={() => pick(h.id)} className="w-full text-left rounded-xl px-3 py-2 hover:bg-ds-surface-2 cursor-pointer">
+            <button key={h.id} type="button" role="option" aria-selected={false} onMouseDown={() => pick(h.id)} className="ds-dropdown__item flex-col !items-start !gap-0">
               <div className="text-[14px] font-semibold text-ds-fg">{h.label}</div>
               <div className="text-[12px] text-ds-muted">{h.sublabel}</div>
             </button>
@@ -343,10 +344,10 @@ export const Layout: React.FC<LayoutProps> = ({
                   onClick={() => handleSelectNav(item.id)}
                   className="group relative w-full flex flex-col items-center gap-0.5 py-1 rounded-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-primary"
                 >
-                  {isActive && <span className="absolute -left-1.5 top-2.5 h-7 w-1 rounded-r-full bg-ds-primary" />}
+                  {isActive && <span className="absolute -left-1.5 top-2.5 h-7 w-1 rounded-r-full bg-ds-gold" />}
                   <span
                     className={`w-10 h-10 rounded-2xl grid place-items-center transition-all ${
-                      isActive ? 'bg-ds-primary text-white shadow-lg shadow-blue-600/30' : 'text-ds-muted group-hover:bg-ds-surface-2 group-hover:text-ds-fg'
+                      isActive ? 'bg-ds-primary text-ds-on-primary shadow-ds-card' : 'text-ds-muted group-hover:bg-ds-surface-2 group-hover:text-ds-fg'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -382,7 +383,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={goBack}
                 aria-label="Orqaga"
                 title="Orqaga"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ds-surface border border-ds-border shadow-sm hover:shadow px-3 py-2 text-[14px] font-semibold text-ds-fg cursor-pointer"
+                className="ds-btn ds-btn--secondary ds-btn--sm !rounded-full"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span className="hidden sm:inline">Orqaga</span>
@@ -405,16 +406,16 @@ export const Layout: React.FC<LayoutProps> = ({
                       {role === 'tergovchi' || role === 'prokuror' ? 'Tinglovchi' : roleInfo.title} · {state.studentGroup}
                     </span>
                   </span>
-                  <span className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white grid place-items-center text-[14px] font-bold shadow-md shadow-indigo-500/30">
+                  <span className="w-10 h-10 rounded-full bg-ds-primary text-ds-on-primary ring-2 ring-ds-gold grid place-items-center text-[14px] font-bold">
                     {state.studentName.split(' ').map((p) => p[0]).slice(0, 2).join('')}
                   </span>
                 </button>
                 {userMenu && (
-                  <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-ds-surface border border-ds-border shadow-xl p-2 z-40">
-                    <div className="px-3 py-2 text-[13px] text-ds-muted">{role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Rol tanlanmagan'}</div>
-                    <button type="button" onClick={() => { setUserMenu(false); setRole(null); }} className="w-full text-left rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ds-fg hover:bg-ds-surface-2 cursor-pointer">Rolni almashtirish</button>
-                    <button type="button" onClick={() => { setUserMenu(false); handleSelectNav('presentation'); }} className="w-full text-left rounded-xl px-3 py-2.5 text-[14px] text-ds-fg hover:bg-ds-surface-2 cursor-pointer">Qisqa taqdimot</button>
-                    <button type="button" onClick={() => { setUserMenu(false); setConfirmResetOpen(true); }} className="w-full text-left rounded-xl px-3 py-2.5 text-[14px] text-ds-fg hover:bg-ds-surface-2 cursor-pointer">Qayta boshlash</button>
+                  <div className="ds-dropdown absolute right-0 mt-2 w-60" role="menu">
+                    <div className="ds-dropdown__label">{role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Rol tanlanmagan'}</div>
+                    <button type="button" onClick={() => { setUserMenu(false); setRole(null); }} role="menuitem" className="ds-dropdown__item font-semibold">Rolni almashtirish</button>
+                    <button type="button" onClick={() => { setUserMenu(false); handleSelectNav('presentation'); }} role="menuitem" className="ds-dropdown__item">Qisqa taqdimot</button>
+                    <button type="button" onClick={() => { setUserMenu(false); setConfirmResetOpen(true); }} role="menuitem" className="ds-dropdown__item">Qayta boshlash</button>
                   </div>
                 )}
               </div>
@@ -500,38 +501,30 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />
 
-      {/* Reset Demo Confirmation Modal */}
-      {confirmResetOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-ds-surface border border-ds-border rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-ds-fg">
-              Simulyatsiyani qayta boshlaysizmi?
-            </h3>
-            <p className="mt-2 text-sm text-ds-muted leading-relaxed">
-              Barcha natijalar o‘chadi va ish eng boshidan boshlanadi.
-            </p>
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setConfirmResetOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-ds-fg/85 bg-ds-surface-2 border border-ds-border rounded-lg hover:bg-ds-surface-2 cursor-pointer"
-              >
-                Bekor qilish
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onResetDemo();
-                  setConfirmResetOpen(false);
-                }}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg cursor-pointer"
-              >
-                Ha, qayta boshlash
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Qayta boshlashni tasdiqlash */}
+      <Dialog
+        open={confirmResetOpen}
+        title="Simulyatsiyani qayta boshlaysizmi?"
+        onClose={() => setConfirmResetOpen(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmResetOpen(false)}>
+              Bekor qilish
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                onResetDemo();
+                setConfirmResetOpen(false);
+              }}
+            >
+              Ha, qayta boshlash
+            </Button>
+          </>
+        }
+      >
+        Barcha natijalar o‘chadi va ish eng boshidan boshlanadi.
+      </Dialog>
     </div>
   );
 };

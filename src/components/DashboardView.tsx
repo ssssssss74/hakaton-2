@@ -118,14 +118,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <section className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] xl:grid-cols-[1fr_1.25fr_0.85fr] gap-5">
               {/* Ish yo'li */}
-              <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1E40AF] text-white p-6 shadow-xl shadow-blue-600/25">
-                <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full border border-white/20" />
+              <div className="relative overflow-hidden rounded-ds-xl bg-gradient-to-br from-[#15253A] via-[#1A3047] to-[#0F3D45] text-white p-6 shadow-ds-raised">
+                <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full border border-[#D6A84F]/40" />
                 <div className="relative flex items-center justify-between text-[14px] font-semibold">
                   <span>Ish yo‘li</span>
                   <span className="text-white/80">№ {caseNo}</span>
                 </div>
                 <div className="relative mt-5 flex items-end gap-2">
-                  <span className="text-[64px] leading-none font-extrabold tracking-tight">{metrics.totalScore}</span>
+                  <span className="text-[64px] leading-none font-extrabold tracking-tight text-[#E0B65F]">{metrics.totalScore}</span>
                   <span className="mb-2 text-[16px] text-white/85">ball</span>
                 </div>
                 <div className="relative mt-3 text-[16px] font-bold">{jk}-modda — {dc.title}</div>
@@ -146,14 +146,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('investigation')}
-                  className="relative mt-5 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-white text-[#1D4ED8] font-semibold py-3 text-[15px] hover:bg-blue-50 cursor-pointer"
+                  className="relative mt-5 ds-btn ds-btn--gold ds-btn--lg ds-btn--block"
                 >
                   {doneSteps === 0 ? 'Tergovni boshlash' : 'Tergovni davom ettirish'} <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Ish bosqichlari */}
-              <div className="rounded-[28px] bg-ds-surface p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_28px_rgba(15,23,42,0.06)]">
+              <div className="rounded-ds-xl bg-ds-surface p-5 sm:p-6 shadow-ds-card">
                 <div className="flex items-center justify-between">
                   <h2 className="text-[17px] font-bold text-ds-fg">Ish bosqichlari</h2>
                   <span className="text-[13px] text-ds-muted">{doneSteps} / 6 yakunlandi</span>
@@ -169,17 +169,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           type="button"
                           onClick={() => onStartInvestigation(n)}
                           className={`w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left cursor-pointer transition-colors ${
-                            now ? 'bg-ds-primary text-white shadow-md shadow-blue-600/25' : 'hover:bg-ds-surface-2 text-ds-fg'
+                            now ? 'bg-ds-primary text-ds-on-primary shadow-ds-card' : 'hover:bg-ds-surface-2 text-ds-fg'
                           }`}
                         >
-                          <span className={`w-7 h-7 shrink-0 rounded-full grid place-items-center text-[13px] font-bold ${now ? 'bg-white/20' : done ? 'bg-green-100 text-green-700' : 'bg-ds-surface-2 text-ds-muted'}`}>
+                          <span className={`w-7 h-7 shrink-0 rounded-full grid place-items-center text-[13px] font-bold ${now ? 'bg-white/20' : done ? 'bg-ds-success/15 text-ds-success' : 'bg-ds-surface-2 text-ds-muted'}`}>
                             {done ? '✓' : n}
                           </span>
                           <span className="flex-1 min-w-0">
                             <span className="block text-[14px] font-semibold truncate">{t}</span>
                             <span className={`block text-[12px] truncate ${now ? 'text-white/80' : 'text-ds-muted'}`}>{dc.stepPhases[i]}</span>
                           </span>
-                          {now && <span className="text-[12px] font-semibold rounded-full bg-white/20 px-2.5 py-0.5">hozir</span>}
+                          {now && <span className="ds-badge ds-badge--gold !bg-[#D6A84F] !text-[#15253A]">hozir</span>}
                         </button>
                       </li>
                     );
@@ -188,7 +188,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               {/* Voqea joyi */}
-              <div className="relative overflow-hidden rounded-[28px] min-h-[300px] lg:col-span-2 xl:col-span-1 bg-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_28px_rgba(15,23,42,0.06)]">
+              <div className="relative overflow-hidden rounded-ds-xl min-h-[300px] lg:col-span-2 xl:col-span-1 bg-ds-surface-2 shadow-ds-card">
                 {!sceneImgFailed ? (
                   <img src={VISUAL_ASSETS.crimeSceneLab} alt="Voqea joyi" referrerPolicy="no-referrer" onError={() => setSceneImgFailed(true)} className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
@@ -198,7 +198,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div className="text-[12px] text-slate-500">Kazus</div>
                   <div className="text-[15px] font-bold text-slate-900">{dc.title}</div>
                   <div className="text-[13px] text-slate-600">{dc.sub}</div>
-                  <button type="button" onClick={() => onNavigate('universal')} className="mt-2 text-[13px] font-semibold text-[#2563EB] hover:underline cursor-pointer">
+                  <button type="button" onClick={() => onNavigate('universal')} className="mt-2 text-[14px] font-semibold text-ds-link hover:underline cursor-pointer">
                     Boshqa jinoyat turini tanlash →
                   </button>
                 </div>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, FileText, Gavel, Scale, Search } from 'lucide-react';
 import { DocumentEditor } from '../practice/DocumentEditor';
+import { EmptyState } from '../ui';
 import { usePracticeStore } from '../practice/practiceStore';
 import type { PracticeMaterial } from '../../data/practiceData';
 import { CRIME_PRESETS, CUSTOM_KEY, customCard, fab, type CrimeCard } from '../../data/universal/crimes';
@@ -96,7 +97,7 @@ const CrimePicker: React.FC<{ onPick: (s: Saved) => void }> = ({ onPick }) => {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Modda raqami yoki nomi: 169, firibgarlik…"
-            className="w-full rounded-xl border border-ds-border-strong pl-9 pr-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent"
+            className="ds-input !pl-9"
           />
         </div>
       </section>
@@ -123,21 +124,21 @@ const CrimePicker: React.FC<{ onPick: (s: Saved) => void }> = ({ onPick }) => {
         <div className="text-[17px] font-bold text-ds-fg">Boshqa modda</div>
         <p className="mt-1 text-[14px] text-ds-muted">Ro‘yxatda yo‘q bo‘lsa, moddani va voqeani o‘zingiz kiriting. Protsessual harakatlar baribir bir xil.</p>
         <div className="mt-3 grid grid-cols-1 md:grid-cols-[140px_1fr] gap-3">
-          <input value={jk} onChange={(e) => setJk(e.target.value.replace(/\D/g, ''))} placeholder="Modda: 186" className="rounded-xl border border-ds-border-strong px-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent" />
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Modda nomi" className="rounded-xl border border-ds-border-strong px-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent" />
+          <input value={jk} onChange={(e) => setJk(e.target.value.replace(/\D/g, ''))} placeholder="Modda: 186" className="ds-input" />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Modda nomi" className="ds-input" />
         </div>
         <textarea
           value={fabula}
           onChange={(e) => setFabula(e.target.value)}
           rows={2}
           placeholder="Voqea qisqacha: nima qilgan (masalan: «do‘kondan tovarlarni yashirin olib chiqib ketgan»)"
-          className="mt-3 w-full rounded-xl border border-ds-border-strong px-3 py-2.5 text-[15px] focus:outline-none focus:border-ds-accent"
+          className="ds-textarea mt-3"
         />
         <button
           type="button"
           disabled={!canCustom}
           onClick={() => onPick({ key: CUSTOM_KEY, jk: jkNum, title: title.trim(), fabula: fabula.trim() })}
-          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2.5 text-[15px] font-semibold text-white cursor-pointer"
+          className="ds-btn ds-btn--primary mt-3"
         >
           Shu modda bo‘yicha ishni ochish <ChevronRight className="w-4 h-4" />
         </button>
@@ -206,7 +207,7 @@ const CaseDesk: React.FC<{
             {card.date}, {card.place}: {fab(card, 'noma’lum shaxs')}.
           </p>
         </div>
-        <button type="button" onClick={onChangeCrime} className="inline-flex items-center gap-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 px-3.5 py-2 text-[14px] font-semibold text-ds-fg/85 cursor-pointer">
+        <button type="button" onClick={onChangeCrime} className="ds-btn ds-btn--secondary ds-btn--sm">
           <ArrowLeft className="w-4 h-4" /> Moddalar ro‘yxatiga
         </button>
       </section>
@@ -249,7 +250,7 @@ const CaseDesk: React.FC<{
                       </span>
                       <span className="min-w-0">
                         <span className="block text-[14px] font-semibold leading-snug">{a.title}</span>
-                        <span className={`block text-[12px] leading-snug ${active ? 'text-ds-on-primary/80' : miss.length && !d?.accepted ? 'text-amber-700' : 'text-slate-500'}`}>
+                        <span className={`block text-[12px] leading-snug ${active ? 'text-ds-on-primary/80' : miss.length && !d?.accepted ? 'text-ds-warning' : 'text-ds-muted'}`}>
                           {d?.accepted ? (viol ? 'Bajarildi · tartib buzilgan' : 'Bajarildi') : d?.submittedAt ? 'Qaytarildi — tuzating' : miss.length ? `Avval: ${NEED_TEXT[miss[0]]}` : ''}
                         </span>
                       </span>
@@ -278,7 +279,7 @@ const CaseDesk: React.FC<{
                 type="button"
                 disabled={!prevA}
                 onClick={() => prevA && go(prevA.id)}
-                className="inline-flex items-center gap-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-ds-fg/85 cursor-pointer"
+                className="ds-btn ds-btn--secondary ds-btn--sm"
               >
                 <ArrowLeft className="w-4 h-4" /> {prevA ? prevA.title : 'Oldingi harakat'}
               </button>
@@ -289,7 +290,7 @@ const CaseDesk: React.FC<{
                 type="button"
                 disabled={!nextA}
                 onClick={() => nextA && go(nextA.id)}
-                className="inline-flex items-center gap-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 text-[14px] font-semibold text-white cursor-pointer"
+                className="ds-btn ds-btn--primary ds-btn--sm"
               >
                 {nextA ? nextA.title : 'Keyingi harakat'} <ArrowRight className="w-4 h-4" />
               </button>
@@ -336,7 +337,7 @@ const CaseDesk: React.FC<{
               <button
                 type="button"
                 onClick={() => setVerdict(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2.5 text-[15px] font-semibold text-slate-950 cursor-pointer"
+                className="ds-btn ds-btn--gold"
               >
                 <Gavel className="w-4 h-4" /> Ishni prokurorga yuborish
               </button>
