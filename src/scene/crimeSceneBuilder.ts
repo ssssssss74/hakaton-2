@@ -304,6 +304,9 @@ function createEvidenceTentMarker(
   back.rotation.x = -0.35;
   back.castShadow = true;
 
+  // Dalil tanlanganda ko'rish oynasi shu markerlarni yoritadi
+  front.userData.isEvidenceMarker = true;
+  back.userData.isEvidenceMarker = true;
   group.add(front, back);
   return group;
 }

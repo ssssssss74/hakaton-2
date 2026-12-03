@@ -3,9 +3,18 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { AnimatePresence, motion } from 'motion/react';
+import { CASE_02_KNIFE_NOTE } from '../data/caseData';
 import {
+  Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  ShieldCheck,
+  ZoomIn,
+  ZoomOut,
   ChevronUp,
   Crosshair,
   Eye,
@@ -94,6 +103,9 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
   const [customModelLabel, setCustomModelLabel] = useState<string | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
   const [expertiseModalOpen, setExpertiseModalOpen] = useState(false);
+  const [viewedIds, setViewedIds] = useState<string[]>([]);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hashCopied, setHashCopied] = useState(false);
 
   // Release pointer lock automatically whenever any evidence card or expertise modal opens
   useEffect(() => {
@@ -117,10 +129,12 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
     pos: new THREE.Vector3(0, 1.6, 2.35),
     lookAt: new THREE.Vector3(0, 0.95, -0.9),
   });
+  const selectedIdRef = useRef<string | null>(null);
   const sceneApiRef = useRef<{
     lockPointer: () => void;
     resetCamera: () => void;
     focusEvidence: (ev: ForensicEvidenceInfo) => void;
+    zoom: (dir: 1 | -1) => void;
     loadGlbFile: (file: File) => void;
     loadDefaultGlb: () => void;
     restoreDefaultRoom: () => void;
@@ -129,6 +143,11 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
   useEffect(() => {
     flashlightRef.current = flashlightOn;
   }, [flashlightOn]);
+
+  useEffect(() => {
+    selectedIdRef.current = selectedEvidence?.id ?? null;
+    if (selectedEvidence) setViewedIds((s) => (s.includes(selectedEvidence.id) ? s : [...s, selectedEvidence.id]));
+  }, [selectedEvidence]);
 
   useEffect(() => {
     const mountEl = canvasMountRef.current;
@@ -212,6 +231,74 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
     const onUnlock = () => setIsPointerLocked(false);
     controls.addEventListener('lock', onLock);
     controls.addEventListener('unlock', onUnlock);
+
+    // Tanlangan dalil: markeri oltin rangda yonadi, ostida yupqa halqa (bitta mesh, kadr uchun arzon)
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: 0xe0b65f,
+      transparent: true,
+      opacity: 0.8,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const halo = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 56), haloMat);
+    halo.rotation.x = -Math.PI / 2;
+    halo.visible = false;
+    halo.renderOrder = 2;
+    scene.add(halo);
+    let hlId: string | null = null;
+    let hlMats: THREE.MeshStandardMaterial[] = [];
+    let elapsed = 0;
+    const _hlBox = new THREE.Box3();
+    const _hlCenter = new THREE.Vector3();
+    const _hlSize = new THREE.Vector3();
+    const findEvidenceObject = (id: string): THREE.Object3D | null =>
+      activeProcedural?.evidenceGroups.get(id) ?? customGltfRoot?.getObjectByName(id) ?? null;
+    const applyHighlight = (id: string | null) => {
+      hlMats.forEach((m) => {
+        m.emissive.setHex(0x000000);
+        m.emissiveIntensity = 1;
+      });
+      hlMats = [];
+      hlId = id;
+      halo.visible = false;
+      if (!id) return;
+      const obj = findEvidenceObject(id);
+      if (!obj) return;
+      obj.traverse((ch) => {
+        const mesh = ch as THREE.Mesh;
+        if (ch.userData.isEvidenceMarker && mesh.isMesh) {
+          const m = mesh.material as THREE.MeshStandardMaterial;
+          if (m && 'emissive' in m && !hlMats.includes(m)) {
+            m.emissive.setHex(0xe0b65f);
+            hlMats.push(m);
+          }
+        }
+      });
+      _hlBox.setFromObject(obj);
+      _hlBox.getCenter(_hlCenter);
+      _hlBox.getSize(_hlSize);
+      const r = THREE.MathUtils.clamp(Math.max(_hlSize.x, _hlSize.z) * 0.62, 0.12, 0.9);
+      halo.scale.set(r, r, 1);
+      halo.position.set(_hlCenter.x, _hlBox.min.y + 0.004, _hlCenter.z);
+      halo.visible = true;
+    };
+    // Katalogda tayyor ko'rish nuqtasi bo'lmagan (yuklangan modeldagi) dalil uchun kamera nuqtasi
+    const focusTargetFor = (ev: ForensicEvidenceInfo) => {
+      if (FORENSIC_EVIDENCE_CATALOG[ev.id]) {
+        return { pos: new THREE.Vector3(...ev.focusPosition), lookAt: new THREE.Vector3(...ev.focusLookAt) };
+      }
+      const obj = findEvidenceObject(ev.id);
+      if (!obj) return { pos: new THREE.Vector3(...ev.focusPosition), lookAt: new THREE.Vector3(...ev.focusLookAt) };
+      _hlBox.setFromObject(obj);
+      const c = _hlBox.getCenter(new THREE.Vector3());
+      const s = _hlBox.getSize(new THREE.Vector3());
+      const d = Math.max(0.8, Math.max(s.x, s.y, s.z) * 1.8);
+      return { pos: new THREE.Vector3(c.x, Math.max(1.1, c.y + d * 0.55), c.z + d), lookAt: c };
+    };
+    const focusOn = (ev: ForensicEvidenceInfo) => {
+      const f = focusTargetFor(ev);
+      cameraTransitionRef.current = { active: true, pos: f.pos, lookAt: f.lookAt };
+    };
 
     // WASD + Arrow key movement state
     const keys = {
@@ -367,7 +454,9 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
         const hits = raycaster.intersectObjects(currentInteractables, true);
         const dalil = hits.length > 0 ? findDalilName(hits[0].object) : null;
         if (dalil) {
-          setSelectedEvidence(resolveEvidenceInfo(dalil));
+          const info = resolveEvidenceInfo(dalil);
+          setSelectedEvidence(info);
+          focusOn(info);
         } else {
           // Clicking non-evidence surface engages first-person PointerLock if browser allows
           try {
@@ -434,6 +523,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
             customGltfRoot = null;
           }
 
+          hlId = '__qayta__';
           const loadedRoot = gltf.scene;
           const dalilTargets: THREE.Object3D[] = [];
 
@@ -527,6 +617,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
       }
       currentInteractables = activeProcedural.interactables;
       roomBounds = activeProcedural.roomBounds;
+      hlId = '__qayta__';
       setCustomModelLabel(null);
       setModelError(null);
       cameraTransitionRef.current = {
@@ -548,6 +639,8 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
       },
       resetCamera: () => {
         setSelectedEvidence(null);
+        camera.fov = 60;
+        camera.updateProjectionMatrix();
         cameraTransitionRef.current = {
           active: true,
           pos: new THREE.Vector3(0, 1.6, 2.35),
@@ -557,11 +650,11 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
       focusEvidence: (ev: ForensicEvidenceInfo) => {
         setSelectedEvidence(ev);
         if (controls.isLocked) controls.unlock();
-        cameraTransitionRef.current = {
-          active: true,
-          pos: new THREE.Vector3(...ev.focusPosition),
-          lookAt: new THREE.Vector3(...ev.focusLookAt),
-        };
+        focusOn(ev);
+      },
+      zoom: (dir: 1 | -1) => {
+        camera.fov = THREE.MathUtils.clamp(camera.fov - dir * 8, 32, 76);
+        camera.updateProjectionMatrix();
       },
       loadGlbFile,
       loadDefaultGlb: () => {
@@ -614,6 +707,15 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
     const tick = () => {
       if (disposed) return;
       const delta = Math.min(clock.getDelta(), 0.1);
+      elapsed += delta;
+
+      // Tanlangan dalil yoritilishi (faqat tanlov o'zgarganda qayta hisoblanadi)
+      if (hlId !== selectedIdRef.current) applyHighlight(selectedIdRef.current);
+      if (hlId) {
+        const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.2);
+        for (const m of hlMats) m.emissiveIntensity = 0.45 + 0.75 * pulse;
+        haloMat.opacity = 0.4 + 0.45 * pulse;
+      }
 
       // Flashlight smooth intensity damping
       const targetFlash = flashlightRef.current ? 4.8 : 0;
@@ -685,6 +787,8 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
       window.removeEventListener('pointerup', onPointerUp);
       if (activeProcedural) activeProcedural.dispose();
       if (customGltfRoot) disposeObjectTree(customGltfRoot);
+      halo.geometry.dispose();
+      haloMat.dispose();
       envRT.dispose();
       renderer.dispose();
     };
@@ -699,20 +803,285 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
   }, []);
 
   const hoveredInfo = hoveredEvidenceName ? resolveEvidenceInfo(hoveredEvidenceName) : null;
-  const isPinned = selectedEvidence
-    ? pinnedClues.includes(selectedEvidence.cluePinId) || pinnedClues.includes(selectedEvidence.id)
-    : false;
+  const pinnedOf = (ev: ForensicEvidenceInfo) => pinnedClues.includes(ev.cluePinId) || pinnedClues.includes(ev.id);
+  const isPinned = selectedEvidence ? pinnedOf(selectedEvidence) : false;
+  const catalog = Object.values(FORENSIC_EVIDENCE_CATALOG);
+  const investigator = (investigatorName || '').replace(/\s*\(Siz\)\s*/g, '').trim();
+
+  // Haqiqiy to'liq ekran (Fullscreen API); brauzer ruxsat bermasa — oyna ichida kengaytirish
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+  const toggleFullscreen = () => {
+    const el = containerRef.current;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.();
+      return;
+    }
+    if (isExpanded) {
+      setIsExpanded(false);
+      return;
+    }
+    if (el?.requestFullscreen) {
+      el.requestFullscreen().catch(() => setIsExpanded(true));
+    } else {
+      setIsExpanded(true);
+    }
+  };
+  const fsActive = isFullscreen || isExpanded;
+
+  const stepEvidence = (dir: 1 | -1) => {
+    const idx = selectedEvidence ? catalog.findIndex((e) => e.id === selectedEvidence.id) : -1;
+    const next = catalog[(idx + dir + catalog.length) % catalog.length];
+    sceneApiRef.current?.focusEvidence(next);
+  };
+
+  const typeOf = (ev: ForensicEvidenceInfo) =>
+    ev.custodyPassport.isDigital ? 'Raqamli' : /^yozma/i.test(ev.category) ? 'Yozma' : 'Ashyoviy';
+
+  const statusOf = (ev: ForensicEvidenceInfo): { label: string; cls: string } =>
+    pinnedOf(ev)
+      ? { label: 'Ishga biriktirilgan', cls: 'text-[#E0B65F] border-[#E0B65F]/45 bg-[#E0B65F]/10' }
+      : viewedIds.includes(ev.id)
+        ? { label: 'Ko‘zdan kechirilgan', cls: 'text-[#38B5A5] border-[#38B5A5]/40 bg-[#38B5A5]/10' }
+        : { label: 'Ko‘rilmagan', cls: 'text-slate-400 border-white/12 bg-white/[0.03]' };
+
+  const copyHash = (hash: string) => {
+    navigator.clipboard?.writeText(hash).catch(() => {});
+    setHashCopied(true);
+    window.setTimeout(() => setHashCopied(false), 1800);
+  };
 
   const wrapperClass = isExpanded
-    ? 'fixed inset-0 z-50 bg-ds-surface-2 text-ds-fg flex flex-col'
+    ? 'fixed inset-0 z-50'
     : fullViewport
-      ? 'relative w-full h-[calc(100vh-8rem)] min-h-[560px] rounded-2xl overflow-hidden border border-ds-border-strong bg-ds-surface-2 text-ds-fg shadow-xl'
-      : 'relative w-full h-[520px] rounded-2xl overflow-hidden border border-ds-border-strong bg-ds-surface-2 text-ds-fg shadow-xl';
+      ? 'relative w-full h-[calc(100vh-11rem)] min-h-[600px] rounded-ds-lg border border-white/10'
+      : 'relative w-full h-[560px] rounded-ds-lg border border-white/10';
+
+  const evidenceDetail = (ev: ForensicEvidenceInfo, onClose: () => void) => {
+    const st = statusOf(ev);
+    const cp = ev.custodyPassport;
+    const chain = [
+      { k: 'Olindi', v: `${cp.seizedAt} · ${investigator || cp.investigator}` },
+      { k: 'Saqlash sharti', v: cp.storageCondition },
+      ...(ev.expertiseReport
+        ? [{ k: 'Ekspertiza', v: `${ev.expertiseReport.date} · ${ev.expertiseReport.institution}` }]
+        : []),
+    ];
+    return (
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              {ev.markerNumber > 0 && (
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-[5px] bg-[#E0B65F] text-[#0B1220] text-[12px] font-bold ds-mono">
+                  {ev.markerNumber}
+                </span>
+              )}
+              <span className="ds-mono text-[12px] text-slate-300">{cp.evidenceCode}</span>
+            </div>
+            <h3 className="mt-1.5 text-[16px] font-bold text-white leading-snug">{ev.title}</h3>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              <span className="px-2 py-0.5 rounded-full border border-white/12 text-[12px] text-slate-200">{typeOf(ev)}</span>
+              <span className={`px-2 py-0.5 rounded-full border text-[12px] font-semibold ${st.cls}`}>{st.label}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-ds-sm text-slate-400 hover:text-white hover:bg-white/8 cursor-pointer"
+            aria-label="Dalil tafsilotlarini yopish"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <p className="text-[13px] text-slate-300 leading-relaxed">{ev.desc}</p>
+
+        <section>
+          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Aniqlangan belgilar</h4>
+          <ul className="space-y-1.5">
+            {ev.details.map((d, i) => (
+              <li key={i} className="flex gap-2 text-[13px] text-slate-200 leading-snug">
+                <span className="mt-[7px] w-1 h-1 rounded-full bg-[#38B5A5] shrink-0" />
+                <span>{d}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <div className="flex items-center justify-between mb-1.5">
+            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Saqlash zanjiri</h4>
+            <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${chainBroken ? 'text-[#F87171]' : 'text-[#38B5A5]'}`}>
+              {chainBroken ? <ShieldAlert className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+              {chainBroken ? 'Zanjir uzilgan' : 'Zanjir butun'}
+            </span>
+          </div>
+          <ol className="relative border-l border-white/12 ml-1.5 space-y-2.5">
+            {chain.map((c) => (
+              <li key={c.k} className="pl-3.5 relative">
+                <span className="absolute -left-[4.5px] top-1.5 w-2 h-2 rounded-full bg-[#38B5A5]" />
+                <div className="text-[11.5px] text-slate-400">{c.k}</div>
+                <div className="text-[13px] text-slate-100 leading-snug">{c.v}</div>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            onClick={() => copyHash(ev.hash)}
+            className="mt-2.5 w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-ds-sm bg-white/[0.04] border border-white/10 text-left cursor-pointer hover:border-white/20"
+            title="SHA-256 nazorat yig‘indisini nusxalash"
+          >
+            <span className="ds-mono text-[11.5px] text-slate-300 truncate">SHA-256 {ev.hash.slice(0, 12)}…{ev.hash.slice(-8)}</span>
+            {hashCopied ? <Check className="w-3.5 h-3.5 text-[#38B5A5]" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+          </button>
+          {chainBroken && (
+            <p className="mt-2 text-[12px] text-[#FCA5A5] leading-snug">
+              1-bosqichda xabar rasman ro‘yxatga olinmagan. Himoya tomoni dalilning maqbulligiga e’tiroz bildirishi mumkin.
+            </p>
+          )}
+        </section>
+
+        <section>
+          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Tegishli hujjat va asos</h4>
+          {ev.expertiseReport ? (
+            <button
+              type="button"
+              onClick={() => {
+                document.exitPointerLock?.();
+                setExpertiseModalOpen(true);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-ds-sm border border-[#E0B65F]/40 bg-[#E0B65F]/8 text-left cursor-pointer hover:bg-[#E0B65F]/14"
+            >
+              <FileText className="w-4 h-4 text-[#E0B65F] shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold text-white">Ekspertiza xulosasi {ev.expertiseReport.reportNumber}</span>
+                <span className="block text-[12px] text-slate-400 truncate">{ev.expertiseReport.expertiseType}</span>
+              </span>
+            </button>
+          ) : (
+            <div className="text-[12.5px] text-slate-400">Ekspertiza xulosasi biriktirilmagan.</div>
+          )}
+          <div className="mt-2 text-[12.5px] text-slate-300">
+            <span className="text-slate-400">Huquqiy asos: </span>
+            <span className="ds-mono">{ev.jpkRef}</span>
+          </div>
+        </section>
+
+        <div className="flex gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => onTogglePinClue(ev.cluePinId)}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-ds-sm text-[13px] font-semibold cursor-pointer transition-colors ${
+              pinnedOf(ev) ? 'bg-[#E0B65F] text-[#0B1220] hover:brightness-105' : 'bg-[#38B5A5] text-[#0B1220] hover:brightness-110'
+            }`}
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            {pinnedOf(ev) ? 'Ishga biriktirilgan' : 'Ishga biriktirish'}
+          </button>
+          <button
+            type="button"
+            onClick={() => sceneApiRef.current?.focusEvidence(ev)}
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-ds-sm border border-white/14 text-[13px] text-slate-100 hover:bg-white/8 cursor-pointer"
+            title="Kamerani dalilga yaqinlashtirish"
+          >
+            <Crosshair className="w-4 h-4" /> Yaqinlashish
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const ctlBtn =
+    'inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-ds-sm text-[12.5px] font-medium text-slate-200 hover:text-white hover:bg-white/8 cursor-pointer transition-colors';
+  const ctlOn = 'bg-[#38B5A5]/18 text-[#7DD9CC] hover:bg-[#38B5A5]/25';
 
   return (
-    <div ref={containerRef} className={wrapperClass}>
-      {/* Isolated WebGL Canvas Container */}
-      <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
+    <div
+      ref={containerRef}
+      data-theme="dark"
+      className={`@container ${wrapperClass} flex flex-col overflow-hidden bg-[#0B1220] text-slate-100 shadow-ds-raised`}
+    >
+      {/* ---- Yuqori: ish identifikatori */}
+      <header className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 border-b border-white/8 bg-[#0B1220]">
+        <span className="ds-mono text-[11px] font-semibold tracking-wider text-[#38B5A5]">HODISA JOYI</span>
+        <span className="ds-mono text-[13px] font-semibold text-white">{CASE_02_KNIFE_NOTE.caseNumber}</span>
+        <span className="hidden @[720px]:inline text-[13px] text-slate-300 truncate max-w-[42ch]">{CASE_02_KNIFE_NOTE.title}</span>
+        <span className="hidden @[1000px]:inline text-[12px] text-slate-400">
+          {CASE_02_KNIFE_NOTE.jkArticle} · {CASE_02_KNIFE_NOTE.district}
+        </span>
+        <div className="ml-auto flex items-center gap-3">
+          {customModelLabel && (
+            <span className="hidden @[720px]:inline-flex items-center gap-2 text-[12px] text-slate-300">
+              <span className="ds-mono">Model: {customModelLabel}</span>
+              <button type="button" onClick={() => sceneApiRef.current?.restoreDefaultRoom()} className="underline hover:text-white cursor-pointer">
+                Asl xona
+              </button>
+            </span>
+          )}
+          <span className="ds-mono text-[12px] text-slate-400">
+            Ko‘rilgan {catalog.filter((e) => viewedIds.includes(e.id)).length}/{catalog.length} · Biriktirilgan{' '}
+            {catalog.filter(pinnedOf).length}
+          </span>
+          <button type="button" onClick={toggleFullscreen} className={ctlBtn} title={fsActive ? 'To‘liq ekrandan chiqish' : 'To‘liq ekran'} aria-label={fsActive ? 'To‘liq ekrandan chiqish' : 'To‘liq ekran'}>
+            {fsActive ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
+        </div>
+      </header>
+      {modelError && <div className="shrink-0 px-4 py-1.5 text-[12px] text-[#FCA5A5] bg-[#F87171]/10 border-b border-[#F87171]/25">{modelError}</div>}
+
+      <div className="flex-1 min-h-0 grid @[1100px]:grid-cols-[256px_minmax(0,1fr)_340px]">
+        {/* ---- Chap: dalillar reestri */}
+        <aside className="hidden @[1100px]:flex flex-col min-h-0 border-r border-white/8 bg-[#0E1626]" aria-label="Dalillar reestri">
+          <div className="px-4 pt-3 pb-2 flex items-baseline justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dalillar reestri</span>
+            <span className="ds-mono text-[12px] text-slate-400">{catalog.length}</span>
+          </div>
+          <ul className="flex-1 overflow-y-auto px-2 pb-3 space-y-1">
+            {catalog.map((ev) => {
+              const active = selectedEvidence?.id === ev.id;
+              const st = statusOf(ev);
+              return (
+                <li key={ev.id}>
+                  <button
+                    type="button"
+                    onClick={() => sceneApiRef.current?.focusEvidence(ev)}
+                    aria-current={active ? 'true' : undefined}
+                    className={`relative w-full text-left px-2.5 py-2 rounded-ds-sm cursor-pointer transition-colors ${
+                      active ? 'bg-[#E0B65F]/10 ring-1 ring-[#E0B65F]/45' : 'hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`w-5 h-5 rounded-[4px] text-[11px] font-bold ds-mono flex items-center justify-center shrink-0 ${
+                          active ? 'bg-[#E0B65F] text-[#0B1220]' : 'bg-[#E0B65F]/20 text-[#E0B65F]'
+                        }`}
+                      >
+                        {ev.markerNumber}
+                      </span>
+                      <span className="ds-mono text-[11px] text-slate-400 truncate">{ev.custodyPassport.evidenceCode}</span>
+                      <span className="ml-auto text-[11px] text-slate-400">{typeOf(ev)}</span>
+                    </div>
+                    <div className="mt-1 text-[13px] font-semibold text-slate-100 leading-snug">{ev.title}</div>
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <span className={`shrink-0 whitespace-nowrap px-1.5 py-px rounded border text-[11px] ${st.cls}`}>{st.label}</span>
+                      <span className="ds-mono text-[11px] text-slate-400 truncate" title={ev.expertiseReport ? `Ekspertiza xulosasi ${ev.expertiseReport.reportNumber}` : undefined}>
+                        {ev.expertiseReport ? ev.expertiseReport.reportNumber.replace('№ ', '№') : 'Xulosasiz'}
+                      </span>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
+
+        {/* ---- Markaz: 3D sahna */}
+        <div className="relative min-h-0 min-w-0 bg-[#090E18]">
+          <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
 
       {/* Center Reticle (shown in First-Person Pointer Lock mode) */}
       {isPointerLocked && (
@@ -733,37 +1102,6 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
           </div>
         </div>
       )}
-
-      {/* Minimal Top-Left Control Guide Badge */}
-      <div className="absolute top-3.5 left-3.5 z-10 max-w-[calc(100%-28px)] sm:max-w-xl bg-ds-surface-2/95 border border-ds-border-strong rounded-xl px-3.5 py-2 text-xs text-ds-fg shadow-md pointer-events-auto">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="font-bold text-ds-accent">3D Hodisa joyi</span>
-          <span className="text-slate-300">|</span>
-          <span className="text-ds-fg/85">
-            Ekranni bosing: Kamerani aylantirish · <span className="font-mono text-ds-fg font-bold">W,A,S,D</span>: Yurish ·{' '}
-            <span className="font-mono text-ds-fg font-bold">ESC</span>: Sichqonchani chiqarish
-          </span>
-        </div>
-        {hoveredInfo && !isPointerLocked && (
-          <div className="mt-1 text-[11px] text-ds-warning font-semibold">
-            Dalil aniqlandi: {hoveredInfo.title} ({hoveredInfo.id}) — ko‘rish uchun bosing
-          </div>
-        )}
-        {customModelLabel && (
-          <div className="mt-1 flex items-center gap-2 text-[11px] text-ds-success font-mono">
-            <span>Model: {customModelLabel}</span>
-            <button
-              type="button"
-              onClick={() => sceneApiRef.current?.restoreDefaultRoom()}
-              className="underline text-ds-muted hover:text-ds-fg cursor-pointer"
-            >
-              Asl xonaga qaytish
-            </button>
-          </div>
-        )}
-        {modelError && <div className="mt-1 text-[11px] text-ds-danger">{modelError}</div>}
-      </div>
-
       {/* UV / Lazer Skener HUD Overlay */}
       {uvScannerOn && (
         <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
@@ -789,89 +1127,105 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
           <div className="animate-uv-laser absolute left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_22px_5px_rgba(34,211,238,0.85)]" />
         </div>
       )}
-
-      {/* Selected Evidence Forensic Card */}
-      {selectedEvidence && (
-        <div className="absolute bottom-24 right-4 z-20 w-[min(360px,calc(100%-32px))] max-h-[72vh] overflow-y-auto bg-ds-surface border border-ds-border-strong rounded-xl p-4 text-ds-fg shadow-xl space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="inline-block px-2 py-0.5 rounded bg-ds-success/10 border border-ds-success/30 text-ds-success text-[10px] font-mono mb-1">
-                {selectedEvidence.category} · {selectedEvidence.jpkRef}
-              </div>
-              <h3 className="text-sm font-bold text-ds-fg leading-snug">
-                {selectedEvidence.title}
-              </h3>
+          {/* Minimal HUD: yo'riqnoma va topilgan dalil */}
+          <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col gap-1.5 max-w-[calc(100%-24px)]">
+            <div className="px-2.5 py-1 rounded-ds-sm bg-[#0B1220]/80 border border-white/10 text-[11.5px] text-slate-300">
+              Sudrab aylantiring · <span className="ds-mono text-white">W A S D</span> yurish · <span className="ds-mono text-white">Esc</span> chiqish
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedEvidence(null)}
-              className="p-1 rounded-lg text-ds-muted hover:text-ds-fg hover:bg-ds-success/10 cursor-pointer"
-              aria-label="Yopish"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {hoveredInfo && !isPointerLocked && (
+              <div className="self-start px-2.5 py-1 rounded-ds-sm bg-[#0B1220]/85 border border-[#E0B65F]/50 text-[12px] font-semibold text-[#E0B65F]">
+                #{hoveredInfo.markerNumber || '—'} {hoveredInfo.title} — ko‘rish uchun bosing
+              </div>
+            )}
           </div>
 
-          <p className="text-xs text-ds-muted leading-relaxed">{selectedEvidence.desc}</p>
-
-          <ul className="space-y-1 text-[11px] text-ds-fg/85 border-t border-ds-success/30 pt-2.5">
-            {selectedEvidence.details.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-ds-success shrink-0 mt-1.5" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-
-          <DigitalCustodyPassport
-            title={selectedEvidence.title}
-            hash={selectedEvidence.hash}
-            passport={selectedEvidence.custodyPassport}
-            chainBroken={chainBroken}
-            investigatorOverride={investigatorName}
-            compact
-          />
-
-          {selectedEvidence.expertiseReport && (
-            <button
-              type="button"
-              onClick={() => {
-                document.exitPointerLock?.();
-                setExpertiseModalOpen(true);
-              }}
-              className="w-full py-2 px-3 rounded-lg bg-ds-warning/20 hover:bg-ds-warning/30 border border-ds-warning/50 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 text-amber-300" />
-              <span>Ekspertiza xulosasi ({selectedEvidence.expertiseReport.reportNumber})</span>
-            </button>
+          {/* Tor ekranda: tanlangan dalil sahna ustida */}
+          {selectedEvidence && (
+            <div className="@[1100px]:hidden absolute top-3 right-3 bottom-16 z-20 w-[min(340px,calc(100%-24px))] overflow-y-auto rounded-ds-md bg-[#0E1626]/97 border border-white/10 p-4 shadow-ds-raised">
+              {evidenceDetail(selectedEvidence, () => setSelectedEvidence(null))}
+            </div>
           )}
 
-          <div className="flex items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => onTogglePinClue(selectedEvidence.cluePinId)}
-              className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                isPinned
-                  ? 'bg-ds-success hover:bg-ds-success text-white'
-                  : 'bg-ds-primary hover:bg-ds-primary text-white'
-              }`}
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>{isPinned ? 'Doskada mavjud ✓' : 'Doskaga qo‘shish'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setExpertiseModalOpen(false);
-                setSelectedEvidence(null);
-              }}
-              className="px-3 py-2 rounded-lg bg-[#151F30] hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer"
-            >
-              Yopish
-            </button>
+          {/* ---- Pastda: kamera boshqaruvi */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-24px)]">
+            {dockCollapsed ? (
+              <button type="button" onClick={() => setDockCollapsed(false)} className={`${ctlBtn} bg-[#0B1220]/90 border border-white/10`}>
+                <ChevronUp className="w-4 h-4" /> Boshqaruv (H)
+              </button>
+            ) : (
+              <div role="toolbar" aria-label="Kamera boshqaruvi" className="flex items-center justify-center gap-0.5 px-1.5 py-1 overflow-x-auto rounded-ds-md bg-[#0B1220]/92 border border-white/10 shadow-ds-raised">
+                <button type="button" onClick={() => sceneApiRef.current?.lockPointer()} className={ctlBtn} title="Birinchi shaxs rejimi: sichqoncha bilan qarash, WASD bilan yurish">
+                  <Crosshair className="w-4 h-4" /> <span className="hidden @[1400px]:inline">Ko‘rik</span>
+                </button>
+                <span className="w-px h-5 bg-white/10 mx-0.5" />
+                <button type="button" onClick={() => stepEvidence(-1)} className={ctlBtn} aria-label="Oldingi dalil" title="Oldingi dalil">
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="ds-mono text-[12px] text-slate-300 px-1 min-w-[52px] text-center">
+                  {selectedEvidence?.markerNumber ? `#${selectedEvidence.markerNumber}` : 'Dalil'}
+                </span>
+                <button type="button" onClick={() => stepEvidence(1)} className={ctlBtn} aria-label="Keyingi dalil" title="Keyingi dalil">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <span className="w-px h-5 bg-white/10 mx-0.5" />
+                <button type="button" onClick={() => sceneApiRef.current?.zoom(1)} className={ctlBtn} aria-label="Yaqinlashtirish" title="Yaqinlashtirish">
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                <button type="button" onClick={() => sceneApiRef.current?.zoom(-1)} className={ctlBtn} aria-label="Uzoqlashtirish" title="Uzoqlashtirish">
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <button type="button" onClick={() => sceneApiRef.current?.resetCamera()} className={ctlBtn} aria-label="Kamerani boshlang‘ich holatga qaytarish" title="Kamerani boshlang‘ich holatga qaytarish">
+                  <RotateCw className="w-4 h-4" />
+                </button>
+                <span className="w-px h-5 bg-white/10 mx-0.5" />
+                <button type="button" onClick={() => setFlashlightOn((v) => !v)} aria-pressed={flashlightOn} className={`${ctlBtn} ${flashlightOn ? ctlOn : ''}`} title="Fonar (F)">
+                  <Flashlight className="w-4 h-4" /> <span className="hidden @[1500px]:inline">Fonar</span>
+                </button>
+                <button type="button" onClick={() => setUvScannerOn((v) => !v)} aria-pressed={uvScannerOn} className={`${ctlBtn} ${uvScannerOn ? ctlOn : ''}`} title="UV / lazer skaner">
+                  <ScanLine className="w-4 h-4" /> <span className="hidden @[1500px]:inline">UV</span>
+                </button>
+                <input ref={fileInputRef} type="file" accept=".glb,.gltf" onChange={handleFileChange} className="hidden" />
+                <button type="button" onClick={() => fileInputRef.current?.click()} className={ctlBtn} title="Blender .glb modelini yuklash">
+                  <Upload className="w-4 h-4" /> <span className="hidden @[1600px]:inline">Model</span>
+                </button>
+                <button type="button" onClick={toggleFullscreen} className={ctlBtn} aria-label={fsActive ? 'To‘liq ekrandan chiqish' : 'To‘liq ekran'} title={fsActive ? 'To‘liq ekrandan chiqish' : 'To‘liq ekran'}>
+                  {fsActive ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                </button>
+                <button type="button" onClick={() => setDockCollapsed(true)} className={ctlBtn} aria-label="Boshqaruvni yashirish (H)" title="Yashirish (H)">
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
-      )}
+
+        {/* ---- O'ng: tanlangan dalil */}
+        <aside className="hidden @[1100px]:block min-h-0 overflow-y-auto border-l border-white/8 bg-[#0E1626] p-4" aria-label="Tanlangan dalil">
+          <AnimatePresence mode="wait" initial={false}>
+            {selectedEvidence ? (
+              <motion.div
+                key={selectedEvidence.id}
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -6 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {evidenceDetail(selectedEvidence, () => setSelectedEvidence(null))}
+              </motion.div>
+            ) : (
+              <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full flex flex-col items-center justify-center text-center px-4 gap-2">
+                <div className="w-10 h-10 rounded-full border border-white/12 flex items-center justify-center">
+                  <Eye className="w-5 h-5 text-[#38B5A5]" />
+                </div>
+                <div className="text-[14px] font-semibold text-white">Dalil tanlanmagan</div>
+                <p className="text-[13px] text-slate-400 leading-snug">
+                  Chapdagi reestrdan yoki sahnadagi sariq raqamli marker ustiga bosing.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </aside>
+      </div>
 
       {/* Official Forensic Expertise Report Modal (No backdrop-filter over WebGL) */}
       {expertiseModalOpen && selectedEvidence?.expertiseReport && (
@@ -977,152 +1331,6 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Collapsible Unified Bottom Control Dock (Zero Center Occlusion) */}
-      <div
-        className={`absolute left-1/2 -translate-x-1/2 z-20 transition-all duration-300 flex flex-col items-center ${
-          dockCollapsed ? 'bottom-2' : 'bottom-4'
-        }`}
-        style={{ maxWidth: 'min(940px, 94vw)' }}
-      >
-        <button
-          type="button"
-          onClick={() => setDockCollapsed((c) => !c)}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg bg-[#090E18]/95 border border-b-0 border-[#1E2C40] text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer"
-        >
-          {dockCollapsed ? (
-            <>
-              <ChevronUp className="w-3.5 h-3.5" />
-              <span>Boshqaruv (H)</span>
-            </>
-          ) : (
-            <>
-              <ChevronDown className="w-3.5 h-3.5" />
-              <span>Yashirish (H)</span>
-            </>
-          )}
-        </button>
-
-        {!dockCollapsed && (
-          <div className="bg-[#090E18]/95 border border-[#1E2C40] rounded-xl px-3 py-2 flex flex-wrap items-center justify-center gap-2 shadow-2xl">
-            {/* First-Person Walk Button */}
-            <button
-              type="button"
-              onClick={() => sceneApiRef.current?.lockPointer()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-ds-primary hover:bg-ds-primary text-white text-xs font-semibold cursor-pointer"
-              title="Kamerani sichqoncha bilan boshqarish"
-            >
-              <Crosshair className="w-3.5 h-3.5" />
-              <span>1-Shaxs (WASD)</span>
-            </button>
-
-            <div className="h-5 w-px bg-slate-700 hidden sm:block" />
-
-            {/* Quick Evidence Focus Buttons */}
-            {Object.values(FORENSIC_EVIDENCE_CATALOG).map((ev) => {
-              const active = selectedEvidence?.id === ev.id;
-              return (
-                <button
-                  key={ev.id}
-                  type="button"
-                  onClick={() => sceneApiRef.current?.focusEvidence(ev)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-ds-warning/20 border-ds-warning/60 text-amber-200'
-                      : 'bg-[#090E18] border-[#1E2C40] text-slate-300 hover:bg-[#151F30] hover:text-white'
-                  }`}
-                >
-                  <span className="font-mono text-[10px] font-bold text-amber-400">
-                    #{ev.markerNumber}
-                  </span>
-                  <span className="truncate max-w-[96px]">
-                    {ev.id.replace('Dalil_', '')}
-                  </span>
-                </button>
-              );
-            })}
-
-            <div className="h-5 w-px bg-slate-700 hidden sm:block" />
-
-            {/* Flashlight Toggle */}
-            <button
-              type="button"
-              onClick={() => setFlashlightOn((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
-                flashlightOn
-                  ? 'bg-ds-warning/20 border-ds-warning/60 text-amber-200'
-                  : 'bg-[#090E18] border-[#1E2C40] text-slate-300 hover:text-white'
-              }`}
-              title="Fonarikni yoqish / o'chirish (F)"
-            >
-              <Flashlight className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Fonarik</span>
-            </button>
-
-            {/* UV / Laser Scanner Toggle */}
-            <button
-              type="button"
-              onClick={() => setUvScannerOn((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                uvScannerOn
-                  ? 'bg-ds-primary/25 border-ds-accent/30 text-cyan-100 shadow-sm shadow-cyan-500/30'
-                  : 'bg-[#090E18] border-[#1E2C40] text-cyan-200 hover:border-ds-accent/60 hover:text-white'
-              }`}
-              title="UV va lazer skaner rejimini yoqish / o'chirish"
-            >
-              <ScanLine className="w-3.5 h-3.5" />
-              <span>UV / Lazer Skener</span>
-            </button>
-
-            {/* Upload custom Blender .glb model */}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".glb,.gltf"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#090E18] hover:bg-[#151F30] border border-[#1E2C40] text-slate-300 hover:text-white text-xs font-medium cursor-pointer"
-              title="Boshqa Blender .glb modelini yuklash"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Yuklash</span>
-            </button>
-
-            {/* Reset Camera */}
-            <button
-              type="button"
-              onClick={() => sceneApiRef.current?.resetCamera()}
-              className="p-1.5 rounded-lg bg-[#090E18] hover:bg-[#151F30] border border-[#1E2C40] text-slate-300 hover:text-white cursor-pointer"
-              title="Kamerani boshlang'ich holatga qaytarish"
-            >
-              <RotateCw className="w-3.5 h-3.5" />
-            </button>
-
-            {/* Expand Full Viewport */}
-            <button
-              type="button"
-              onClick={() => setIsExpanded((v) => !v)}
-              className="p-1.5 rounded-lg bg-[#090E18] hover:bg-[#151F30] border border-[#1E2C40] text-slate-300 hover:text-white cursor-pointer"
-              title={isExpanded ? 'Kichraytirish' : "To'liq ekran"}
-            >
-              {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Subtle Bottom-Left Hint when no evidence is open */}
-      {!selectedEvidence && !dockCollapsed && (
-        <div className="hidden xl:flex items-center gap-1.5 absolute bottom-4 left-4 z-10 px-2.5 py-1.5 rounded-lg bg-[#090E18]/85 border border-[#1E2C40] text-[11px] text-slate-300 pointer-events-none">
-          <Eye className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Sariq raqamli dalillar ustiga bosing</span>
         </div>
       )}
     </div>

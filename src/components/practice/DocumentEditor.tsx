@@ -22,6 +22,7 @@ import {
   runChecks,
 } from '../../utils/practiceEngine';
 import type { PracticeDocState } from './practiceStore';
+import { AiBlock, AiDisclaimer, AiModuleHeader, SourceChip } from '../ai/AiKit';
 import { canUseDemo } from '../../utils/demoAccess';
 import { ScoreRing, formatDateTime } from './practiceUi';
 
@@ -434,37 +435,52 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             )}
           </section>
 
-          {review && (
-            <section className="surface-card rounded-2xl p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-mono uppercase tracking-wider text-ds-link">
-                  Nazoratchi izohi · {review.source === 'local' ? 'oflayn' : review.source === 'claude' ? 'Claude' : 'Gemini'}
-                </div>
-                <span className="font-mono text-sm font-bold text-ds-fg">{review.score}/100</span>
-              </div>
-              <div
-                className={`text-sm font-semibold ${
-                  /qabul/i.test(review.verdict) && !/qaytar/i.test(review.verdict) ? 'text-ds-success' : 'text-ds-danger'
-                }`}
-              >
-                {review.verdict}
-              </div>
-              {review.strengths && <p className="text-[12.5px] text-ds-fg/85 leading-relaxed">{review.strengths}</p>}
-              {review.errors.length > 0 && (
-                <ul className="space-y-1.5">
-                  {review.errors.map((e, i) => (
-                    <li key={i} className="flex gap-2 text-[12.5px] leading-relaxed text-ds-fg">
-                      <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-ds-warning" />
-                      <span>{e}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {review.advice && (
-                <p className="text-[12.5px] leading-relaxed text-ds-muted border-t border-ds-border pt-2">{review.advice}</p>
-              )}
-            </section>
-          )}
+          {review && (() => {
+            const ok = /qabul/i.test(review.verdict) && !/qaytar/i.test(review.verdict);
+            // Xatolar «talab — norma» ko'rinishida kelsa, normani manba sifatida ajratamiz
+            const split = (e: string) => {
+              const m = e.match(/^(.*?)\s+[—–-]\s+((?:O‘zR\s+)?(?:JPK|JK|Hujjat talabi|Voqea mazmuni)[^]*)$/);
+              return m ? { text: m[1], src: m[2] } : { text: e, src: '' };
+            };
+            return (
+              <section className="surface-card rounded-2xl p-4 space-y-2.5" aria-label="AI nazoratchi prokuror tahlili">
+                <AiModuleHeader
+                  title="AI nazoratchi prokuror"
+                  purpose="Hujjatni o‘qib, dastlabki baho va tuzatish bo‘yicha tavsiya beradi."
+                  engine={review.source === 'local' ? 'oflayn tekshiruv' : review.source === 'claude' ? 'Claude' : 'Gemini'}
+                />
+                <AiBlock kind="assessment" label="Dastlabki baho" meta={`${review.score}/100`} tone={ok ? 'success' : 'danger'}>
+                  <span className="font-semibold">{ok ? 'Qabul qilishga yaroqli' : 'Qayta ishlash tavsiya etiladi'}</span>
+                  <span className="block text-[12px] text-ds-muted mt-0.5">AI fikri: «{review.verdict}»</span>
+                </AiBlock>
+                {review.strengths && <AiBlock kind="response" label="Hujjatda bor">{review.strengths}</AiBlock>}
+                {review.errors.length > 0 && (
+                  <AiBlock kind="response" label="Kamchiliklar">
+                    <ul className="space-y-1.5">
+                      {review.errors.map((e, i) => {
+                        const x = split(e);
+                        return (
+                          <li key={i} className="flex gap-2 leading-relaxed">
+                            <AlertTriangle className="w-3.5 h-3.5 mt-1 shrink-0 text-ds-warning" />
+                            <span>
+                              {x.text}{' '}
+                              {x.src && (/^(O‘zR\s+)?(JPK|JK)\b/.test(x.src) ? (
+                                <SourceChip>{x.src}</SourceChip>
+                              ) : (
+                                <span className="text-[11.5px] text-ds-muted">· {x.src}</span>
+                              ))}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </AiBlock>
+                )}
+                {review.advice && <AiBlock kind="advice">{review.advice}</AiBlock>}
+                <AiDisclaimer text="Bu AI'ning dastlabki fikri. Hujjat «Topshirish» bosilgandan keyin rekvizitlar bo‘yicha qabul qilinadi yoki qaytariladi." />
+              </section>
+            );
+          })()}
 
           <section className="surface-card rounded-2xl p-4 space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-ds-accent">

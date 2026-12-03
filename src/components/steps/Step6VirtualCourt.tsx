@@ -19,6 +19,7 @@ import { playGavelSound } from '../../utils/audioEffects';
 import { VISUAL_ASSETS } from '../../assets/visuals';
 import { PrintableProtocolCertificate } from '../PrintableProtocolCertificate';
 import { VirtualCourtroom } from './VirtualCourtroom';
+import { AiBlock, AiDisclaimer } from '../ai/AiKit';
 
 interface Step6VirtualCourtProps {
   state: SimulationState;
@@ -395,29 +396,24 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
                       {courtSession.verdict === 'approved' ? (
                         <>
                           <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          <span>AYBLOV TASDIQLANDI</span>
+                          <span>AI baho: ayblov asosli</span>
                         </>
                       ) : (
                         <>
                           <XCircle className="w-4 h-4 shrink-0" />
-                          <span>JPK 95¹: AYBLOV TASDIQLANMADI</span>
+                          <span>AI baho: ayblov asoslanmagan</span>
                         </>
                       )}
                     </div>
                   </div>
 
-                  <div
-                    className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
-                      courtSession.verdict === 'approved'
-                        ? 'bg-[#151F30]/40 border-ds-success/50 text-emerald-100'
-                        : 'bg-[#151F30]/40 border-ds-danger/50 text-red-100'
-                    }`}
-                  >
-                    <div className="font-bold text-sm">{courtSession.verdictTitle}</div>
-                    <p className="leading-relaxed text-slate-100">{courtSession.judgeReasoning}</p>
-                    <div className="pt-1.5 border-t border-white/10 text-[11px] text-slate-200">
-                      Tavsiya: {courtSession.improvementAdvice}
-                    </div>
+                  <div className="space-y-2">
+                    <AiBlock kind="assessment" label="Simulyatsiya bahosi" tone={courtSession.verdict === 'approved' ? 'success' : 'danger'}>
+                      <span className="font-semibold">{courtSession.verdictTitle}</span>
+                    </AiBlock>
+                    <AiBlock kind="response" label="Sudya asoslashi (AI)">{courtSession.judgeReasoning}</AiBlock>
+                    {courtSession.improvementAdvice && <AiBlock kind="advice">{courtSession.improvementAdvice}</AiBlock>}
+                    <AiDisclaimer text="Bu AI sud simulyatsiyasi. U sud hukmi yoki ajrimi emas." />
                   </div>
                 </div>
               )}
@@ -441,14 +437,14 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
 
               {courtSession.challengeLoaded ? (
                 <div className="space-y-3">
-                  <div className="bg-[#151F30]/40 border border-ds-warning/40 rounded-xl p-3.5 space-y-1.5">
-                    <div className="text-[11px] font-mono text-amber-300">
-                      Nishon nuqta: {courtSession.targetPoint}
-                    </div>
-                    <p className="text-xs text-slate-100 leading-relaxed">
-                      «{courtSession.advocateArgument}»
-                    </p>
-                  </div>
+                  <AiBlock kind="response" label="Himoyachi e’tirozi (AI)" meta={courtSession.targetPoint ? `Nishon: ${courtSession.targetPoint}` : undefined}>
+                    «{courtSession.advocateArgument}»
+                  </AiBlock>
+                  {courtSession.jpkRef && (
+                    <AiBlock kind="source">
+                      <span className="ds-mono">{courtSession.jpkRef}</span>
+                    </AiBlock>
+                  )}
 
                   {courtSession.studentDefense && (
                     <div data-theme="dark" className="bg-[#090E18] border border-[#1E2C40] rounded-xl p-3 text-xs space-y-1">

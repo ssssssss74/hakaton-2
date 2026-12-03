@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { AiBlock, AiDisclaimer, AiModuleHeader } from '../ai/AiKit';
 import {
   Send,
   AlertTriangle,
@@ -451,6 +452,16 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
             )}
           </AnimatePresence>
 
+          {/* AI modul: vazifasi va chegarasi */}
+          <div className="px-5 py-3 border-b border-ds-border-strong bg-ds-surface space-y-2">
+            <AiModuleHeader
+              title="AI-so‘roq simulyatori"
+              purpose="Gumonlanuvchi rolini AI o‘ynaydi. Har bir savolingiz JPK talablari bo‘yicha baholanadi: yashil — to‘g‘ri, sariq — ehtiyot bo‘ling, qizil — huquq buzilishi."
+              engine={state.aiEngine === 'claude' ? 'Claude' : 'Gemini'}
+            />
+            <AiDisclaimer text="Gumonlanuvchi javoblari va baholar AI simulyatsiyasi. Ular haqiqiy ko‘rsatuv yoki rasmiy baho emas." />
+          </div>
+
           {/* Chat Feed */}
           <div className="p-5 space-y-4 max-h-[470px] overflow-y-auto bg-ds-surface-2">
             {state.interrogationMessages.map((msg) => {
@@ -489,8 +500,11 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                         isInvestigator ? 'text-ds-on-primary/80' : 'text-ds-muted'
                       }`}
                     >
-                      <span className="font-semibold">
+                      <span className="font-semibold inline-flex items-center gap-1.5">
                         {isInvestigator ? 'Tergovchi (Siz)' : `Gumonlanuvchi: ${activeCase.suspectName}`}
+                        {!isInvestigator && (
+                          <span className="shrink-0 whitespace-nowrap px-1.5 py-px rounded border border-ds-accent/35 text-[10.5px] font-semibold text-ds-accent">AI personaj</span>
+                        )}
                       </span>
                       <div className="flex items-center gap-2">
                         {!isInvestigator && (
@@ -509,41 +523,29 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
                     <p>{msg.text}</p>
                   </div>
 
-                  {/* Svetofor Coach Evaluation */}
+                  {/* Svetofor: savolning AI bahosi — baholash, tavsiya va huquqiy manba alohida */}
                   {isInvestigator && msg.evaluation && (
-                    <div
-                      className={`mt-2 max-w-[88%] rounded-lg border px-3.5 py-2.5 text-xs ${
-                        msg.evaluation.trafficLight === 'green'
-                          ? 'bg-ds-success/10 border-ds-success/30 text-ds-success'
-                          : msg.evaluation.trafficLight === 'yellow'
-                            ? 'bg-ds-warning/10 border-ds-warning/30 text-ds-warning'
-                            : 'bg-ds-danger/10 border-ds-danger/30 text-ds-danger'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
-                        <span className="inline-flex items-center gap-1.5">
-                          {msg.evaluation.trafficLight === 'green' && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-ds-success" />
-                          )}
-                          {msg.evaluation.trafficLight === 'yellow' && (
-                            <AlertTriangle className="w-3.5 h-3.5 text-ds-warning" />
-                          )}
-                          {msg.evaluation.trafficLight === 'red' && (
-                            <XCircle className="w-3.5 h-3.5 text-[#EF4444]" />
-                          )}
-                          <span>{msg.evaluation.coachTitle}</span>
+                    <div className="mt-2 w-full max-w-[88%] grid gap-1.5 sm:grid-cols-[minmax(0,1fr)_auto]" aria-label="Savolning AI bahosi">
+                      <AiBlock
+                        kind="assessment"
+                        label="Savol bahosi"
+                        meta={`${msg.evaluation.scoreDelta >= 0 ? '+' : ''}${msg.evaluation.scoreDelta} ball`}
+                        tone={msg.evaluation.trafficLight === 'green' ? 'success' : msg.evaluation.trafficLight === 'yellow' ? 'warning' : 'danger'}
+                        className="sm:col-span-2"
+                      >
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
+                          {msg.evaluation.trafficLight === 'green' && <CheckCircle2 className="w-4 h-4 text-ds-success" />}
+                          {msg.evaluation.trafficLight === 'yellow' && <AlertTriangle className="w-4 h-4 text-ds-warning" />}
+                          {msg.evaluation.trafficLight === 'red' && <XCircle className="w-4 h-4 text-ds-danger" />}
+                          {msg.evaluation.coachTitle}
                         </span>
-                        <span className="font-mono tabular-nums">
-                          {msg.evaluation.jpkReference} ·{' '}
-                          {msg.evaluation.scoreDelta >= 0
-                            ? `+${msg.evaluation.scoreDelta}`
-                            : msg.evaluation.scoreDelta}{' '}
-                          ball
-                        </span>
-                      </div>
-                      <p className="mt-1 opacity-90 leading-relaxed">
-                        {msg.evaluation.coachExplanation}
-                      </p>
+                      </AiBlock>
+                      <AiBlock kind="advice">{msg.evaluation.coachExplanation}</AiBlock>
+                      {msg.evaluation.jpkReference && (
+                        <AiBlock kind="source" className="sm:min-w-[160px]">
+                          <span className="ds-mono">{msg.evaluation.jpkReference}</span>
+                        </AiBlock>
+                      )}
                     </div>
                   )}
                 </motion.div>

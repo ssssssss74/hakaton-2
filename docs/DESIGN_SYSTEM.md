@@ -175,3 +175,17 @@ Faol bosqich — primary fon + oltin chiziq. Navigatsiya qoidalari App.tsx dagid
 **Saqlash** — yuqorida «Avtomatik saqlandi · bugun 22:51». Ish stolida «Saqlanmoqda…» → «Saqlandi: …». Ish stoli yopilganda (bosqich almashganda, sahifa yopilganda) saqlanmagan matn darhol yoziladi.
 
 **Ish stoli (`DocumentEditor`)** ham konteyner kengligiga moslashadi: ≥ 1024px — 3 ustun (materiallar | varaq | rekvizitlar), ≥ 768px — materiallar tepada, pastda varaq | rekvizitlar, undan tor — bitta ustun.
+
+## 13. Forensic laboratoriya va AI modullari (5-bosqich)
+**3D hodisa joyi (`ThreeDSceneViewer.tsx`)** — doim to‘q mavzu (Deep Navy `#0B1220`, grafit panellar `#0E1626`, teal `#38B5A5`, oltin dalil markerlari `#E0B65F`). Panellar ko‘rish oynasi kengligiga qarab (`@container`):
+- Yuqorida ish identifikatori (`CASE_02_KNIFE_NOTE`: raqam, nomi, JK moddasi, joy), ko‘rilgan/biriktirilgan dalillar soni, to‘liq ekran.
+- ≥ 1100px: chapda **Dalillar reestri** (ID = saqlash kodi, nomi, turi, holati, ekspertiza xulosasi), markazda sahna, o‘ngda **tanlangan dalil**. Torroq ekranda dalil sahna ustidagi panelda ochiladi.
+- Pastda kamera paneli: ko‘rik (1-shaxs), oldingi/keyingi dalil, yaqinlashtirish/uzoqlashtirish (FOV 32–76°), kamerani tiklash, fonar, UV, .glb model, to‘liq ekran (Fullscreen API, ruxsat bo‘lmasa — oyna ichida).
+- Dalil tanlanganda: marker oltin rangda pulsatsiya qiladi, ostida yupqa oltin halqa paydo bo‘ladi (bitta mesh; har kadrda faqat 2 ta material qiymati o‘zgaradi), kamera dalilga yaqinlashadi (reestrdan ham, sahnada bosilganda ham), reestrda va panelda holat ko‘rinadi.
+- Holatlar faqat mavjud ma’lumotdan: Ko‘rilmagan → Ko‘zdan kechirilgan (shu sessiyada ochilgan) → Ishga biriktirilgan (`pinnedClueIds`). Turi: `custodyPassport.isDigital` / kategoriya. Saqlash zanjiri: olingan vaqt va tergovchi, saqlash sharti, ekspertiza (bo‘lsa), SHA-256, zanjir holati (`chainBroken`).
+
+**AI modullari (`src/components/ai/AiKit.tsx`)** — AI natija turlari alohida bloklarda:
+`AiBlock kind="response"` — AI javobi · `"source"` — Huquqiy manba (oltin) · `"advice"` — Tavsiya (teal) · `"assessment"` — Baholash (holat rangi). `AiModuleHeader` — modul nomi, vazifasi, dvigatel. `AiDisclaimer` — AI xulosasi rasmiy qaror emasligi.
+- AI nazoratchi prokuror (hujjat ish stoli): dastlabki baho, hujjatda bor, kamchiliklar (JPK/JK normasi — manba belgisi), tavsiya; «rasmiy natija — Topshirish»dan keyin.
+- AI-so‘roq: gumonlanuvchi javobi «AI personaj», har savolga baho + tavsiya + huquqiy manba.
+- AI sud (6-bosqich qo‘shimcha mashqi): muhr «AI baho: …» (avval «Ayblov tasdiqlandi» edi), simulyatsiya bahosi, sudya asoslashi (AI), tavsiya, himoyachi e’tirozi (AI) + manba; «Bu sud hukmi yoki ajrimi emas».
