@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { usePracticeStore } from './practice/practiceStore';
+import { buildProgressReport } from '../utils/progressReport';
 import {
   Library,
   Shield,
@@ -14,6 +17,12 @@ import {
   Trophy,
   BarChart3,
   Menu,
+  Bell,
+  Sun,
+  Moon,
+  SunMoon,
+  PanelLeftClose,
+  PanelLeftOpen,
   X,
   Presentation,
   Box,
@@ -137,6 +146,55 @@ const RAIL_SHORT: Partial<Record<NavView, string>> = {
   library: 'Adabiyotlar',
 };
 
+const THEME_LABEL = { auto: 'gibrid (ekranga qarab)', light: 'yorug‘', dark: 'qorong‘i' } as const;
+type ThemeMode = keyof typeof THEME_LABEL;
+
+/** Navigatsiya ro'yxati: yoyilganda guruhlar bilan, yig'ilganda faqat ikonkalar */
+const NavList: React.FC<{
+  items: { id: NavView; group: string; label: string; sublabel: string; icon: React.ComponentType<{ className?: string }> }[];
+  active: NavView;
+  collapsed: boolean;
+  onPick: (v: NavView) => void;
+}> = ({ items, active, collapsed, onPick }) => (
+  <div className="space-y-0.5">
+    {items.map((item, idx) => {
+      const Icon = item.icon;
+      const isActive = active === item.id;
+      const showGroup = !collapsed && (idx === 0 || items[idx - 1].group !== item.group);
+      return (
+        <React.Fragment key={item.id}>
+          {showGroup && <div className={`px-3 ${idx === 0 ? 'pt-1' : 'pt-4'} pb-1.5 text-[12px] font-semibold uppercase tracking-wide text-ds-muted`}>{item.group}</div>}
+          <button
+            type="button"
+            onClick={() => onPick(item.id)}
+            aria-current={isActive ? 'page' : undefined}
+            data-tooltip={collapsed ? item.label : undefined}
+            data-tooltip-pos="right"
+            className={`group relative w-full flex items-center rounded-ds-md cursor-pointer transition-colors duration-150 ${
+              collapsed ? 'flex-col gap-1 py-2' : 'gap-3 px-3 py-2.5'
+            } ${isActive ? (collapsed ? '' : 'bg-ds-primary text-ds-on-primary') : 'text-ds-muted hover:bg-ds-surface-2 hover:text-ds-fg'}`}
+          >
+            {isActive && <motion.span layoutId="nav-active-bar" className={`absolute ${collapsed ? '-left-2' : '-left-3'} top-2 bottom-2 w-1 rounded-r-full bg-ds-gold`} />}
+            <span
+              className={`grid place-items-center shrink-0 transition-colors ${
+                collapsed ? `w-10 h-10 rounded-ds-md ${isActive ? 'bg-ds-primary text-ds-on-primary shadow-ds-card' : ''}` : 'w-5 h-5'
+              }`}
+            >
+              <Icon className="w-[18px] h-[18px]" />
+            </span>
+            {collapsed ? (
+              <span className={`text-[11px] leading-tight text-center ${isActive ? 'font-semibold text-ds-fg' : ''}`}>{RAIL_SHORT[item.id] || item.label}</span>
+            ) : (
+              <span className="text-[15px] font-medium truncate">{item.label}</span>
+            )}
+            {collapsed && <span className="sr-only">{item.label}</span>}
+          </button>
+        </React.Fragment>
+      );
+    })}
+  </div>
+);
+
 const NAV_ITEMS: Array<{
   id: NavView;
   label: string;
@@ -223,6 +281,105 @@ export const Layout: React.FC<LayoutProps> = ({
   const fromPop = useRef(false);
   const [depth, setDepth] = useState(0);
   const [userMenu, setUserMenu] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('e_poligon_sidebar_v1') === 'collapsed';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('e_poligon_sidebar_v1', collapsed ? 'collapsed' : 'expanded');
+    } catch {
+      /* e'tiborsiz */
+    }
+  }, [collapsed]);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    try {
+      const v = window.localStorage.getItem('e_poligon_theme_v1');
+      return v === 'light' || v === 'dark' ? v : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('e_poligon_theme_v1', themeMode);
+    } catch {
+      /* e'tiborsiz */
+    }
+  }, [themeMode]);
+  const viewTheme = themeMode === 'auto' ? VIEW_THEME[state.activeView] : themeMode;
+  const shellTheme = themeMode === 'dark' ? 'dark' : 'light';
+  const currentItem = NAV_ITEMS.find((n) => n.id === state.activeView);
+
+  // Bildirishnomalar: mavjud ma'lumotdan — qaytarilgan/qabul qilingan hujjatlar va ish xronologiyasi
+  const { store } = usePracticeStore();
+  const [seenAt, setSeenAt] = useState<number>(() => {
+    try {
+      return Number(window.localStorage.getItem('e_poligon_notif_seen_v1') || 0);
+    } catch {
+      return 0;
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('e_poligon_notif_seen_v1', String(seenAt));
+    } catch {
+      /* e'tiborsiz */
+    }
+  }, [seenAt]);
+  const notifications = React.useMemo(() => {
+    const rep = buildProgressReport();
+    const docItems = rep.docs
+      .filter((d) => d.status !== 'qoralama')
+      .map((d) => ({
+        id: d.taskId,
+        at: d.updatedAt,
+        tone: d.status === 'qabul' ? ('ok' as const) : ('bad' as const),
+        title: d.status === 'qabul' ? `Qabul qilindi · ${d.score}%` : `Qaytarildi · ${d.score}%`,
+        text: `${d.title} — ${d.area}`,
+        view: (d.area === 'Virtual amaliyot' ? 'practice' : 'investigation') as NavView,
+      }));
+    const tl = state.timeline.filter((e) => !/^Hujjat (qabul qilindi|qaytarildi)/.test(e.title)).slice(0, 3).map((e) => ({
+      id: `tl-${e.id}`,
+      at: 0,
+      tone: e.isViolation ? ('bad' as const) : ('info' as const),
+      title: e.title,
+      text: `${e.stepLabel} · ${e.timestampSim}`,
+      view: 'investigation' as NavView,
+    }));
+    return [...docItems.sort((x, y) => y.at - x.at).slice(0, 5), ...tl].slice(0, 7);
+    // store o'zgarganda qayta hisoblanadi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store, state.timeline]);
+  const unread = notifications.filter((n) => n.at > seenAt).length;
+  // Dropdownlar: tashqarini bosish yoki Esc bilan yopiladi
+  const notifRef = useRef<HTMLDivElement>(null);
+  const userRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!notifOpen && !userMenu) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (notifRef.current?.contains(t) || userRef.current?.contains(t)) return;
+      setNotifOpen(false);
+      setUserMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setUserMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [notifOpen, userMenu]);
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const v = (e.state as { epView?: NavView } | null)?.epView;
@@ -326,177 +483,249 @@ export const Layout: React.FC<LayoutProps> = ({
       )}
 
 
-      <div className="flex flex-1 min-h-0">
-        {/* Ikonkali chap ustun (desktop) */}
-        <aside className="no-print hidden lg:flex w-[92px] shrink-0 flex-col items-center bg-ds-surface border-r border-ds-border sticky top-0 h-screen py-4">
-          <button type="button" onClick={() => handleSelectNav('dashboard')} className="cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-primary" title="Bosh sahifa">
-            <EPoligonLogo size="sm" />
-          </button>
-          <nav className="mt-5 flex-1 w-full flex flex-col items-center gap-1 overflow-y-auto px-1.5" aria-label="Asosiy menyu">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = state.activeView === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={item.sublabel}
-                  onClick={() => handleSelectNav(item.id)}
-                  className="group relative w-full flex flex-col items-center gap-0.5 py-1 rounded-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-primary"
-                >
-                  {isActive && <span className="absolute -left-1.5 top-2.5 h-7 w-1 rounded-r-full bg-ds-gold" />}
-                  <span
-                    className={`w-10 h-10 rounded-2xl grid place-items-center transition-all ${
-                      isActive ? 'bg-ds-primary text-ds-on-primary shadow-ds-card' : 'text-ds-muted group-hover:bg-ds-surface-2 group-hover:text-ds-fg'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </span>
-                  <span className={`text-[11px] leading-tight text-center px-0.5 ${isActive ? 'font-semibold text-ds-fg' : 'text-ds-muted'}`}>{RAIL_SHORT[item.id] || item.label}</span>
-                  <span className="sr-only">{item.label}</span>
-                </button>
-              );
-            })}
+      <MotionConfig reducedMotion="user">
+      <div data-theme={shellTheme} className="flex flex-1 min-h-0 bg-ds-bg text-ds-fg">
+        {/* ===== Chap navigatsiya (desktop): yig'iladi / yoyiladi ===== */}
+        <aside
+          className={`no-print hidden lg:flex shrink-0 flex-col bg-ds-sidebar border-r border-ds-border sticky top-0 h-screen transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            collapsed ? 'w-[88px]' : 'w-[264px]'
+          }`}
+        >
+          <div className={`flex items-center h-[72px] shrink-0 ${collapsed ? 'justify-center' : 'px-5 gap-3'}`}>
+            <button type="button" onClick={() => handleSelectNav('dashboard')} className="shrink-0 cursor-pointer rounded-ds-md" aria-label="Bosh sahifa">
+              <EPoligonLogo size="sm" />
+            </button>
+            {!collapsed && (
+              <div className="min-w-0 leading-tight">
+                <div className="text-[16px] font-bold tracking-tight text-ds-fg">E-Tergov Lab</div>
+                <div className="text-[12px] text-ds-muted truncate">E-Poligon · HMQA</div>
+              </div>
+            )}
+          </div>
+          <nav className={`flex-1 overflow-y-auto overflow-x-hidden ${collapsed ? 'px-2' : 'px-3'} pb-3`} aria-label="Asosiy menyu">
+            <NavList items={navItems} active={state.activeView} collapsed={collapsed} onPick={handleSelectNav} />
           </nav>
-          <div className="flex flex-col items-center gap-1.5 pt-3">
-            <button type="button" onClick={() => setConfirmResetOpen(true)} title="Qayta boshlash" className="w-11 h-11 rounded-2xl grid place-items-center text-ds-muted hover:bg-ds-surface-2 hover:text-ds-fg cursor-pointer">
-              <RotateCcw className="w-5 h-5" />
+          <div className={`border-t border-ds-border p-3 flex ${collapsed ? 'flex-col items-center gap-1' : 'items-center justify-between'}`}>
+            <button
+              type="button"
+              onClick={() => setConfirmResetOpen(true)}
+              data-tooltip={collapsed ? 'Qayta boshlash' : undefined}
+              data-tooltip-pos="right"
+              className={collapsed ? 'ds-btn ds-btn--ghost ds-btn--icon' : 'ds-btn ds-btn--ghost ds-btn--sm'}
+            >
+              <RotateCcw className="w-4 h-4" />
+              {!collapsed && 'Qayta boshlash'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-label={collapsed ? 'Menyuni yoyish' : 'Menyuni yig‘ish'}
+              data-tooltip={collapsed ? 'Menyuni yoyish' : 'Menyuni yig‘ish'}
+              data-tooltip-pos={collapsed ? 'right' : 'bottom'}
+              className="ds-btn ds-btn--ghost ds-btn--icon"
+            >
+              {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
             </button>
           </div>
         </aside>
 
         <div className="flex-1 min-w-0 flex flex-col">
-        {/* Yuqori panel: sarlavha, qidiruv, foydalanuvchi */}
-        <header className="no-print sticky top-0 z-30 bg-ds-bg/85 backdrop-blur-md text-ds-fg">
-          <div className="min-h-[72px] px-3 sm:px-5 lg:px-8 flex items-center gap-3 lg:gap-5">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              className="lg:hidden p-2 rounded-xl text-ds-fg hover:bg-ds-surface cursor-pointer"
-              aria-label="Menyuni ochish"
-            >
-              {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-            {state.activeView !== 'dashboard' && (
-              <button
-                type="button"
-                onClick={goBack}
-                aria-label="Orqaga"
-                title="Orqaga"
-                className="ds-btn ds-btn--secondary ds-btn--sm !rounded-full"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span className="hidden sm:inline">Orqaga</span>
+          {/* ===== Yuqori panel ===== */}
+          <header className="no-print sticky top-0 z-30 bg-ds-bg/85 backdrop-blur-md border-b border-ds-border/70">
+            <div className="min-h-[72px] px-3 sm:px-5 lg:px-8 flex items-center gap-3 lg:gap-4">
+              <button type="button" onClick={() => setMobileNavOpen(true)} className="lg:hidden ds-btn ds-btn--ghost ds-btn--icon" aria-label="Menyuni ochish">
+                <Menu className="w-5 h-5" />
               </button>
-            )}
-            <div className="leading-tight min-w-0">
-              <div className="text-[12px] text-ds-muted">E-Poligon · HMQA</div>
-              <div className="text-[17px] font-bold text-ds-fg truncate">{NAV_ITEMS.find((n) => n.id === state.activeView)?.label || 'Bosh sahifa'}</div>
-            </div>
-            <div className="flex-1 hidden md:flex justify-center">
-              <NavSearch items={navItems} onPick={(v) => handleSelectNav(v)} />
-            </div>
-            <div className="ml-auto md:ml-0 flex items-center gap-3 shrink-0">
-              <PWAInstallButton />
-              <div className="relative">
-                <button type="button" onClick={() => setUserMenu((o) => !o)} className="flex items-center gap-3 rounded-full pl-3 pr-1 py-1 hover:bg-ds-surface cursor-pointer" aria-label="Foydalanuvchi menyusi">
-                  <span className="hidden sm:block text-right leading-tight">
-                    <span className="block text-[14px] font-semibold text-ds-fg">{state.studentName}</span>
-                    <span className="block text-[12px] text-ds-muted">
-                      {role === 'tergovchi' || role === 'prokuror' ? 'Tinglovchi' : roleInfo.title} · {state.studentGroup}
-                    </span>
-                  </span>
-                  <span className="w-10 h-10 rounded-full bg-ds-primary text-ds-on-primary ring-2 ring-ds-gold grid place-items-center text-[14px] font-bold">
-                    {state.studentName.split(' ').map((p) => p[0]).slice(0, 2).join('')}
-                  </span>
+              {state.activeView !== 'dashboard' && (
+                <button type="button" onClick={goBack} aria-label="Orqaga" className="ds-btn ds-btn--secondary ds-btn--sm !rounded-full shrink-0">
+                  <ArrowLeft className="w-4 h-4" />
+                  <span className="hidden sm:inline">Orqaga</span>
                 </button>
-                {userMenu && (
-                  <div className="ds-dropdown absolute right-0 mt-2 w-60" role="menu">
-                    <div className="ds-dropdown__label">{role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Rol tanlanmagan'}</div>
-                    <button type="button" onClick={() => { setUserMenu(false); setRole(null); }} role="menuitem" className="ds-dropdown__item font-semibold">Rolni almashtirish</button>
-                    <button type="button" onClick={() => { setUserMenu(false); handleSelectNav('presentation'); }} role="menuitem" className="ds-dropdown__item">Qisqa taqdimot</button>
-                    <button type="button" onClick={() => { setUserMenu(false); setConfirmResetOpen(true); }} role="menuitem" className="ds-dropdown__item">Qayta boshlash</button>
-                  </div>
-                )}
+              )}
+              <div className="min-w-0">
+                <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-[13px] text-ds-muted">
+                  <button type="button" onClick={() => handleSelectNav('dashboard')} className="hover:text-ds-fg cursor-pointer">E-Tergov Lab</button>
+                  {currentItem && currentItem.id !== 'dashboard' && (
+                    <>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                      <span>{currentItem.group}</span>
+                    </>
+                  )}
+                </nav>
+                <h1 className="text-[18px] sm:text-[20px] font-bold leading-tight text-ds-fg truncate">{currentItem?.label || 'Bosh sahifa'}</h1>
               </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Mobile Drawer */}
-        {mobileNavOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden flex">
-            <div
-              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
-              onClick={() => setMobileNavOpen(false)}
-            />
-            <aside className="relative z-50 w-72 max-w-[85vw] bg-ds-sidebar text-ds-fg flex flex-col h-full border-r border-ds-border">
-              <div className="p-4 border-b border-ds-border flex items-center justify-between bg-ds-surface-2">
-                <span className="font-semibold text-sm">Menyu</span>
+              <div className="flex-1 hidden md:flex justify-center px-2">
+                <NavSearch items={navItems} onPick={(v) => handleSelectNav(v)} />
+              </div>
+              <div className="ml-auto md:ml-0 flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <PWAInstallButton />
                 <button
                   type="button"
-                  onClick={() => setMobileNavOpen(false)}
-                  className="p-1.5 rounded text-ds-fg/85 hover:bg-ds-surface-2 cursor-pointer"
+                  onClick={() => setThemeMode((m) => (m === 'auto' ? 'light' : m === 'light' ? 'dark' : 'auto'))}
+                  aria-label={`Mavzu: ${THEME_LABEL[themeMode]}`}
+                  data-tooltip={`Mavzu: ${THEME_LABEL[themeMode]}`}
+                  data-tooltip-pos="bottom"
+                  className="ds-btn ds-btn--ghost ds-btn--icon"
                 >
-                  <X className="w-4 h-4" />
+                  {themeMode === 'auto' ? <SunMoon className="w-5 h-5" /> : themeMode === 'light' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                 </button>
-              </div>
-              <div className="p-4 border-b border-ds-border text-xs space-y-1 bg-ds-surface-2">
-                <div className="font-semibold text-ds-warning">{metrics.rankTitle}</div>
-                <div className="font-mono text-ds-muted tabular-nums">
-                  {state.studentGroup}
+                <div className="relative" ref={notifRef}>
+                  <button
+                    type="button"
+                    onClick={() => { setNotifOpen((o) => !o); setUserMenu(false); }}
+                    aria-label={`Bildirishnomalar: ${notifications.length}`}
+                    aria-expanded={notifOpen}
+                    className="ds-btn ds-btn--ghost ds-btn--icon relative"
+                  >
+                    <Bell className="w-5 h-5" />
+                    {unread > 0 && (
+                      <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ds-danger text-white text-[11px] font-bold grid place-items-center">{unread}</span>
+                    )}
+                  </button>
+                  <AnimatePresence>
+                    {notifOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                        transition={{ duration: 0.16 }}
+                        className="ds-dropdown absolute right-0 mt-2 w-[340px] max-w-[90vw]"
+                        role="menu"
+                      >
+                        <div className="ds-dropdown__label flex items-center justify-between">
+                          <span className="font-semibold text-ds-fg">Bildirishnomalar</span>
+                          {unread > 0 && (
+                            <button type="button" className="text-[13px] font-semibold text-ds-link hover:underline cursor-pointer" onClick={() => setSeenAt(Date.now())}>
+                              O‘qildi deb belgilash
+                            </button>
+                          )}
+                        </div>
+                        {notifications.length === 0 ? (
+                          <div className="px-3 py-6 text-center text-[14px] text-ds-muted">Hozircha bildirishnoma yo‘q.</div>
+                        ) : (
+                          notifications.map((n) => (
+                            <button
+                              key={n.id}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => { setNotifOpen(false); setSeenAt(Date.now()); handleSelectNav(n.view); }}
+                              className="ds-dropdown__item !items-start"
+                            >
+                              <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${n.tone === 'bad' ? 'bg-ds-danger' : n.tone === 'ok' ? 'bg-ds-success' : 'bg-ds-gold'}`} />
+                              <span className="min-w-0">
+                                <span className="block font-semibold leading-snug">{n.title}</span>
+                                <span className="block text-[13px] text-ds-muted leading-snug">{n.text}</span>
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+                <div className="relative" ref={userRef}>
+                  <button type="button" onClick={() => { setUserMenu((o) => !o); setNotifOpen(false); }} className="flex items-center gap-3 rounded-full pl-2 sm:pl-3 pr-1 py-1 hover:bg-ds-surface cursor-pointer" aria-label="Foydalanuvchi menyusi" aria-expanded={userMenu}>
+                    <span className="hidden xl:block text-right leading-tight">
+                      <span className="block text-[14px] font-semibold text-ds-fg">{state.studentName}</span>
+                      <span className="block text-[12px] text-ds-muted">
+                        {role === 'tergovchi' || role === 'prokuror' ? 'Tinglovchi' : roleInfo.title} · {state.studentGroup}
+                      </span>
+                    </span>
+                    <span className="w-10 h-10 rounded-full bg-ds-primary text-ds-on-primary ring-2 ring-ds-gold grid place-items-center text-[14px] font-bold">
+                      {state.studentName.split(' ').map((p) => p[0]).slice(0, 2).join('')}
+                    </span>
+                  </button>
+                  <AnimatePresence>
+                    {userMenu && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                        transition={{ duration: 0.16 }}
+                        className="ds-dropdown absolute right-0 mt-2 w-64"
+                        role="menu"
+                      >
+                        <div className="ds-dropdown__label">
+                          <div className="font-semibold text-ds-fg">{state.studentName}</div>
+                          {role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Rol tanlanmagan'}
+                        </div>
+                        <button type="button" onClick={() => { setUserMenu(false); setRole(null); }} role="menuitem" className="ds-dropdown__item font-semibold">Rolni almashtirish</button>
+                        <button type="button" onClick={() => { setUserMenu(false); handleSelectNav('presentation'); }} role="menuitem" className="ds-dropdown__item">Qisqa taqdimot</button>
+                        <button type="button" onClick={() => { setUserMenu(false); setConfirmResetOpen(true); }} role="menuitem" className="ds-dropdown__item">Qayta boshlash</button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
-              <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = state.activeView === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelectNav(item.id)}
-                      className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left cursor-pointer ${
-                        isActive
-                          ? 'bg-ds-primary text-white'
-                          : 'text-ds-fg/85 hover:bg-ds-surface-2'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <div>
-                        <div className="text-sm font-medium">{item.label}</div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </nav>
-            </aside>
-          </div>
-        )}
-
-        {/* Main Content Viewport — har bo'lim o'z mavzusida (dark/light) */}
-        <div data-theme={VIEW_THEME[state.activeView]} className="flex-1 min-w-0 flex bg-ds-bg text-ds-fg transition-colors duration-300">
-        <main
-          data-view={state.activeView}
-          className={
-            state.activeView === 'crime_scene_3d'
-              ? 'flex-1 min-w-0 p-3 sm:p-4 lg:p-6 w-full'
-              : state.activeView === 'presentation'
-                ? 'flex-1 min-w-0 p-3 sm:p-5 lg:p-6 max-w-[1440px] mx-auto w-full'
-                : 'flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1320px] mx-auto w-full'
-          }
-        >
-          {state.activeView !== 'dashboard' && VIEW_HINTS[state.activeView] && (
-            <div className="no-print mb-4 flex items-start gap-2.5 rounded-xl border border-ds-accent/30 bg-ds-accent/10 px-4 py-2.5 text-sm text-ds-fg">
-              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ds-accent text-[11px] font-bold text-ds-on-primary">i</span>
-              <span>{VIEW_HINTS[state.activeView]}</span>
             </div>
-          )}
-          {children}
-        </main>
-        </div>
+          </header>
+
+          {/* ===== Mobil drawer ===== */}
+          <AnimatePresence>
+            {mobileNavOpen && (
+              <div className="fixed inset-0 z-50 lg:hidden">
+                <motion.div className="absolute inset-0 bg-[var(--ds-overlay)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileNavOpen(false)} />
+                <motion.aside
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '-100%' }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+                  className="absolute inset-y-0 left-0 w-[290px] max-w-[85vw] bg-ds-sidebar text-ds-fg flex flex-col border-r border-ds-border shadow-ds-raised"
+                >
+                  <div className="h-[72px] px-5 flex items-center justify-between border-b border-ds-border">
+                    <div className="flex items-center gap-3">
+                      <EPoligonLogo size="sm" />
+                      <div className="leading-tight">
+                        <div className="text-[16px] font-bold">E-Tergov Lab</div>
+                        <div className="text-[12px] text-ds-muted">{state.studentName.replace(/\s*\(.*\)/, '')} · {state.studentGroup}</div>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => setMobileNavOpen(false)} className="ds-btn ds-btn--ghost ds-btn--icon" aria-label="Menyuni yopish">
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <nav className="flex-1 overflow-y-auto p-3" aria-label="Mobil menyu">
+                    <NavList items={navItems} active={state.activeView} collapsed={false} onPick={handleSelectNav} />
+                  </nav>
+                </motion.aside>
+              </div>
+            )}
+          </AnimatePresence>
+
+          {/* ===== Asosiy kontent: har bo'lim o'z mavzusida, silliq o'tish ===== */}
+          <div data-theme={viewTheme} className="flex-1 min-w-0 flex bg-ds-bg text-ds-fg transition-colors duration-300">
+            <main
+              data-view={state.activeView}
+              className={
+                state.activeView === 'crime_scene_3d'
+                  ? 'flex-1 min-w-0 p-3 sm:p-4 lg:p-6 w-full'
+                  : state.activeView === 'presentation'
+                    ? 'flex-1 min-w-0 p-3 sm:p-5 lg:p-6 max-w-[1440px] mx-auto w-full'
+                    : 'flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1360px] mx-auto w-full'
+              }
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={state.activeView}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {state.activeView !== 'dashboard' && VIEW_HINTS[state.activeView] && (
+                    <div className="no-print mb-5 flex items-start gap-2.5 rounded-ds-md border border-ds-accent/25 bg-ds-accent/8 px-4 py-2.5 text-[14px] text-ds-fg">
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ds-accent text-[11px] font-bold text-white">i</span>
+                      <span>{VIEW_HINTS[state.activeView]}</span>
+                    </div>
+                  )}
+                  {children}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+          </div>
         </div>
       </div>
+      </MotionConfig>
 
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />

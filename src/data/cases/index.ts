@@ -54,6 +54,8 @@ export interface DocCase {
   prosecutorSample: string;
   stepTitles: string[]; // 6 ta qadam nomi
   stepPhases: string[]; // har qadam qaysi JPK bosqichiga tegishli
+  /** Xabar (ariza) kelgan sana — JPK 329 tekshiruv muddati shundan hisoblanadi */
+  reportDate: string;
   /** Asosiy hujjatdan oldin shu qadamda yoziladigan qo'shimcha tergovchi hujjatlari */
   extra?: Record<number, { task: PracticeTask; draft: string; sample: string }[]>;
   /** Shu qadam hujjatini kim yozadi (standart: tergovchi) */
@@ -90,6 +92,7 @@ export const DOC_CASES: Record<DocCaseId, DocCase> = {
     prosecutorSample: PROSECUTOR_SAMPLE,
     stepTitles: ['Xabarni ro‘yxatga olish', 'Ish qo‘zg‘atish', 'Dalillarni ishga qo‘shish', 'So‘roq', 'Ayblov va ayblov xulosasi', 'Sud: davlat ayblovchisi nutqi'],
     stepPhases: ['Tergovga qadar tekshiruv', 'Ish qo‘zg‘atish', 'Dastlabki tergov', 'Dastlabki tergov', 'Dastlabki tergov → prokuror', 'Sud (prokuror roli)'],
+    reportDate: '19.11.2026',
     extra: { 5: [{ task: KIBER_JALB_TASK, draft: KIBER_JALB_DRAFT, sample: KIBER_JALB_SAMPLE }] },
     stepRole: { 6: { label: 'Prokuror (davlat ayblovchisi)', org: 'Chilonzor tumani prokuraturasi · Jinoyat ishi 102-2026/TSH-0418' } },
     court: {
@@ -126,6 +129,7 @@ export const DOC_CASES: Record<DocCaseId, DocCase> = {
     prosecutorSample: OGRILIK_PROSECUTOR_SAMPLE,
     stepTitles: ['Arizani ro‘yxatga olish', 'Hodisa joyini ko‘zdan kechirish', 'Ish qo‘zg‘atish', 'Gumon qilinuvchi so‘rog‘i', 'Ekspertiza', 'Ayblov'],
     stepPhases: ['Tergovga qadar tekshiruv', 'Tergovga qadar tekshiruv', 'Ish qo‘zg‘atish', 'Dastlabki tergov', 'Dastlabki tergov', 'Dastlabki tergov'],
+    reportDate: '10.11.2026',
     court: {
       defendantShort: 'J. Sobirov',
       opening:

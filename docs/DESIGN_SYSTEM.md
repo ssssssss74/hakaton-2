@@ -137,3 +137,23 @@ Klasslar `src/index.css` (`@layer components`), React o‘ramlari `src/component
 - Playwright (1440×900): barcha 9 bo‘lim ochiladi, sahifa xatolari yo‘q.
 - Funksional testlar: JPK buzilishlarini aniqlash, kiber 5–6-qadam (ayblov, prokuror roli), Orqaga/brauzer tarixi, namuna tugmalarini rol bo‘yicha cheklash, virtual sud (ovoz bilan) — o‘tdi.
 - Dialog: ochilganda fokus «Bekor qilish»da, Esc yopadi. Klaviatura `Tab` bilan rail tugmalarida fokus halqasi ko‘rinadi.
+
+## 11. Global Layout va Bosh sahifa (3-bosqich)
+**Layout (`src/components/Layout.tsx`)**
+- Chap navigatsiya: logo + «E-Tergov Lab», guruhlangan menyu, faol bo‘lim — primary fon + oltin chiziq (`motion` `layoutId` bilan suriladi).
+- Yig‘ish/yoyish: 264px ↔ 88px, `transition-[width]`, holat `localStorage['e_poligon_sidebar_v1']`. Yig‘ilganda ikonka + qisqa nom, to‘liq nom tooltip’da (o‘ngda).
+- Mobil: drawer chapdan siljib chiqadi (`motion` spring), fon bosilsa yopiladi.
+- Yuqori panel: breadcrumb (E-Tergov Lab › guruh) + sahifa nomi, qidiruv (mavjud bo‘limlar bo‘yicha), mavzu tugmasi, bildirishnomalar, profil.
+- Mavzu tugmasi: **gibrid** (ekranga qarab, standart) → **yorug‘** → **qorong‘i**; `localStorage['e_poligon_theme_v1']`.
+- Bildirishnomalar — faqat mavjud ma’lumotdan: qabul qilingan/qaytarilgan hujjatlar (`buildProgressReport`) va ish xronologiyasi (`state.timeline`, hujjat yozuvlari takrorlanmaydi). O‘qilmaganlar soni; «O‘qildi» — `localStorage['e_poligon_notif_seen_v1']`.
+- Dropdownlar tashqarini bosish va Esc bilan yopiladi.
+- Sahifalar o‘rtasida silliq o‘tish (`AnimatePresence`, 200ms), `MotionConfig reducedMotion="user"`.
+- Tooltip yo‘nalishi: `data-tooltip-pos="bottom" | "right" | "left"`.
+
+**Bosh sahifa (`src/components/dashboard/CommandCenter.tsx`)** — birinchi ekranda:
+1. **Faol tergov ishi** (dark «dossier» panel): ish raqami, JK moddasi, kazus almashtirgich, 6 qadamli bosqich lentasi (bajarilgan — teal, joriy — oltin), keyingi vazifa va hujjat nomi, «Tergovni boshlash/davom ettirish» (yuklanish holati bilan).
+2. **Protsessual muddatlar**: JPK 329 tekshiruv muddati (xabar sanasi `DocCase.reportDate` + 10 sutka; ish qo‘zg‘atish qarori qabul qilinsa «Qaror chiqarildi») va simulyatsiya ish muddati (`metrics.hoursRemaining`).
+3. **Dalillar holati**: sudda ko‘riladigan dalillar (`dc.court.evidence`) va har birining holati hujjat bo‘yicha — Maqbul / Tuzatish kerak / Qoralama / Yozilmagan; bosilsa shu qadamga o‘tadi.
+4. **So‘nggi harakatlar**: barcha modullardagi hujjatlar vaqt bo‘yicha, «Hammasi / Qaytarilgan» tab’lari (animatsiyali), bo‘sh holat.
+5. **Boshqa modullar**: 4 ta ixcham karta (rolga qarab).
+KPI kartalari qo‘shilmagan; ball faqat dossier panelida. Eski «Batafsil» bo‘limi (boshqa kazuslar va ko‘rsatkichlar) pastda yopiq holda saqlangan.
