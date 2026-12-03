@@ -701,6 +701,8 @@ export const Layout: React.FC<LayoutProps> = ({
                   ? 'flex-1 min-w-0 p-3 sm:p-4 lg:p-6 w-full'
                   : state.activeView === 'presentation'
                     ? 'flex-1 min-w-0 p-3 sm:p-5 lg:p-6 max-w-[1440px] mx-auto w-full'
+                    : state.activeView === 'investigation'
+                    ? 'flex-1 min-w-0 p-4 sm:p-6 max-w-[1760px] mx-auto w-full'
                     : 'flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1360px] mx-auto w-full'
               }
             >

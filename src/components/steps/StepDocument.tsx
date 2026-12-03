@@ -88,19 +88,19 @@ export const StepDocument: React.FC<StepDocumentProps> = ({ step, studentName, a
           <section
             key={t.id}
             data-theme="light"
-            className={`rounded-2xl border-2 overflow-hidden bg-ds-surface text-ds-fg ${isProsecutor ? 'border-amber-500/40' : 'border-ds-primary/35'}`}
+            className={`rounded-ds-lg border overflow-hidden bg-ds-surface text-ds-fg shadow-ds-card ${isProsecutor ? 'border-ds-gold/60' : 'border-ds-border-strong'}`}
           >
             <div
-              className={`px-5 py-4 flex flex-wrap items-center justify-between gap-3 ${
-                isProsecutor ? 'bg-gradient-to-r from-amber-50 to-white' : 'bg-gradient-to-r from-blue-50 to-white'
+              className={`px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-l-4 ${
+                isProsecutor ? 'border-l-ds-gold bg-ds-gold/8' : 'border-l-ds-accent bg-ds-surface'
               }`}
             >
               <div className="flex items-start gap-3.5 min-w-0">
-                <div className={`w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 ${isProsecutor ? 'bg-amber-600' : 'bg-ds-accent'}`}>
+                <div className={`w-11 h-11 rounded-ds-md flex items-center justify-center shrink-0 ${isProsecutor ? 'bg-ds-gold text-ds-on-gold' : 'bg-ds-primary text-white'}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold uppercase tracking-wide text-ds-muted">{spec.roleLabel} · ish stoli</div>
+                  <div className="text-ds-caption font-semibold uppercase tracking-wide text-ds-muted">{spec.roleLabel} · ish stoli</div>
                   <div className="text-lg font-bold text-ds-fg">
                     {isReview
                       ? 'Ayblov xulosasini tekshiring va prokuror qarorini yozing'

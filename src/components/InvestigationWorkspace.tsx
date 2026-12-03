@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
-import { STEP_DEFINITIONS } from '../data/caseData';
+// Tergov ish maydoni — «Hybrid» uch panelli ko'rinish:
+// chapda 6 bosqich va holati, markazda joriy bosqich ishi, o'ngda dalillar, hujjatlar, huquqiy asos va kontekst.
+// Navigatsiya qoidalari App.tsx dagidek: bosqich `maxUnlockedStep` dan oshmasa ochiq, hujjat qabul qilinsa bajarilgan.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ComputedMetrics, DecisionFormState, NavView, SimulationState } from '../types/simulation';
 import { Step1Dispatch } from './steps/Step1Dispatch';
 import { Step2EvidenceBoard } from './steps/Step2EvidenceBoard';
@@ -11,26 +13,31 @@ import { Step6VirtualCourt } from './steps/Step6VirtualCourt';
 import { StepDocument } from './steps/StepDocument';
 import { VirtualCourtroom } from './steps/VirtualCourtroom';
 import { DOC_CASES, setDocCaseId, useDocCase } from '../data/cases';
+import { usePracticeStore } from './practice/practiceStore';
+import type { PracticeTask } from '../data/practiceData';
 import {
-  Scale,
-  Check,
-  ArrowRight,
-  ArrowLeft,
-  Presentation,
-  ClipboardList,
-  CheckCircle2,
   AlertTriangle,
-  XCircle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Radio,
-  Search,
-  FileCheck2,
-  MessageSquare,
-  ShieldCheck,
-  Gavel,
+  CircleDashed,
+  ClipboardList,
+  CloudCheck,
+  FileText,
+  Info,
+  Lock,
+  PanelRightOpen,
+  PenLine,
+  Scale,
+  X,
+  XCircle,
 } from 'lucide-react';
 import { AIExpertAssistantModal } from './AIExpertAssistantModal';
+import { Badge, Progress } from './ui';
 
 interface InvestigationWorkspaceProps {
   state: SimulationState;
@@ -61,67 +68,26 @@ interface InvestigationWorkspaceProps {
   onDocumentSubmitted?: (step: number, taskId: string, title: string, score: number, accepted: boolean) => void;
 }
 
-const STEP_ICONS: Record<number, React.ComponentType<{ className?: string }>> = {
-  1: Radio,
-  2: Search,
-  3: FileCheck2,
-  4: MessageSquare,
-  5: ShieldCheck,
-  6: Gavel,
+type StepStatus = 'done' | 'returned' | 'draft' | 'todo' | 'locked';
+
+const STATUS_META: Record<StepStatus, { label: string; tone: 'success' | 'danger' | 'warning' | 'neutral' }> = {
+  done: { label: 'Yakunlangan', tone: 'success' },
+  returned: { label: 'Qaytarilgan', tone: 'danger' },
+  draft: { label: 'Qoralama', tone: 'warning' },
+  todo: { label: 'Boshlanmagan', tone: 'neutral' },
+  locked: { label: 'Bloklangan', tone: 'neutral' },
 };
 
-const STEP_TRANSITION_VARIANTS = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    x: direction >= 0 ? 28 : -28,
-    scale: 0.992,
-  }),
-  center: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction >= 0 ? -24 : 24,
-    scale: 0.994,
-  }),
+const DAY = 86400000;
+const pad = (n: number) => String(n).padStart(2, '0');
+const fmtDate = (d: Date) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+const fmtTime = (ts: number) => {
+  const d = new Date(ts);
+  const today = new Date();
+  const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return d.toDateString() === today.toDateString() ? `bugun ${hm}` : `${fmtDate(d)} ${hm}`;
 };
-
-
-// Har qadam uchun oddiy yo'riqnoma: "nima qilish kerak" va "ko'p uchraydigan xato"
-const STEP_GUIDE: Record<number, { title: string; todo: string[]; mistake: string }> = {
-  1: {
-    title: 'Xabar keldi',
-    todo: ['Fuqaroning 102 ga qilgan murojaatini eshiting va o‘qing.', 'Pastdagi ish stolida boshliqqa raport yozing: kim, qachon, qanday zarar ko‘rdi, xabar ro‘yxatga olindi.', '“Topshirish” — dastur nima yetishmasligini aytadi.'],
-    mistake: 'Xabarni rasman ro‘yxatga olmasdan, “norasmiy” ish boshlash.',
-  },
-  2: {
-    title: 'Dalil yig‘ish',
-    todo: ['3D xonada sariq belgili dalillarni toping, bank va telefon ma’lumotlarini o‘rganing.', 'Ishga aloqador 3 ta asosiy dalilni doskaga qo‘shing.', 'Pastda dalillarni ishga qo‘shish to‘g‘risida qaror yozing.'],
-    mistake: 'Ishga aloqasi yo‘q ma’lumotni dalil deb tanlash.',
-  },
-  3: {
-    title: 'Ish ochish',
-    todo: ['Kerakli idoralarga so‘rov yuboring va javoblarni o‘qing.', 'Pastda jinoyat ishini qo‘zg‘atish to‘g‘risida qarorni o‘zingiz yozing.', '“AI nazoratchi prokuror tekshiruvi” bilan kamchiliklarni ko‘ring, so‘ng topshiring.'],
-    mistake: 'Qarorda asos yoki moddani ko‘rsatmaslik — ish keyin qaytadi.',
-  },
-  4: {
-    title: 'So‘roq',
-    todo: ['Gumonlanuvchiga savollarni o‘zingiz yozing: yashil chiroq — to‘g‘ri, qizil — bosim yoki huquq buzilishi.', 'So‘roqdan so‘ng pastda so‘roq bayonnomasini yozing.'],
-    mistake: 'Qo‘rqitish, advokatsiz gaplashish, “tan ol” deb bosim qilish.',
-  },
-  5: {
-    title: 'Prokuror tekshiradi',
-    todo: ['Tergovchi sifatida ayblov xulosasini yozing.', 'So‘ng prokuror sifatida uni tekshirib, qaror yozing: sudga yuborish yoki qaytarish.'],
-    mistake: 'Kamchilikni tuzatmay, “shunday ham o‘tadi” deb yuborish.',
-  },
-  6: {
-    title: 'Sud',
-    todo: ['Sudda o‘qiladigan nutqingizni yozing.', '“Virtual sudni boshlash” — sud siz yozgan har bir hujjatni dalil sifatida ko‘radi va hukm chiqaradi.'],
-    mistake: 'Oldingi qadamlardagi xatolar sudda oqlov hukmiga olib keladi.',
-  },
-};
+const docName = (t: PracticeTask) => `${t.docSubtitle} ${t.docTitle.toLowerCase()}`;
 
 export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
   state,
@@ -152,20 +118,36 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
   onDocumentSubmitted,
 }) => {
   const currentStep = state.currentStep;
+  const docCase = useDocCase();
+  const { store } = usePracticeStore();
   const [showAiModal, setShowAiModal] = useState(false);
   const [showJournalDrawer, setShowJournalDrawer] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   const prevStepRef = useRef<number>(currentStep);
   const direction = currentStep >= prevStepRef.current ? 1 : -1;
+  const centerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (prevStepRef.current !== currentStep) {
+      // Yangi bosqich ochilganda ish maydonining boshiga qaytamiz
+      centerRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
     prevStepRef.current = currentStep;
   }, [currentStep]);
 
-  // Smooth keyboard step navigation (Alt + ArrowLeft / ArrowRight)
+  const isLocked = (n: number) => n > state.maxUnlockedStep;
+
+  const go = (n: number) => {
+    if (n < 1 || n > 6 || n === currentStep || isLocked(n)) return;
+    onSelectStep(n);
+    setInfoOpen(false);
+  };
+
+  // Alt + ← / → bilan bosqichlar orasida o'tish
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (!e.altKey) return;
-      if (e.key === 'ArrowRight' && currentStep < 6) {
+      if (e.key === 'ArrowRight' && currentStep < 6 && !isLocked(currentStep + 1)) {
         e.preventDefault();
         onSelectStep(currentStep + 1);
       } else if (e.key === 'ArrowLeft' && currentStep > 1) {
@@ -175,151 +157,293 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [currentStep, onSelectStep]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep, onSelectStep, state.maxUnlockedStep]);
 
-  const completedCount = [
-    state.step1Completed,
-    state.step2Completed,
-    state.step3Completed,
-    state.step4Completed,
-    state.step5Completed,
-    state.step6Completed,
-  ].filter(Boolean).length;
+  // O'ng panel ochiq bo'lsa Esc bilan yopiladi
+  useEffect(() => {
+    if (!infoOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setInfoOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [infoOpen]);
 
-  const progressPct = Math.round((completedCount / 6) * 100);
-  const activeStepDef = STEP_DEFINITIONS.find((s) => s.id === currentStep) ?? STEP_DEFINITIONS[0];
+  // ---- Bosqich hujjatlari va holatlari (mavjud saqlamadan)
+  const stepTasks = (n: number): PracticeTask[] =>
+    [...(docCase.extra?.[n] || []).map((x) => x.task), docCase.tasks[n], ...(n === 5 ? [docCase.prosecutorTask] : [])].filter(Boolean) as PracticeTask[];
 
-  const handleSelectStepSmooth = (stepId: number) => {
-    if (stepId === currentStep) return;
-    onSelectStep(stepId);
+  const statusOf = (n: number): StepStatus => {
+    if (isLocked(n)) return 'locked';
+    const main = store.docs[docCase.tasks[n]?.id];
+    if (main?.accepted) return 'done';
+    if (main?.submittedAt) return 'returned';
+    if (stepTasks(n).some((t) => store.docs[t.id]?.text?.trim())) return 'draft';
+    return 'todo';
+  };
+  const statuses = [1, 2, 3, 4, 5, 6].map(statusOf);
+  const doneCount = statuses.filter((s) => s === 'done').length;
+  const curStatus = statuses[currentStep - 1];
+
+  const tasksHere = stepTasks(currentStep);
+  const mainTask = docCase.tasks[currentStep];
+  const mainDoc = mainTask ? store.docs[mainTask.id] : undefined;
+  const lastSaved = useMemo(
+    () => Math.max(0, ...[1, 2, 3, 4, 5, 6].flatMap(stepTasks).map((t) => store.docs[t.id]?.updatedAt || 0)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store, docCase.id],
+  );
+
+  const stepName = (n: number) => docCase.stepTitles[n - 1];
+  const guide = {
+    todo: [docCase.tasks[currentStep]?.brief || '', 'Pastdagi ish stolida hujjatni yozing va «Topshirish» ni bosing.'],
+    mistake:
+      docCase.court.evidence.find((e) => e.step === currentStep)?.objection ||
+      'Asoslanmagan, xolislarsiz yoki shoshilinch rasmiylashtirilgan hujjat sudda dalil bo‘la olmaydi.',
   };
 
-  const prevStepHandler = () => {
-    if (currentStep > 1) {
-      onSelectStep(currentStep - 1);
-    }
-  };
+  const nextStepHandler = () => go(currentStep + 1);
+  const nextLocked = currentStep >= 6 || isLocked(currentStep + 1);
 
-  const nextStepHandler = () => {
-    if (currentStep < 6) {
-      onSelectStep(currentStep + 1);
-    }
+  // ---- O'ng panel mazmuni
+  const caseNo = (docCase.org.split('·')[1] || '').replace('Jinoyat ishi', '').trim();
+  const reportDate = (() => {
+    const [dd, mm, yy] = docCase.reportDate.split('.').map(Number);
+    return new Date(yy, mm - 1, dd);
+  })();
+  const due329 = fmtDate(new Date(reportDate.getTime() + 10 * DAY));
+  const norms = Array.from(
+    new Set(tasksHere.flatMap((t) => t.checks.map((c) => c.norm)).filter((n) => /^(JPK|JK)\b/.test(n))),
+  );
+  const evidence = docCase.court.evidence.map((ev) => {
+    const d = store.docs[docCase.tasks[ev.step]?.id];
+    const st = d?.accepted ? 'maqbul' : d?.submittedAt ? 'xavf' : d?.text?.trim() ? 'qoralama' : 'yoq';
+    return { ...ev, st };
+  });
+  const EV_LABEL: Record<string, { t: string; tone: 'success' | 'danger' | 'warning' | 'neutral' }> = {
+    maqbul: { t: 'Maqbul', tone: 'success' },
+    xavf: { t: 'Tuzatish kerak', tone: 'danger' },
+    qoralama: { t: 'Qoralama', tone: 'warning' },
+    yoq: { t: 'Yozilmagan', tone: 'neutral' },
   };
+  const earlierDocs = [1, 2, 3, 4, 5, 6]
+    .filter((n) => n < currentStep && docCase.tasks[n])
+    .map((n) => ({ n, t: docCase.tasks[n], d: store.docs[docCase.tasks[n].id] }));
 
-  const docCase = useDocCase();
-  const isPora = true; // barcha kazuslar: yo'riqnoma + hujjat + (6-qadamda) sud
-  const stepName = (id: number, fallback: string) => (isPora ? docCase.stepTitles[id - 1] : fallback);
-  const poraGuide = isPora
-    ? {
-        title: docCase.stepTitles[currentStep - 1],
-        todo: [docCase.tasks[currentStep]?.brief || '', 'Pastdagi ish stolida hujjatni yozing va «Topshirish» ni bosing.'],
-        mistake: docCase.court.evidence.find((e) => e.step === currentStep)?.objection || 'Asoslanmagan, xolislarsiz yoki shoshilinch rasmiylashtirilgan hujjat sudda dalil bo‘la olmaydi.',
-      }
-    : null;
+  const StepIcon = ({ s, n, cur }: { s: StepStatus; n: number; cur: boolean }) => (
+    <span
+      className={`w-8 h-8 shrink-0 rounded-ds-sm flex items-center justify-center text-[13px] font-bold ds-mono ${
+        cur
+          ? 'bg-ds-gold text-ds-on-gold'
+          : s === 'done'
+            ? 'bg-ds-accent text-white'
+            : s === 'returned'
+              ? 'bg-ds-danger/12 text-ds-danger border border-ds-danger/30'
+              : s === 'locked'
+                ? 'bg-ds-surface-2 text-ds-muted border border-ds-border'
+                : 'bg-ds-surface text-ds-fg border border-ds-border-strong'
+      }`}
+    >
+      {s === 'done' && !cur ? <Check className="w-4 h-4" /> : s === 'locked' ? <Lock className="w-3.5 h-3.5" /> : `0${n}`}
+    </span>
+  );
+
+  const infoPanel = (
+    <div className="space-y-4">
+      {/* Kontekst */}
+      <section className="ds-card p-4 space-y-3">
+        <h3 className="flex items-center gap-2 text-ds-caption font-semibold uppercase tracking-wide text-ds-muted">
+          <Info className="w-4 h-4 text-ds-accent" /> Ish ma’lumotlari
+        </h3>
+        <div>
+          <div className="text-ds-body font-bold text-ds-fg leading-snug">{docCase.title}</div>
+          <div className="text-[13px] text-ds-muted">{docCase.sub}</div>
+        </div>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[13px]">
+          {caseNo && (
+            <>
+              <dt className="text-ds-muted">Ish raqami</dt>
+              <dd className="ds-mono text-ds-fg text-right">{caseNo}</dd>
+            </>
+          )}
+          <dt className="text-ds-muted">Xabar sanasi</dt>
+          <dd className="ds-mono text-ds-fg text-right">{docCase.reportDate}</dd>
+          <dt className="text-ds-muted">Bosqich turi</dt>
+          <dd className="text-ds-fg text-right">{docCase.stepPhases[currentStep - 1]}</dd>
+          <dt className="text-ds-muted">Hujjat muallifi</dt>
+          <dd className="text-ds-fg text-right">{docCase.stepRole?.[currentStep]?.label || 'Tergovchi'}</dd>
+          {docCase.stepPhases[currentStep - 1] === 'Tergovga qadar tekshiruv' && (
+            <>
+              <dt className="text-ds-muted">Tekshiruv muddati</dt>
+              <dd className="ds-mono text-ds-fg text-right">{due329} gacha</dd>
+            </>
+          )}
+        </dl>
+      </section>
+
+      {/* Huquqiy asos */}
+      <section className="ds-card p-4 space-y-3">
+        <h3 className="flex items-center gap-2 text-ds-caption font-semibold uppercase tracking-wide text-ds-muted">
+          <Scale className="w-4 h-4 text-ds-accent" /> Huquqiy asos
+        </h3>
+        <ul className="space-y-2">
+          {tasksHere.map((t) => (
+            <li key={t.id} className="text-[13px] leading-snug">
+              <div className="text-ds-muted">{docName(t)}</div>
+              <div className="font-semibold text-ds-fg">{t.legalBasis}</div>
+            </li>
+          ))}
+        </ul>
+        {norms.length > 0 && (
+          <div>
+            <div className="text-[12px] text-ds-muted mb-1.5">Rekvizitlar tekshiriladigan normalar</div>
+            <div className="flex flex-wrap gap-1.5">
+              {norms.map((n) => (
+                <span key={n} className="ds-mono text-[12px] px-2 py-0.5 rounded-ds-sm bg-ds-surface-2 border border-ds-border text-ds-fg">
+                  {n}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Dalillar */}
+      <section className="ds-card p-4 space-y-3">
+        <h3 className="flex items-center justify-between gap-2 text-ds-caption font-semibold uppercase tracking-wide text-ds-muted">
+          <span className="flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-ds-accent" /> Dalillar
+          </span>
+          <span className="ds-mono normal-case">
+            {evidence.filter((e) => e.st === 'maqbul').length}/{evidence.length} maqbul
+          </span>
+        </h3>
+        <p className="text-[12.5px] text-ds-muted leading-snug">Sud majlisida shu hujjatlar dalil sifatida ko‘riladi.</p>
+        <ul className="space-y-1">
+          {evidence.map((e) => {
+            const L = EV_LABEL[e.st];
+            const here = e.step === currentStep;
+            return (
+              <li key={e.step}>
+                <button
+                  type="button"
+                  onClick={() => go(e.step)}
+                  disabled={isLocked(e.step)}
+                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-ds-sm text-left cursor-pointer transition-colors ${
+                    here ? 'bg-ds-gold/15 ring-1 ring-ds-gold/50' : 'hover:bg-ds-surface-2'
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold text-ds-fg truncate">{e.short}</span>
+                    <span className="block text-[11.5px] text-ds-muted">{e.step}-bosqich</span>
+                  </span>
+                  <Badge tone={L.tone} className="!h-[22px] !text-[12px] shrink-0">{L.t}</Badge>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Tegishli hujjatlar */}
+      <section className="ds-card p-4 space-y-3">
+        <h3 className="flex items-center gap-2 text-ds-caption font-semibold uppercase tracking-wide text-ds-muted">
+          <FileText className="w-4 h-4 text-ds-accent" /> Tegishli hujjatlar
+        </h3>
+        <div>
+          <div className="text-[12px] text-ds-muted mb-1">Shu bosqichda</div>
+          <ul className="space-y-1">
+            {tasksHere.map((t) => {
+              const d = store.docs[t.id];
+              const tone = d?.accepted ? 'text-ds-success' : d?.submittedAt ? 'text-ds-danger' : d?.text?.trim() ? 'text-ds-warning' : 'text-ds-muted';
+              const lbl = d?.accepted ? `Qabul qilindi · ${d.score}%` : d?.submittedAt ? `Qaytarildi · ${d.score}%` : d?.text?.trim() ? 'Qoralama' : 'Yozilmagan';
+              return (
+                <li key={t.id} className="text-[13px] leading-snug">
+                  <div className="font-semibold text-ds-fg">{docName(t)}</div>
+                  <div className={`text-[12px] ${tone}`}>{lbl}</div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        {earlierDocs.length > 0 && (
+          <div>
+            <div className="text-[12px] text-ds-muted mb-1">Oldingi bosqichlarda</div>
+            <ul className="space-y-0.5">
+              {earlierDocs.map(({ n, t, d }) => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    onClick={() => go(n)}
+                    className="w-full flex items-center gap-2 px-1.5 py-1 rounded-ds-sm text-left text-[13px] hover:bg-ds-surface-2 cursor-pointer"
+                  >
+                    {d?.accepted ? (
+                      <CheckCircle2 className="w-4 h-4 text-ds-success shrink-0" />
+                    ) : d?.submittedAt ? (
+                      <XCircle className="w-4 h-4 text-ds-danger shrink-0" />
+                    ) : (
+                      <CircleDashed className="w-4 h-4 text-ds-muted shrink-0" />
+                    )}
+                    <span className="truncate text-ds-fg">{t.docTitle.charAt(0) + t.docTitle.slice(1).toLowerCase()}</span>
+                    <span className="ml-auto ds-mono text-[11.5px] text-ds-muted">0{n}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="text-[12px] text-ds-muted leading-snug">Ish materiallari hujjat yoziladigan ish stolining chap qismida.</p>
+      </section>
+    </div>
+  );
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="space-y-5">
-        {/* Kazusni tanlash */}
-        <section className="rounded-2xl border border-ds-border bg-ds-surface px-4 py-3 flex flex-wrap items-center gap-3">
-          <span className="text-[14px] font-semibold text-ds-fg/85">Kazus:</span>
-          {(Object.values(DOC_CASES)).map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setDocCaseId(c.id)}
-              className={`rounded-xl border px-3.5 py-2 text-left cursor-pointer transition-colors ${
-                docCase.id === c.id ? 'bg-ds-primary border-ds-primary text-white' : 'bg-ds-surface border-ds-border-strong text-ds-fg hover:bg-ds-surface-2'
-              }`}
-            >
-              <div className="text-[14px] font-bold leading-tight">{c.title}</div>
-              <div className={`text-[12px] ${docCase.id === c.id ? 'text-ds-on-primary/80' : 'text-slate-500'}`}>{c.sub}</div>
-            </button>
-          ))}
-
-        </section>
-
+      <div className="@container space-y-4">
         {showAiModal && (
-          <AIExpertAssistantModal
-            state={state}
-            onClose={() => setShowAiModal(false)}
-            onSelectEngine={onSelectEngine}
-          />
+          <AIExpertAssistantModal state={state} onClose={() => setShowAiModal(false)} onSelectEngine={onSelectEngine} />
         )}
 
-        {/* Fluid Antigravity-Style 6-Step Connected Motion Rail */}
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="surface-card rounded-2xl p-4 sm:p-5 space-y-4"
-        >
-          {/* Top Bar: Route Context + Live Journal + Progress */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
-            <div className="flex flex-wrap items-center gap-2 text-ds-muted">
-              <span className="font-bold text-ds-fg">Ish qadamlari</span>
-              <span aria-hidden="true" className="text-ds-muted">·</span>
-              <span className="text-ds-accent font-medium">
-                0{currentStep}. {stepName(currentStep, activeStepDef.shortLabel)}
-              </span>
-              <span aria-hidden="true" className="text-ds-muted hidden md:inline">·</span>
-              <span className="text-ds-muted hidden md:inline">
-                Hamma 6 qadam ochiq
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2.5 font-mono tabular-nums text-ds-muted">
-              <motion.button
-                whileTap={{ scale: 0.97 }}
+        {/* Yuqori qator: kazus, saqlash holati, jurnal */}
+        <section className="ds-card px-4 py-3 flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kazusni tanlash">
+            <span className="text-[14px] font-semibold text-ds-muted">Kazus:</span>
+            {Object.values(DOC_CASES).map((c) => (
+              <button
+                key={c.id}
                 type="button"
-                onClick={() => setShowJournalDrawer((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-sans font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  showJournalDrawer
-                    ? 'bg-ds-primary border-ds-primary text-white shadow-xs'
-                    : 'bg-ds-surface-2 hover:bg-ds-surface-2 border-ds-border-strong text-ds-fg'
+                onClick={() => setDocCaseId(c.id)}
+                aria-pressed={docCase.id === c.id}
+                className={`rounded-ds-md border px-3 py-1.5 text-left cursor-pointer transition-colors ${
+                  docCase.id === c.id ? 'bg-ds-primary border-ds-primary text-ds-on-primary' : 'bg-ds-surface border-ds-border-strong text-ds-fg hover:bg-ds-surface-2'
                 }`}
               >
-                <ClipboardList
-                  className={`w-3.5 h-3.5 ${showJournalDrawer ? 'text-ds-on-primary/80' : 'text-ds-accent'}`}
-                />
-                <span>Qarorlar jurnali ({state.timeline.length})</span>
-                {showJournalDrawer ? (
-                  <ChevronUp className="w-3.5 h-3.5" />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5" />
-                )}
-              </motion.button>
-
-              <span className="text-ds-fg/85 font-semibold">
-                Bajarildi: {completedCount}/6 ({progressPct}%)
-              </span>
-
-              <div className="hidden sm:flex items-center gap-1 pl-1 border-l border-ds-border-strong">
-                <motion.button
-                  whileTap={{ scale: 0.92 }}
-                  type="button"
-                  disabled={currentStep <= 1}
-                  onClick={prevStepHandler}
-                  aria-label="Oldingi bosqich"
-                  className="p-1.5 rounded-lg bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong text-ds-fg/85 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                </motion.button>
-                <motion.button
-                  whileTap={{ scale: 0.92 }}
-                  type="button"
-                  disabled={currentStep >= 6}
-                  onClick={nextStepHandler}
-                  aria-label="Keyingi bosqich"
-                  className="p-1.5 rounded-lg bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong text-ds-fg/85 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                >
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </motion.button>
-              </div>
-            </div>
+                <div className="text-[14px] font-bold leading-tight">{c.title}</div>
+                <div className={`text-[12px] ${docCase.id === c.id ? 'text-ds-on-primary/75' : 'text-ds-muted'}`}>{c.sub}</div>
+              </button>
+            ))}
           </div>
-
-          {/* Smooth Animated Qarorlar Jurnali Drawer */}
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-ds-muted" role="status" aria-live="polite">
+              <CloudCheck className="w-4 h-4 text-ds-success" />
+              {lastSaved ? `Avtomatik saqlandi · ${fmtTime(lastSaved)}` : 'Avtomatik saqlash yoqilgan'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowJournalDrawer((v) => !v)}
+              aria-expanded={showJournalDrawer}
+              className={`ds-btn ds-btn--sm ${showJournalDrawer ? 'ds-btn--primary' : 'ds-btn--secondary'}`}
+            >
+              <ClipboardList className="w-4 h-4" />
+              Qarorlar jurnali ({state.timeline.length})
+              {showJournalDrawer ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+            <button type="button" onClick={() => setInfoOpen(true)} className="ds-btn ds-btn--sm ds-btn--secondary @[1400px]:hidden">
+              <PanelRightOpen className="w-4 h-4" />
+              Ish ma’lumotlari
+            </button>
+          </div>
+          <div className="basis-full empty:hidden">
+            {/* Smooth Animated Qarorlar Jurnali Drawer */}
           <AnimatePresence initial={false}>
             {showJournalDrawer && (
               <motion.div
@@ -400,174 +524,202 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
               </motion.div>
             )}
           </AnimatePresence>
-
-          {/* Dual-Layer Smooth Spring Progress Track */}
-          <div className="relative h-1.5 w-full bg-ds-surface-2 rounded-full overflow-hidden">
-            {/* Active step position ghost track */}
-            <motion.div
-              className="absolute inset-y-0 left-0 bg-ds-primary/25 rounded-full"
-              initial={false}
-              animate={{ width: `${Math.round((currentStep / 6) * 100)}%` }}
-              transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-            />
-            {/* Completed progress fill */}
-            <motion.div
-              className="relative h-full bg-gradient-to-r from-ds-primary via-ds-primary to-ds-success rounded-full"
-              initial={false}
-              animate={{ width: `${Math.max(10, progressPct)}%` }}
-              transition={{ type: 'spring', stiffness: 220, damping: 26 }}
-            />
           </div>
+        </section>
 
-          {/* 6-Step Fluid Floating Pill Rail with Shared-Element Spring Glide */}
-          <LayoutGroup id="investigation-6-steps">
-            <div className="overflow-x-auto pb-1">
-              <div className="grid grid-cols-6 min-w-[760px] gap-2 p-1.5 rounded-2xl bg-ds-surface-2 border border-ds-border-strong">
-                {STEP_DEFINITIONS.map((step) => {
-                  const isCurrent = step.id === currentStep;
-                  const isCompleted =
-                    (step.id === 1 && state.step1Completed) ||
-                    (step.id === 2 && state.step2Completed) ||
-                    (step.id === 3 && state.step3Completed) ||
-                    (step.id === 4 && state.step4Completed) ||
-                    (step.id === 5 && state.step5Completed) ||
-                    (step.id === 6 && state.step6Completed);
-                  const StepIcon = STEP_ICONS[step.id] ?? Radio;
+        {/* Mobil / planshet: bosqichlar gorizontal lentada */}
+        <nav aria-label="Ish bosqichlari" className="@[1000px]:hidden ds-card p-2 overflow-x-auto">
+          <ol className="flex gap-1.5 min-w-max">
+            {[1, 2, 3, 4, 5, 6].map((n) => {
+              const s = statuses[n - 1];
+              const cur = n === currentStep;
+              return (
+                <li key={n}>
+                  <button
+                    type="button"
+                    onClick={() => go(n)}
+                    disabled={s === 'locked'}
+                    aria-current={cur ? 'step' : undefined}
+                    className={`flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-ds-md text-left cursor-pointer disabled:cursor-not-allowed ${
+                      cur ? 'bg-ds-primary text-ds-on-primary' : 'hover:bg-ds-surface-2 text-ds-fg'
+                    }`}
+                  >
+                    <StepIcon s={s} n={n} cur={cur} />
+                    <span className="text-[13px] font-semibold whitespace-nowrap">{stepName(n)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
 
+        <div className="grid gap-5 @[1000px]:grid-cols-[248px_minmax(0,1fr)] @[1400px]:grid-cols-[248px_minmax(0,1fr)_300px] items-start">
+          {/* ---------- Chap panel: bosqichlar */}
+          <aside className="hidden @[1000px]:block sticky top-[88px]">
+            <nav aria-label="Ish bosqichlari" className="ds-card p-3 space-y-3">
+              <div className="px-1 pt-1 space-y-2">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-ds-caption font-semibold uppercase tracking-wide text-ds-muted">Ish bosqichlari</span>
+                  <span className="ds-mono text-[13px] font-semibold text-ds-fg">{doneCount}/6</span>
+                </div>
+                <Progress value={(doneCount / 6) * 100} label="Bajarilgan bosqichlar" />
+              </div>
+              <ol className="space-y-1">
+                {[1, 2, 3, 4, 5, 6].map((n) => {
+                  const s = statuses[n - 1];
+                  const cur = n === currentStep;
+                  const M = STATUS_META[s];
                   return (
-                    <motion.button
-                      key={step.id}
-                      type="button"
-                      onClick={() => handleSelectStepSmooth(step.id)}
-                      whileHover={isCurrent ? undefined : { y: -2 }}
-                      whileTap={{ scale: 0.985 }}
-                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                      className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-accent ${
-                        isCurrent
-                          ? 'text-white'
-                          : isCompleted
-                            ? 'text-ds-accent hover:bg-ds-surface-2'
-                            : 'text-ds-fg/85 hover:bg-ds-surface-2'
-                      }`}
-                    >
-                      {/* Shared-Element Gliding Active Surface */}
-                      {isCurrent && (
-                        <motion.div
-                          layoutId="investigationActiveStepBg"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 380,
-                            damping: 32,
-                            mass: 0.78,
-                          }}
-                          className="absolute inset-0 rounded-xl bg-gradient-to-br from-ds-primary via-[#0F6E67] to-ds-primary-hover shadow-[0_10px_24px_-10px_rgba(15,118,110,0.65)] border border-ds-accent/50"
-                        />
-                      )}
-
-                      {/* Subtle Completed Surface */}
-                      {!isCurrent && isCompleted && (
-                        <div className="absolute inset-0 rounded-xl bg-ds-surface-2/85 border border-ds-border-strong" />
-                      )}
-
-                      {/* Step Number / Check Badge */}
-                      <motion.span
-                        layout
-                        className={`relative z-10 w-7 h-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 transition-colors ${
-                          isCurrent
-                            ? 'bg-ds-surface/18 text-white border border-white/25'
-                            : isCompleted
-                              ? 'bg-ds-primary text-white'
-                              : 'bg-ds-surface border border-ds-border-strong text-ds-fg/85'
+                    <li key={n} className="relative">
+                      {n < 6 && <span aria-hidden className="absolute left-[25px] top-[44px] h-[calc(100%-36px)] w-px bg-ds-border" />}
+                      <button
+                        type="button"
+                        onClick={() => go(n)}
+                        disabled={s === 'locked'}
+                        aria-current={cur ? 'step' : undefined}
+                        data-tooltip={s === 'locked' ? 'Oldingi bosqich hujjati qabul qilingach ochiladi' : undefined}
+                        data-tooltip-pos="right"
+                        className={`relative w-full flex items-start gap-2.5 p-2 rounded-ds-md text-left transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                          cur ? 'bg-ds-primary text-ds-on-primary shadow-ds-card' : s === 'locked' ? 'opacity-60' : 'hover:bg-ds-surface-2'
                         }`}
                       >
-                        {isCompleted && !isCurrent ? (
+                        {cur && (
                           <motion.span
-                            initial={{ scale: 0.5, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            transition={{ type: 'spring', stiffness: 450, damping: 24 }}
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                          </motion.span>
-                        ) : (
-                          <span>0{step.id}</span>
-                        )}
-                      </motion.span>
-
-                      {/* Step Title & Compact State */}
-                      <div className="relative z-10 min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <StepIcon
-                            className={`w-3.5 h-3.5 shrink-0 ${
-                              isCurrent
-                                ? 'text-ds-on-primary/80'
-                                : isCompleted
-                                  ? 'text-ds-accent'
-                                  : 'text-ds-muted'
-                            }`}
+                            layoutId="ws-step-bar"
+                            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-ds-gold"
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                           />
-                          <span className="text-xs font-semibold truncate">{stepName(step.id, step.shortLabel)}</span>
-                        </div>
-                        <div
-                          className={`text-[10px] truncate mt-0.5 ${
-                            isCurrent
-                              ? 'text-ds-on-primary/80'
-                              : isCompleted
-                                ? 'text-ds-accent font-medium'
-                                : 'text-ds-muted'
-                          }`}
-                        >
-                          {docCase.stepPhases[step.id - 1]}{isCompleted ? ' · ✓' : ''}
-                        </div>
-                      </div>
-                    </motion.button>
+                        )}
+                        <StepIcon s={s} n={n} cur={cur} />
+                        <span className="min-w-0 flex-1">
+                          <span className={`block text-[14px] font-semibold leading-snug ${cur ? '' : 'text-ds-fg'}`}>{stepName(n)}</span>
+                          <span className={`block text-[12px] leading-snug ${cur ? 'text-ds-on-primary/70' : 'text-ds-muted'}`}>
+                            {docCase.stepPhases[n - 1]}
+                          </span>
+                          <span
+                            className={`mt-1 inline-block text-[11.5px] font-semibold ${
+                              cur
+                                ? 'text-ds-on-primary'
+                                : M.tone === 'success'
+                                  ? 'text-ds-success'
+                                  : M.tone === 'danger'
+                                    ? 'text-ds-danger'
+                                    : M.tone === 'warning'
+                                      ? 'text-ds-warning'
+                                      : 'text-ds-muted'
+                            }`}
+                          >
+                            {cur ? `Faol · ${M.label.toLowerCase()}` : M.label}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
-            </div>
-          </LayoutGroup>
-        </motion.section>
-
-        {/* Shu qadamda nima qilish kerak */}
-        {(poraGuide || STEP_GUIDE[currentStep]) && (() => { const G = poraGuide || STEP_GUIDE[currentStep]; return (
-          <section className="rounded-2xl border-2 border-ds-primary/30 bg-ds-surface px-5 py-4 grid gap-4 md:grid-cols-[1fr_auto] items-start">
-            <div>
-              <div className="text-lg font-bold text-ds-fg">
-                {currentStep}-qadam · {docCase.stepPhases[currentStep - 1]}: {G.title} — nima qilasiz?
-              </div>
-              <ol className="mt-2 space-y-1.5">
-                {G.todo.map((t, k) => (
-                  <li key={k} className="flex gap-2.5 text-[15px] text-ds-fg/85">
-                    <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-ds-accent text-white text-[13px] font-bold flex items-center justify-center">{k + 1}</span>
-                    <span>{t}</span>
-                  </li>
-                ))}
               </ol>
-            </div>
-            <div className="md:max-w-xs rounded-xl bg-ds-danger/10 border border-ds-danger/30 px-4 py-3 text-[15px] text-ds-danger">
-              <div className="font-semibold">Ko‘p uchraydigan xato</div>
-              <div className="mt-1">{G.mistake}</div>
-            </div>
-          </section>
-        ); })()}
+              <p className="px-1 text-[12px] text-ds-muted leading-snug">
+                Alt + ← / → — bosqichlar orasida o‘tish
+              </p>
+            </nav>
+          </aside>
 
-        {/* Smooth Directional Transition Stage for Active Step Content */}
-        <div className="relative min-h-[420px]">
-          <AnimatePresence mode="wait" custom={direction} initial={false}>
-            <motion.div
-              key={currentStep}
-              custom={direction}
-              variants={STEP_TRANSITION_VARIANTS}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                duration: 0.26,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              {isPora && (
+          {/* ---------- Markaz: joriy bosqich */}
+          <section ref={centerRef} className="min-w-0 space-y-4 scroll-mt-[96px]" aria-labelledby="ws-step-title">
+            <AnimatePresence mode="wait" custom={direction} initial={false}>
+              <motion.div
+                key={`${docCase.id}-${currentStep}`}
+                custom={direction}
+                initial={{ opacity: 0, x: direction * 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -12 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-4"
+              >
+                {/* Bosqich sarlavhasi va ko'rsatma */}
+                <section className="ds-card overflow-hidden">
+                  <div className="px-5 pt-4 pb-3 flex flex-wrap items-start justify-between gap-3 border-b border-ds-border">
+                    <div className="min-w-0">
+                      <div className="ds-mono text-ds-caption text-ds-muted">
+                        {currentStep}-bosqich / 6 · {docCase.stepPhases[currentStep - 1]}
+                      </div>
+                      <h2 id="ws-step-title" className="text-ds-h2 font-bold text-ds-fg leading-tight">
+                        {stepName(currentStep)}
+                      </h2>
+                    </div>
+                    <Badge tone={curStatus === 'todo' ? 'gold' : STATUS_META[curStatus].tone}>
+                      {curStatus === 'todo' ? 'Faol' : STATUS_META[curStatus].label}
+                    </Badge>
+                  </div>
+                  <div className="px-5 py-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+                    <div>
+                      <div className="text-ds-caption font-semibold uppercase tracking-wide text-ds-muted mb-2">Nima qilasiz</div>
+                      <ol className="space-y-2">
+                        {guide.todo.map((t, k) => (
+                          <li key={k} className="flex gap-2.5 text-[15px] leading-relaxed text-ds-fg">
+                            <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-ds-accent/12 text-ds-accent text-[13px] font-bold flex items-center justify-center">
+                              {k + 1}
+                            </span>
+                            <span>{t}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <div className="rounded-ds-md border border-ds-warning/35 bg-ds-warning/8 px-4 py-3">
+                      <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ds-warning">
+                        <AlertTriangle className="w-4 h-4" /> Ko‘p uchraydigan xato
+                      </div>
+                      <p className="mt-1 text-[14px] leading-snug text-ds-fg">{guide.mistake}</p>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Topshirish natijasi */}
+                {mainDoc?.submittedAt && (
+                  <div
+                    role="status"
+                    className={`rounded-ds-md border px-4 py-3 flex flex-wrap items-center gap-3 ${
+                      mainDoc.accepted ? 'border-ds-success/35 bg-ds-success/8' : 'border-ds-danger/35 bg-ds-danger/8'
+                    }`}
+                  >
+                    {mainDoc.accepted ? (
+                      <CheckCircle2 className="w-5 h-5 text-ds-success shrink-0" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-ds-danger shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-semibold text-ds-fg">
+                        {mainDoc.accepted
+                          ? `Hujjat qabul qilindi — rekvizitlar ${mainDoc.score}%`
+                          : `Hujjat qayta ishlashga qaytarildi — rekvizitlar ${mainDoc.score}%`}
+                      </div>
+                      <div className="text-[13px] text-ds-muted">
+                        {mainDoc.accepted
+                          ? currentStep < 6
+                            ? `Bosqich yakunlandi. Keyingisi: ${currentStep + 1}-bosqich, «${stepName(currentStep + 1)}».`
+                            : 'Barcha bosqichlar hujjatlari bilan ish sudga tayyor.'
+                          : 'Ish stolidagi «Rekvizitlar» ro‘yxatida yetishmagan qismlarni to‘ldirib, hujjatni qayta topshiring.'}
+                        {' '}
+                        <span className="ds-mono">{fmtTime(mainDoc.submittedAt)}</span>
+                        {mainDoc.attempts && mainDoc.attempts > 1 ? ` · ${mainDoc.attempts}-urinish` : ''}
+                      </div>
+                    </div>
+                    {mainDoc.accepted && currentStep < 6 && !nextLocked && (
+                      <button type="button" onClick={() => go(currentStep + 1)} className="ds-btn ds-btn--sm ds-btn--primary">
+                        Keyingi bosqich <ArrowRight className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Ish stoli: hujjat(lar) */}
                 <div className="space-y-5">
-                  <StepDocument key={`pora-${currentStep}`} step={currentStep} studentName={state.studentName} aiEngine={state.aiEngine} onSubmitted={onDocumentSubmitted} />
+                  <StepDocument
+                    key={`pora-${currentStep}`}
+                    step={currentStep}
+                    studentName={state.studentName}
+                    aiEngine={state.aiEngine}
+                    onSubmitted={onDocumentSubmitted}
+                  />
                   {currentStep === 6 && <VirtualCourtroom state={state} />}
                   {docCase.id === 'kiber' && (
                     <details className="rounded-2xl border border-ds-border bg-ds-surface">
@@ -637,73 +789,76 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                   onStartCourtHearing={onStartCourtHearing}
                   onSubmitDefense={onSubmitCourtDefense}
                   onNavigate={onNavigate}
+                  hideCourtroom
                 />
               )}
                       </div>
                     </details>
                   )}
                 </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+              </motion.div>
+            </AnimatePresence>
 
-        {/* Bottom Smooth Step Navigation Footer */}
-        <div className="surface-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <motion.button
-            whileHover={currentStep > 1 ? { x: -2 } : undefined}
-            whileTap={currentStep > 1 ? { scale: 0.98 } : undefined}
-            type="button"
-            disabled={currentStep <= 1}
-            onClick={prevStepHandler}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-ds-surface-2 hover:bg-ds-surface-2 border border-ds-border-strong text-xs font-semibold text-ds-fg disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-ds-accent" />
-            <span>
-              {currentStep > 1
-                ? `0${currentStep - 1}. ${stepName(currentStep - 1, STEP_DEFINITIONS[currentStep - 2].shortLabel)}`
-                : 'Boshlang‘ich bosqich'}
-            </span>
-          </motion.button>
-
-          <div className="flex items-center gap-1.5" aria-label="Bosqich ko‘rsatkichi">
-            {STEP_DEFINITIONS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => handleSelectStepSmooth(s.id)}
-                aria-label={`${s.id}-bosqich: ${s.shortLabel}`}
-                className="p-1 cursor-pointer focus-visible:outline-none"
-              >
-                <motion.span
-                  layout
-                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                  className={`block h-2 rounded-full transition-colors ${
-                    s.id === currentStep
-                      ? 'w-7 bg-ds-primary'
-                      : 'w-2 bg-ds-surface-2 hover:bg-ds-primary/60'
-                  }`}
-                />
+            {/* Pastki navigatsiya */}
+            <div className="ds-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" disabled={currentStep <= 1} onClick={() => go(currentStep - 1)} className="ds-btn ds-btn--sm ds-btn--secondary">
+                <ArrowLeft className="w-4 h-4" />
+                {currentStep > 1 ? `${currentStep - 1}. ${stepName(currentStep - 1)}` : 'Birinchi bosqich'}
               </button>
-            ))}
-          </div>
+              {curStatus !== 'done' && currentStep < 6 && (
+                <span className="text-[13px] text-ds-muted inline-flex items-center gap-1.5">
+                  <PenLine className="w-4 h-4" /> Bosqich hujjati hali qabul qilinmagan
+                </span>
+              )}
+              <button
+                type="button"
+                disabled={nextLocked}
+                onClick={() => go(currentStep + 1)}
+                className={`ds-btn ds-btn--sm ${curStatus === 'done' ? 'ds-btn--primary' : 'ds-btn--secondary'}`}
+              >
+                {currentStep < 6 ? `${currentStep + 1}. ${stepName(currentStep + 1)}` : 'Yakuniy bosqich'}
+                {currentStep < 6 && isLocked(currentStep + 1) ? <Lock className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+              </button>
+            </div>
+          </section>
 
-          <motion.button
-            whileHover={currentStep < 6 ? { x: 2 } : undefined}
-            whileTap={currentStep < 6 ? { scale: 0.98 } : undefined}
-            type="button"
-            disabled={currentStep >= 6}
-            onClick={nextStepHandler}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shadow-xs"
-          >
-            <span>
-              {currentStep < 6
-                ? `0${currentStep + 1}. ${stepName(currentStep + 1, STEP_DEFINITIONS[currentStep].shortLabel)}`
-                : 'Yakuniy bosqich'}
-            </span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </motion.button>
+          {/* ---------- O'ng panel: keng ekranda doimiy */}
+          <aside className="hidden @[1400px]:block sticky top-[88px] max-h-[calc(100vh-104px)] overflow-y-auto pr-1" aria-label="Ish ma’lumotlari">
+            {infoPanel}
+          </aside>
         </div>
+
+        {/* O'ng panel: tor ekranda chiqib keladigan oyna */}
+        <AnimatePresence>
+          {infoOpen && (
+            <div className="fixed inset-0 z-50 @[1400px]:hidden" role="dialog" aria-modal="true" aria-label="Ish ma’lumotlari">
+              <motion.button
+                type="button"
+                aria-label="Yopish"
+                className="absolute inset-0 bg-black/40 cursor-default"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setInfoOpen(false)}
+              />
+              <motion.div
+                className="absolute right-0 top-0 h-full w-[min(360px,92vw)] bg-ds-bg border-l border-ds-border shadow-ds-raised overflow-y-auto p-4"
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-ds-body font-bold text-ds-fg">Ish ma’lumotlari</span>
+                  <button type="button" autoFocus onClick={() => setInfoOpen(false)} className="ds-btn ds-btn--sm ds-btn--ghost ds-btn--icon" aria-label="Yopish">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                {infoPanel}
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );

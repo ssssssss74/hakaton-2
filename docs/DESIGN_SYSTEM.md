@@ -157,3 +157,21 @@ Klasslar `src/index.css` (`@layer components`), React o‘ramlari `src/component
 4. **So‘nggi harakatlar**: barcha modullardagi hujjatlar vaqt bo‘yicha, «Hammasi / Qaytarilgan» tab’lari (animatsiyali), bo‘sh holat.
 5. **Boshqa modullar**: 4 ta ixcham karta (rolga qarab).
 KPI kartalari qo‘shilmagan; ball faqat dossier panelida. Eski «Batafsil» bo‘limi (boshqa kazuslar va ko‘rsatkichlar) pastda yopiq holda saqlangan.
+
+## 12. Tergov ish maydoni (4-bosqich)
+`src/components/InvestigationWorkspace.tsx` — uch panelli «Hybrid» ko‘rinish. Panellar ekran emas, **ish maydoni kengligiga** qarab joylashadi (`@container`):
+- **< 1000px**: bosqichlar gorizontal lentada, o‘ng panel «Ish ma’lumotlari» tugmasi bilan o‘ngdan chiqadi (Esc, fonni bosish bilan yopiladi).
+- **≥ 1000px**: chapda bosqichlar paneli (248px, sticky) + markaz.
+- **≥ 1400px**: o‘ng panel (300px, sticky) doimiy ko‘rinadi. Tergov sahifasida kontent kengligi 1760px gacha.
+
+**Chap panel** — 6 bosqich, umumiy progress (qabul qilingan hujjatlar/6). Holatlar:
+Yakunlangan (asosiy hujjat qabul qilingan) · Qaytarilgan · Qoralama · Boshlanmagan · Bloklangan (`step > maxUnlockedStep`, bosib bo‘lmaydi).
+Faol bosqich — primary fon + oltin chiziq. Navigatsiya qoidalari App.tsx dagidek o‘zgarishsiz.
+
+**Markaz** — bosqich sarlavhasi va holati, «Nima qilasiz» ko‘rsatmasi, «Ko‘p uchraydigan xato», topshirish natijasi (qabul/qaytarildi, ball, vaqt, urinish, «Keyingi bosqich»), hujjat ish stoli, 6-bosqichda virtual sud, pastda oldingi/keyingi bosqich.
+
+**O‘ng panel** — Ish ma’lumotlari (raqam, xabar sanasi, bosqich turi, hujjat muallifi, JPK 329 muddati), Huquqiy asos (`task.legalBasis` + rekvizit normalari), Dalillar (sudda ko‘riladigan 5 hujjat holati), Tegishli hujjatlar (shu va oldingi bosqichlar).
+
+**Saqlash** — yuqorida «Avtomatik saqlandi · bugun 22:51». Ish stolida «Saqlanmoqda…» → «Saqlandi: …». Ish stoli yopilganda (bosqich almashganda, sahifa yopilganda) saqlanmagan matn darhol yoziladi.
+
+**Ish stoli (`DocumentEditor`)** ham konteyner kengligiga moslashadi: ≥ 1024px — 3 ustun (materiallar | varaq | rekvizitlar), ≥ 768px — materiallar tepada, pastda varaq | rekvizitlar, undan tor — bitta ustun.

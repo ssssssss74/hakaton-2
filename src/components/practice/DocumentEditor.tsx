@@ -100,6 +100,22 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
+  // Komponent yopilganda (bosqich almashganda, boshqa bo'limga o'tganda) saqlanmagan matn yo'qolmasin
+  const latest = useRef({ text, saved: doc?.text || '', onChangeText });
+  latest.current = { text, saved: doc?.text || '', onChangeText };
+  useEffect(() => {
+    const flush = () => {
+      const l = latest.current;
+      if (l.text !== l.saved) l.onChangeText(l.text);
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []);
+  const pending = text !== (doc?.text || '');
+
   // textarea balandligini matnga moslash
   useEffect(() => {
     const el = areaRef.current;
@@ -221,15 +237,15 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
           <span className="px-2.5 py-1 rounded-lg bg-ds-surface/80 border border-ds-border-strong text-ds-fg/85 font-mono">
             {task.legalBasis}
           </span>
-          <span className="text-ds-muted">
-            {doc?.updatedAt ? `Saqlandi: ${formatDateTime(doc.updatedAt)}` : 'Avtomatik saqlanadi'}
+          <span className="text-ds-muted" role="status" aria-live="polite">
+            {pending ? 'Saqlanmoqda…' : doc?.updatedAt ? `Saqlandi: ${formatDateTime(doc.updatedAt)}` : 'Avtomatik saqlanadi'}
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[300px_minmax(0,1fr)_320px] gap-5 items-start">
+      <div className="@container"><div className="grid grid-cols-1 @3xl:grid-cols-[minmax(0,1fr)_300px] @5xl:grid-cols-[300px_minmax(0,1fr)_320px] gap-5 items-start">
         {/* Chap: topshiriq va materiallar */}
-        <aside className="space-y-4 xl:sticky xl:top-4">
+        <aside className="space-y-4 @3xl:col-span-2 @3xl:grid @3xl:grid-cols-2 @3xl:gap-4 @3xl:space-y-0 @5xl:col-span-1 @5xl:block @5xl:space-y-4 @5xl:sticky @5xl:top-4">
           <section className="surface-card rounded-2xl p-4 space-y-3">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-ds-accent">
               <Gavel className="w-4 h-4" /> Topshiriq
@@ -307,7 +323,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
         </section>
 
         {/* O‘ng: rekvizitlar va tekshiruv */}
-        <aside className="space-y-4 xl:sticky xl:top-4">
+        <aside className="space-y-4 @3xl:sticky @3xl:top-4">
           <section className="surface-card rounded-2xl p-4 space-y-3">
             <div className="flex items-center gap-3">
               <ScoreRing value={report.score} />
@@ -502,7 +518,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             )}
           </section>
         </aside>
-      </div>
+      </div></div>
     </div>
   );
 };

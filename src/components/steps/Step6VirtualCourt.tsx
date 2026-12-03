@@ -30,10 +30,13 @@ interface Step6VirtualCourtProps {
   onNavigate: (view: NavView) => void;
   /** Talaba shu qadamda O'ZI yozadigan hujjat(lar) */
   documentSlot?: React.ReactNode;
+  /** Sud zali ish maydonida allaqachon ko'rsatilgan bo'lsa, takrorlanmaydi */
+  hideCourtroom?: boolean;
 }
 
 export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
   documentSlot,
+  hideCourtroom,
   state,
   metrics,
   isLoadingChallenge,
@@ -110,7 +113,7 @@ export const Step6VirtualCourt: React.FC<Step6VirtualCourtProps> = ({
       {documentSlot}
 
       {/* Virtual sud majlisi: talaba yozgan hujjatlar sudda dalil sifatida */}
-      <VirtualCourtroom state={state} />
+      {!hideCourtroom && <VirtualCourtroom state={state} />}
 
       <details className="group rounded-2xl border border-ds-border bg-ds-surface-2">
         <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-ds-fg flex items-center justify-between">
