@@ -318,3 +318,44 @@ h2 { text-align: center; font-size: 15pt; letter-spacing: 4px; margin: 0 0 18px;
   w.document.close();
   return true;
 }
+
+// ---- JPK 329: tergovga qadar tekshiruv muddati ----
+const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+
+/** Hujjatdagi birinchi sanani topadi: «20.11.2026» yoki «2026-yil 20-noyabr» */
+export function firstDate(norm: string): Date | null {
+  const a = norm.match(/(\d{1,2})\.(\d{1,2})\.(20\d\d)/);
+  const b = norm.match(/(20\d\d)-yil\s+(\d{1,2})-([a-z]+)/);
+  const cands: { at: number; d: Date }[] = [];
+  if (a) cands.push({ at: a.index ?? 0, d: new Date(+a[3], +a[2] - 1, +a[1]) });
+  if (b) {
+    const m = UZ_MONTHS.findIndex((x) => b[3].startsWith(x.slice(0, 4)));
+    if (m >= 0) cands.push({ at: b.index ?? 0, d: new Date(+b[1], m, +b[2]) });
+  }
+  cands.sort((x, y) => x.at - y.at);
+  return cands[0]?.d ?? null;
+}
+
+/**
+ * Tekshiruv natijasidagi qaror xabar kelgan kundan 10 sutka ichida chiqarilganmi.
+ * 10 sutkadan oshsa — faqat prokuror uzaytirgani yozilgan bo'lsa va 1 oydan oshmasa o'tadi.
+ * reportDate: «DD.MM.YYYY»
+ */
+export function within329(reportDate: string): RequisiteCheck {
+  const [dd, mm, yy] = reportDate.split('.').map(Number);
+  const start = new Date(yy, mm - 1, dd).getTime();
+  return {
+    id: 'muddat329',
+    label: `Tekshiruv muddati: xabar kelgan ${reportDate} dan 10 sutka ichida (prokuror uzaytirsa — 1 oygacha)`,
+    norm: 'JPK 329-modda',
+    critical: true,
+    test: (d) => {
+      const dt = firstDate(d.norm);
+      if (!dt) return false;
+      const days = Math.round((dt.getTime() - start) / 86400000);
+      if (days < 0) return false;
+      if (days <= 10) return true;
+      return days <= 31 && /uzaytir/.test(d.norm) && /prokuror/.test(d.norm);
+    },
+  };
+}

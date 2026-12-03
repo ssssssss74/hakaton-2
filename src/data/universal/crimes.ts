@@ -39,6 +39,7 @@ export interface CrimeCard {
   expertQ: [string, string];
   expertObjects: string;
   detainGround: string; // ushlash asosi
+  entrepreneur?: boolean; // gumon qilinuvchi tadbirkor, qilmish faoliyati bilan bog'liq (JPK 331: prokuror roziligi)
 }
 
 const BASE = {
@@ -152,6 +153,29 @@ export const CRIME_PRESETS: CrimeCard[] = [
     expertToken: 'iqtisod',
     expertQ: ['Kassa hujjatlariga ko‘ra 01.09.2026–10.11.2026 davrida qancha pul kamomadi bor?', 'Kamomad qaysi moddiy javobgar shaxs davrida yuzaga kelgan?'],
     expertObjects: 'muhrlangan kassa kitobi, kirim-chiqim orderlari va inventarizatsiya dalolatnomasi',
+  }),
+  P({
+    jk: 184,
+    title: 'Soliq yoki boshqa majburiy to‘lovlarni to‘lashdan bo‘yin tovlash',
+    fabula: '{S} «Sobir Trade» MChJ rahbari sifatida daromadni buxgalteriya hisobida yashirib, soliq to‘lashdan bo‘yin tovlagan',
+    harm: '300 000 000 so‘m',
+    place: 'Toshkent shahri, Chilonzor tumani, «Sobir Trade» MChJ ofisi',
+    org: 'Bosh prokuratura huzuridagi Iqtisodiy jinoyatlarga qarshi kurashish departamenti Toshkent shahar boshqarmasi',
+    prosecutor: 'Toshkent shahar prokuraturasi',
+    reporter: { name: 'Karimova Dilnoza Rustamovna', short: 'Karimova D.R.', born: '1979', address: 'Chilonzor tumani soliq inspeksiyasi', extra: 'soliq inspeksiyasi bosh inspektori' },
+    reporterRole: 'xabar beruvchi (soliq inspektori)',
+    hasVictim: false,
+    entrepreneur: true,
+    suspect: { name: 'Sobirov Jasur Olimovich', short: 'Sobirov J.O.', born: '1985', address: 'Yunusobod tumani, 4-mavze, 21-uy', extra: '«Sobir Trade» MChJ rahbari' },
+    evidence: 'buxgalteriya hujjatlari va kassa apparati ma’lumotlari',
+    evidenceToken: 'buxgalteriya',
+    item: 'yashirin hisob daftari va kompyuter',
+    itemToken: 'daftar',
+    expertType: 'sud-iqtisodiy',
+    expertToken: 'iqtisod',
+    expertQ: ['2026-yil davomida «Sobir Trade» MChJ qancha daromadni hisobda ko‘rsatmagan?', 'Shu sababli to‘lanmagan soliq summasi qancha?'],
+    expertObjects: 'muhrlangan buxgalteriya hujjatlari, yashirin hisob daftari va soliq hisobotlari',
+    detainGround: 'hujjatlarni yo‘q qilishga urinayotgan paytda ushlandi',
   }),
   P({
     jk: 104,

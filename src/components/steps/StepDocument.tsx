@@ -33,13 +33,17 @@ export const StepDocument: React.FC<StepDocumentProps> = ({ step, studentName, a
 
   const specs: DocSpec[] = [];
   const main = dc.tasks[step];
+  for (const x of dc.extra?.[step] || []) {
+    specs.push({ task: x.task, org: dc.org, draft: x.draft, sample: x.sample, roleLabel: 'Tergovchi', materials: dc.materials });
+  }
   if (main) {
+    const r = dc.stepRole?.[step];
     specs.push({
       task: main,
-      org: dc.org,
+      org: r?.org || dc.org,
       draft: dc.drafts[step],
       sample: dc.samples[step],
-      roleLabel: 'Tergovchi',
+      roleLabel: r?.label || 'Tergovchi',
       materials: dc.materials,
     });
   }
@@ -71,6 +75,7 @@ export const StepDocument: React.FC<StepDocumentProps> = ({ step, studentName, a
         const t = spec.task;
         const doc = store.docs[t.id];
         const isProsecutor = t.role === 'prokuror';
+        const isReview = t.id === dc.prosecutorTask.id;
         const Icon = isProsecutor ? ShieldCheck : FileSignature;
         const status = doc?.submittedAt
           ? doc.accepted
@@ -97,13 +102,15 @@ export const StepDocument: React.FC<StepDocumentProps> = ({ step, studentName, a
                 <div className="min-w-0">
                   <div className="text-[13px] font-semibold uppercase tracking-wide text-ds-muted">{spec.roleLabel} · ish stoli</div>
                   <div className="text-lg font-bold text-ds-fg">
-                    {isProsecutor
+                    {isReview
                       ? 'Ayblov xulosasini tekshiring va prokuror qarorini yozing'
                       : `${t.docSubtitle} ${t.docTitle.toLowerCase()}`}
                   </div>
                   <div className="text-[15px] text-ds-muted mt-0.5">
-                    {isProsecutor
+                    {isReview
                       ? 'Tergovchi yozgan xulosani o‘qing: tasdiqlab sudga yuborasiz yoki kamchilik bilan qaytarasiz.'
+                      : isProsecutor
+                      ? 'Sudda ayblovni tergovchi emas, prokuror — davlat ayblovchisi asoslaydi. Nutqni shu rolda yozing.'
                       : 'Variant yo‘q — hujjatni real ishdagidek o‘zingiz yozasiz. Dastur nima yetishmayotganini ko‘rsatadi.'}
                   </div>
                 </div>

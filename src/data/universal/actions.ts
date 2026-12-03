@@ -5,7 +5,7 @@
 
 import type { PracticeTask } from '../practiceData';
 import type { RequisiteCheck } from '../../utils/practiceEngine';
-import { art, common, every, facts, re, times } from '../../utils/practiceEngine';
+import { art, common, every, facts, re, times, within329 } from '../../utils/practiceEngine';
 import { fab, type CrimeCard } from './crimes';
 
 export type ActionId =
@@ -181,9 +181,10 @@ ${T}: ________ (imzo)`,
     docSubtitle: 'Jinoyat ishini qo‘zg‘atish to‘g‘risida',
     docTitle: 'QAROR',
     legalBasis: 'JPK: jinoyat ishini qo‘zg‘atish uchun sabablar va asoslar',
-    brief: (c) => `Ariza va tekshiruv natijasiga tayanib, JK ${c.jk}-moddasi (${c.title.toLowerCase()}) bo‘yicha ish qo‘zg‘atish haqida qaror yozing: sabab, asos, modda, nusxasi prokurorga.`,
+    brief: (c) => `Ariza va tekshiruv natijasiga tayanib, JK ${c.jk}-moddasi (${c.title.toLowerCase()}) bo‘yicha ish qo‘zg‘atish haqida qaror yozing: sabab, asos, modda, nusxasi prokurorga. Qaror xabar kelgan ${c.date} dan 10 sutka ichida chiqarilishi kerak.${c.entrepreneur ? ' Gumon qilinuvchi tadbirkor — prokuror roziligi shart (JPK 331).' : ''}`,
     structure: ['Sana, joy, tuzuvchi', 'ANIQLADIM: nima sodir bo‘lgan', 'Sabab va asos', 'QAROR QILDIM: ish qo‘zg‘atilsin, JK moddasi', 'Ish yurituvga qabul qilinsin', 'Nusxasi prokurorga', 'Imzo'],
     checks: (c) => [
+      within329(c.date),
       common.date(),
       common.author(),
       common.aniqladim(),
@@ -192,6 +193,9 @@ ${T}: ________ (imzo)`,
       { id: 'jk', label: `Kvalifikatsiya: JK ${c.jk}-modda`, norm: `JK ${c.jk}-modda`, critical: true, test: art(c.jk) },
       common.qarorQildim(),
       { id: 'prokuror', label: 'Nusxasi prokurorga yuborilgani', norm: 'Prokuror nazorati', critical: true, test: re('prokuror', 'prokuratura') },
+      ...(c.entrepreneur
+        ? [{ id: 'rozilik', label: 'Tadbirkorga nisbatan: prokurorning ish qo‘zg‘atishga roziligi', norm: 'JPK 331-modda', critical: true, test: every(re('rozilig'), re('prokuror')) } as RequisiteCheck]
+        : []),
       common.signatures(),
     ],
     sample: (c) => `Jinoyat ishini qo‘zg‘atish to‘g‘risida
@@ -204,7 +208,7 @@ ${head(c, '')}
 ANIQLADIM:
 ${c.date} kuni ${c.place} manzilida ${fab(c, 'noma’lum shaxs')}.${victimLine(c)}
 
-Ish qo‘zg‘atish uchun sabab — ${c.reporter.short}ning arizasi; asos — tekshiruvda to‘plangan va jinoyat alomatlarini ko‘rsatuvchi yetarli ma’lumotlar. Qilmishda JK ${c.jk}-moddasida nazarda tutilgan jinoyat alomatlari bor.
+Ish qo‘zg‘atish uchun sabab — ${c.reporter.short}ning arizasi; asos — tekshiruvda to‘plangan va jinoyat alomatlarini ko‘rsatuvchi yetarli ma’lumotlar. Qilmishda JK ${c.jk}-moddasida nazarda tutilgan jinoyat alomatlari bor.${c.entrepreneur ? `\n\n${c.suspect.short} tadbirkorlik subyekti bo‘lgani va qilmish uning faoliyati bilan bog‘liq bo‘lgani uchun ish qo‘zg‘atishga ${c.prosecutor} prokurorining yozma roziligi olindi.` : ''}
 
 QAROR QILDIM:
 1. JK ${c.jk}-moddasi bo‘yicha jinoyat ishi qo‘zg‘atilsin.
@@ -227,6 +231,7 @@ Imzo: ________`,
     brief: () => 'Agar tekshiruvda jinoyat alomati topilmasa, rad etish qarorini yozing: nima tekshirildi, nima uchun jinoyat yo‘q, arizachiga va prokurorga xabar. Diqqat: alomat bor bo‘lsa, bu qaror noqonuniy.',
     structure: ['Sana, joy, tuzuvchi', 'ANIQLADIM: nima tekshirildi', 'Nega jinoyat tarkibi yo‘q', 'QAROR QILDIM', 'Arizachiga shikoyat qilish huquqi, prokurorga nusxa', 'Imzo'],
     checks: (c) => [
+      within329(c.date),
       common.date(),
       common.author(),
       common.aniqladim(),
@@ -302,7 +307,8 @@ ${T}: ________ (imzo)`,
     legalBasis: 'JPK 330, 335-moddalar',
     brief: () => 'Agar jinoyat boshqa hududda sodir etilgan yoki boshqa organ tergoviga tegishli bo‘lsa, arizani tegishli organga yuborish haqida qaror yozing: nima uchun, qaysi organga, arizachiga va prokurorga xabar.',
     structure: ['Sana, joy, tuzuvchi', 'ANIQLADIM: ariza mazmuni', 'Nega boshqa organga tegishli', 'QAROR QILDIM: qaysi organga yuborilsin', 'Arizachiga va prokurorga xabar', 'Imzo'],
-    checks: () => [
+    checks: (c) => [
+      within329(c.date),
       common.date(),
       common.author(),
       common.aniqladim(),

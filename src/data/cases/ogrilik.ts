@@ -4,7 +4,7 @@
 // O'quv kazusi: ismlar va joylar o'ylab topilgan. Huquqiy tafsilotlarni o'qituvchi/huquqshunos tekshiradi.
 
 import type { PracticeMaterial, PracticeTask } from '../practiceData';
-import { art, common, every, facts, re, some } from '../../utils/practiceEngine';
+import { art, common, every, facts, re, some, within329 } from '../../utils/practiceEngine';
 
 export const OGRILIK_ORG = 'Toshkent shahar Chilonzor tumani IIB Tergov bo‘limi · Jinoyat ishi 31-2026/CH-0587';
 export const OGRILIK_PROSECUTOR_ORG = 'Chilonzor tumani prokuraturasi';
@@ -125,6 +125,7 @@ export const OGRILIK_TASKS: Record<number, PracticeTask> = {
     facts: ['Sabab: Karimova D.R.ning 10.11.2026 dagi arizasi.', 'Asos: qulf buzilgan, 25 000 000 so‘mlik mol-mulk yashirin talon-toroj qilingan.', 'JK 169-modda (o‘g‘rilik), turar joyga g‘ayriqonuniy kirib.'],
     structure: ['Sana, joy, tuzuvchi', 'ANIQLADIM: nima sodir bo‘lgan', 'Sabab va asos', 'QAROR QILDIM: ish qo‘zg‘atilsin, JK moddasi', 'Ish o‘z ish yurituvimga qabul qilinsin', 'Nusxasi prokurorga yuborilsin', 'Imzo'],
     checks: [
+      within329('10.11.2026'),
       common.date(),
       common.author(),
       common.aniqladim(),

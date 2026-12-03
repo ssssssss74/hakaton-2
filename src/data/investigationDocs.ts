@@ -3,7 +3,7 @@
 // Kazus o'quv maqsadida tuzilgan; huquqiy tafsilotlar o'qituvchi tomonidan tekshiriladi.
 
 import type { PracticeMaterial, PracticeTask } from './practiceData';
-import { art, common, every, facts, re, some, times } from '../utils/practiceEngine';
+import { art, common, every, facts, re, some, times, within329 } from '../utils/practiceEngine';
 
 export const INVESTIGATION_ORG = 'Chilonzor tumani IIO FMB tergov bo‘limi · Jinoyat ishi 102-2026/TSH-0418';
 
@@ -194,6 +194,7 @@ export const INVESTIGATION_TASKS: Record<number, PracticeTask> = {
       'Imzo',
     ],
     checks: [
+      within329('19.11.2026'),
       common.date(),
       common.place(),
       common.author(),
@@ -352,7 +353,7 @@ export const INVESTIGATION_TASKS: Record<number, PracticeTask> = {
   },
   6: {
     id: 'tg-6-nutq',
-    role: 'tergovchi',
+    role: 'prokuror',
     order: 6,
     action: 'Sudda ayblovni asoslash',
     docKind: 'Nutq',
@@ -360,7 +361,7 @@ export const INVESTIGATION_TASKS: Record<number, PracticeTask> = {
     docTitle: 'NUTQ',
     legalBasis: 'Sud muzokarasi; JK 168-modda 3-qismi',
     brief:
-      'Sudda qisqa nutq yozing: ayb nima, uni qaysi dalillar isbotlaydi, dalillar qonuniy olingani (bayonnoma, advokat ishtirokida so‘roq), kvalifikatsiya va jazo hamda zararni undirish bo‘yicha taklif.',
+      'Endi siz prokurorsiz — davlat ayblovchisi (sudda ayblovni tergovchi emas, prokuror asoslaydi). Sudda qisqa nutq yozing: ayb nima, uni qaysi dalillar isbotlaydi, dalillar qonuniy olingani (bayonnoma, advokat ishtirokida so‘roq), kvalifikatsiya va jazo hamda zararni undirish bo‘yicha taklif.',
     facts: [
       'Billing alibini rad etadi: 14:15 da qurilma Yunusobodda bo‘lgan.',
       'ATM #412 kamerasi: 14:19 da pul yechgan shaxs.',

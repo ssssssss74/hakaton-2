@@ -190,7 +190,7 @@ const PROSECUTOR_TASKS: PracticeTask[] = [
     docTitle: 'MA’LUMOTNOMA',
     legalBasis: '«Prokuratura to‘g‘risida»gi Qonun 20–22-moddalar',
     brief:
-      'Siz Oqtepa tumani prokurorining yordamchisisiz. D. Qodirovaning murojaati asosida TTBda dori vositalari xaridi bo‘yicha qonunlar ijrosini tekshirdingiz. Tekshiruv papkasidagi hujjatlarni o‘rganib, tuman prokurori nomiga ma’lumotnoma yozing: tekshiruv asosi, qo‘llangan vakolatlar, aniqlangan har bir qonunbuzarlik (qaysi hujjat, qaysi norma), yetkazilgan zarar va ko‘rilishi lozim bo‘lgan prokuror choralari.',
+      'Bosqich: prokuror umumiy nazorati («Prokuratura to‘g‘risida»gi Qonun) — bu hali jinoyat protsessi emas. Siz Oqtepa tumani prokurorining yordamchisisiz. D. Qodirovaning murojaati asosida TTBda dori vositalari xaridi bo‘yicha qonunlar ijrosini tekshirdingiz. Tekshiruv papkasidagi hujjatlarni o‘rganib, tuman prokurori nomiga ma’lumotnoma yozing: tekshiruv asosi, qo‘llangan vakolatlar, aniqlangan har bir qonunbuzarlik (qaysi hujjat, qaysi norma), yetkazilgan zarar va ko‘rilishi lozim bo‘lgan prokuror choralari.',
     facts: [
       'Tekshiruv 18–22.11.2026 kunlari TTBda o‘tkazildi.',
       'Tekshiruv papkasidagi 9 ta hujjat — chap tomonda.',
@@ -274,7 +274,7 @@ const PROSECUTOR_TASKS: PracticeTask[] = [
     docTitle: 'PROTEST',
     legalBasis: '«Prokuratura to‘g‘risida»gi Qonun 37, 38-moddalar',
     brief:
-      'Bosh shifokorning 112-b-sonli buyrug‘i qonunga zid. Tuman prokurori imzosiga protest loyihasini tayyorlang: kimga keltiriladi, buyruqning qaysi bandlari qaysi qonunga zid, nima talab qilinadi va qanday muddatlarda ko‘rib chiqilishi shart.',
+      'Bosqich: prokuror umumiy nazorati («Prokuratura to‘g‘risida»gi Qonun) — bu hali jinoyat protsessi emas. Bosh shifokorning 112-b-sonli buyrug‘i qonunga zid. Tuman prokurori imzosiga protest loyihasini tayyorlang: kimga keltiriladi, buyruqning qaysi bandlari qaysi qonunga zid, nima talab qilinadi va qanday muddatlarda ko‘rib chiqilishi shart.',
     facts: [
       'Buyruq: 02.07.2026, 112-b-son (tekshiruv papkasi, 2-hujjat).',
       'Yuqori turuvchi organ — viloyat sog‘liqni saqlash boshqarmasi.',
@@ -351,7 +351,7 @@ const PROSECUTOR_TASKS: PracticeTask[] = [
     docTitle: 'TAQDIMNOMA',
     legalBasis: '«Prokuratura to‘g‘risida»gi Qonun 37, 40-moddalar',
     brief:
-      'Aniqlangan qonunbuzarliklar, ularning kelib chiqish sabablari va imkon bergan shart-sharoitlarni bartaraf etish uchun vakolatli organ rahbariga taqdimnoma yozing. Har bir qonunbuzarlikni faktlar bilan ko‘rsating, aniq choralar va javob muddatini belgilang.',
+      'Bosqich: prokuror umumiy nazorati («Prokuratura to‘g‘risida»gi Qonun) — bu hali jinoyat protsessi emas. Aniqlangan qonunbuzarliklar, ularning kelib chiqish sabablari va imkon bergan shart-sharoitlarni bartaraf etish uchun vakolatli organ rahbariga taqdimnoma yozing. Har bir qonunbuzarlikni faktlar bilan ko‘rsating, aniq choralar va javob muddatini belgilang.',
     facts: [
       'Qonun buzilishini bartaraf etishga vakolatli organ — viloyat sog‘liqni saqlash boshqarmasi.',
       'Sabablar: xarid komissiyasining rasmiyatchiligi, ichki nazorat yo‘qligi, sifat nazoratisiz qabul.',
@@ -429,7 +429,7 @@ const PROSECUTOR_TASKS: PracticeTask[] = [
     docTitle: 'OGOHLANTIRUV',
     legalBasis: '«Prokuratura to‘g‘risida»gi Qonun 37, 42-moddalar',
     brief:
-      'Bosh hisobchi M. Tursunova xuddi shu yetkazib beruvchi bilan 980 mln so‘mlik, 100% oldindan to‘lovli № 52-shartnoma loyihasini tayyorlagani aniqlandi; u 30.11.2026 da imzolanishi rejalashtirilgan. Huquqbuzarlikning oldini olish uchun mas’ul mansabdor shaxsga ogohlantiruv yozing.',
+      'Bosqich: prokuror umumiy nazorati («Prokuratura to‘g‘risida»gi Qonun) — bu hali jinoyat protsessi emas. Bosh hisobchi M. Tursunova xuddi shu yetkazib beruvchi bilan 980 mln so‘mlik, 100% oldindan to‘lovli № 52-shartnoma loyihasini tayyorlagani aniqlandi; u 30.11.2026 da imzolanishi rejalashtirilgan. Huquqbuzarlikning oldini olish uchun mas’ul mansabdor shaxsga ogohlantiruv yozing.',
     facts: ['Tekshiruv papkasi, 9-hujjat: № 52-shartnoma loyihasi.'],
     structure: [
       'Kimga: mansabdor shaxs (F.I.Sh., lavozimi)',
@@ -497,7 +497,7 @@ const PROSECUTOR_TASKS: PracticeTask[] = [
     docTitle: 'ARIZA',
     legalBasis: '«Prokuratura to‘g‘risida»gi Qonun 38-modda 4-qism, 41-modda',
     brief:
-      'Faraz qiling: 24.11.2026 da keltirilgan protest bosh shifokorning 28.11.2026 dagi javob xati bilan rad etildi. Prokuror nomidan sudga buyruqni g‘ayriqonuniy deb e’tirof etish to‘g‘risida ariza loyihasini yozing.',
+      'Bosqich: prokuror umumiy nazorati («Prokuratura to‘g‘risida»gi Qonun) — bu hali jinoyat protsessi emas. Faraz qiling: 24.11.2026 da keltirilgan protest bosh shifokorning 28.11.2026 dagi javob xati bilan rad etildi. Prokuror nomidan sudga buyruqni g‘ayriqonuniy deb e’tirof etish to‘g‘risida ariza loyihasini yozing.',
     facts: [
       'Protest: 24.11.2026; rad javobi: 28.11.2026 (bosh shifokor J. Nurmatov).',
       'Ariza berilishi protest keltirilgan hujjatning amalini sud ko‘rib chiqqunga qadar to‘xtatib turadi.',
@@ -586,7 +586,7 @@ const PROSECUTOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'Qonun 39-modda; JPK 15, 321, 322, 330, 331, 336-moddalar',
     brief:
-      'Tekshiruv materiallarida mansabdor shaxslar ishonib topshirilgan byudjet mablag‘larini talon-toroj qilgani va rasmiy hujjatga soxta ma’lumot kiritgani alomatlari bor. Tuman prokurori imzosiga jinoyat ishini qo‘zg‘atish haqida qaror loyihasini tayyorlang va dastlabki tergovni tergovchiga topshiring. Qaror qabul qilingach, «Ishni tergovchiga yuborish» tugmasi ochiladi.',
+      'Bosqich: tekshiruv natijasi — ish qo‘zg‘atish (JPK 330, 331). Tekshiruv materiallarida mansabdor shaxslar ishonib topshirilgan byudjet mablag‘larini talon-toroj qilgani va rasmiy hujjatga soxta ma’lumot kiritgani alomatlari bor. Tuman prokurori imzosiga jinoyat ishini qo‘zg‘atish haqida qaror loyihasini tayyorlang va dastlabki tergovni tergovchiga topshiring. Qaror qabul qilingach, «Ishni tergovchiga yuborish» tugmasi ochiladi.',
     facts: [
       'Qaror tuman prokurori nomidan: «Oqtepa tumani prokurori, adliya maslahatchisi A. Rasulov».',
       'Dastlabki tergov tuman prokuraturasi tergovchisiga topshiriladi.',
@@ -693,7 +693,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 12-bob (114–121-moddalar), 96–108-moddalar',
     brief:
-      'Marhumning qizi D. Qodirova jabrlanuvchi deb topildi. Suhbat qaydlari asosida so‘roq bayonnomasini yozing: shaxsini va tilini aniqlang, huquqlarini tushuntiring, javobgarlik haqida ogohlantiring, erkin hikoya va aniqlashtiruvchi savol-javoblarni qayd eting.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Marhumning qizi D. Qodirova jabrlanuvchi deb topildi. Suhbat qaydlari asosida so‘roq bayonnomasini yozing: shaxsini va tilini aniqlang, huquqlarini tushuntiring, javobgarlik haqida ogohlantiring, erkin hikoya va aniqlashtiruvchi savol-javoblarni qayd eting.',
     facts: [
       'Qodirova Dilnoza Ravshanovna, 12.03.1989-y.t., Oqtepa tumani, Bog‘ishamol ko‘chasi, 21-uy; 34-maktab o‘qituvchisi; o‘zbek tilida ko‘rsatuv beradi.',
       'So‘roq joyi: tuman prokuraturasi, 12-xona. Advokat ishtirok etmadi (o‘zi xohlamadi).',
@@ -770,7 +770,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 11-bob (109–113-moddalar), 48-modda',
     brief:
-      'Dori ombori mudiri S. Rahimov gumon qilinuvchi tariqasida ishtirok etishga jalb qilindi. Uni himoyachi ishtirokida birinchi marta so‘roq qiling va bayonnoma tuzing. 111-moddadagi so‘roqdan oldingi harakatlarni qayd etishni unutmang.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Dori ombori mudiri S. Rahimov gumon qilinuvchi tariqasida ishtirok etishga jalb qilindi. Uni himoyachi ishtirokida birinchi marta so‘roq qiling va bayonnoma tuzing. 111-moddadagi so‘roqdan oldingi harakatlarni qayd etishni unutmang.',
     facts: [
       'Rahimov Sardor Bahodirovich, 1984-y.t., TTB dori ombori mudiri; o‘zbek tilida.',
       'Himoyachi: advokat Usmonov Nodir (order № 0412).',
@@ -852,7 +852,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 13-bob (122–124-moddalar)',
     brief:
-      'Rahimov va bosh shifokor Nurmatov ko‘rsatuvlarida jiddiy qarama-qarshilik bor. Ikkalasini himoyachilari ishtirokida yuzlashtiring va bayonnoma tuzing.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Rahimov va bosh shifokor Nurmatov ko‘rsatuvlarida jiddiy qarama-qarshilik bor. Ikkalasini himoyachilari ishtirokida yuzlashtiring va bayonnoma tuzing.',
     facts: [
       'Rahimov: dalolatnoma 12-iyul soat 19:00 da bosh shifokor xonasida, uning buyrug‘i bilan, dori kelmasdan imzolangan; o‘sha paytda kotiba ham bo‘lgan.',
       'Nurmatov: «dori 12-iyul kuni to‘liq kelgan, men buyruq bermaganman»; yuzlashtirishda keyin «dalolatnoma 13-iyul ertalab imzolangan bo‘lishi mumkin» dedi.',
@@ -926,7 +926,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 14-bob (125–131-moddalar)',
     brief:
-      'TTB qorovuli T. Ergashev tunda qutilarni tushirgan haydovchini tasvirlab bergan. Gumon qilinayotgan haydovchi A. Saidovni tanib olish uchun ko‘rsating va bayonnoma tuzing.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). TTB qorovuli T. Ergashev tunda qutilarni tushirgan haydovchini tasvirlab bergan. Gumon qilinayotgan haydovchi A. Saidovni tanib olish uchun ko‘rsating va bayonnoma tuzing.',
     facts: [
       'Tanib oluvchi: guvoh Ergashev To‘lqin (1971-y.t.). 26.11.2026 dagi so‘roqda haydovchini «baland bo‘yli, 30 yoshlar atrofida, chap qoshida chandiq, qora kurtkada» deb tasvirlagan.',
       'Tanib olinuvchi: Saidov Anvar (1995-y.t.). O‘xshash statistlar: Hamidov Ulug‘bek (1994-y.t.), Po‘latov Sherzod (1996-y.t.).',
@@ -1005,7 +1005,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 15-bob (132–134-moddalar)',
     brief:
-      'Gumon qilinuvchi S. Rahimov qutilar tushirilgan va yorliqlar almashtirilgan joyni ko‘rsatishga rozi bo‘ldi. Uning ko‘rsatuvlarini hodisa joyida tekshiring va bayonnoma tuzing.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Gumon qilinuvchi S. Rahimov qutilar tushirilgan va yorliqlar almashtirilgan joyni ko‘rsatishga rozi bo‘ldi. Uning ko‘rsatuvlarini hodisa joyida tekshiring va bayonnoma tuzing.',
     facts: [
       'Joy: TTB, Oqtepa tumani, Shifokorlar ko‘chasi, 3-uy, dori ombori orqa xonasi.',
       'Ishtirokchilar: himoyachi Usmonov N.; xolislar Ahmedov B., Karimova Sh.; mutaxassis Jalilov K.',
@@ -1078,7 +1078,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 16-bob (135–141-moddalar)',
     brief:
-      'TTB dori omborini (asosiy va orqa xonalarni) ko‘zdan kechiring. Topilgan barcha narsalarni ko‘zdan kechirilgan tartibda, aniqlangan holatida qayd eting; olingan narsalar qanday qadoqlanib muhrlanganini ko‘rsating.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Bu harakat tergovga qadar tekshiruvda ham mumkin (JPK 329). TTB dori omborini (asosiy va orqa xonalarni) ko‘zdan kechiring. Topilgan barcha narsalarni ko‘zdan kechirilgan tartibda, aniqlangan holatida qayd eting; olingan narsalar qanday qadoqlanib muhrlanganini ko‘rsating.',
     facts: [
       'Ishtirokchilar: xolislar Ahmedov B., Karimova Sh.; mutaxassis — ekspert-kriminalist Jalilov K.; TTB vakili — ombor mudiri o‘rinbosari Sobirov D.',
       'Sharoit: sun’iy yorug‘lik, xona harorati +19 °C.',
@@ -1153,7 +1153,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'JPK 17-bob (142–147-moddalar)',
     brief:
-      'Jabrlanuvchi M. Yo‘ldosheva badanida dori yuborilgan joylarda in’ektsiya izlari va toshmalar saqlanib qolgan. Ularni qayd etish uchun guvohlantirish o‘tkazish to‘g‘risida qaror chiqaring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Jabrlanuvchi M. Yo‘ldosheva badanida dori yuborilgan joylarda in’ektsiya izlari va toshmalar saqlanib qolgan. Ularni qayd etish uchun guvohlantirish o‘tkazish to‘g‘risida qaror chiqaring.',
     facts: [
       'Yo‘ldosheva Muxlisa Anvarovna (1979-y.t.) 08–13.09.2026 da terapiya bo‘limida «Seftriakson» olgan; qo‘l-oyoqlarida toshma izlari bor (tibbiy ko‘rik qaydi mavjud).',
       'Maqsad: badanidagi in’ektsiya izlari va allergik toshmalar izlarini aniqlash va qayd etish.',
@@ -1228,7 +1228,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'JPK 18-bob (148–152-moddalar)',
     brief:
-      'R. Qodirovning o‘lim sababi va uning dori bilan bog‘liqligini aniqlash uchun murdadan sud-tibbiy ekspertiza namunalari olish zarur. Murdani eksgumatsiya qilish to‘g‘risida iltimosnoma qo‘zg‘atish haqida qaror chiqaring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). R. Qodirovning o‘lim sababi va uning dori bilan bog‘liqligini aniqlash uchun murdadan sud-tibbiy ekspertiza namunalari olish zarur. Murdani eksgumatsiya qilish to‘g‘risida iltimosnoma qo‘zg‘atish haqida qaror chiqaring.',
     facts: [
       'Qodirov Ravshan Akramovich (1959-y.t.) 14.09.2026 da vafot etgan, 15.09.2026 da Oqtepa tumani «Chorbog‘» qabristonida (14-qator, 6-qabr) dafn etilgan. Yorib ko‘rilmagan.',
       'Yaqin qarindoshi — qizi D. Qodirova (jabrlanuvchi) — eksgumatsiyada ishtirok etishga rozi.',
@@ -1297,7 +1297,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 19-bob (153–156-moddalar)',
     brief:
-      'Dalolatnomada 1 200 quti dori 22:10–22:50 oralig‘ida, ya’ni 40 daqiqada qabul qilingan deb yozilgan. Buning imkoni bor-yo‘qligini tergov eksperimenti bilan tekshiring va bayonnoma tuzing.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Dalolatnomada 1 200 quti dori 22:10–22:50 oralig‘ida, ya’ni 40 daqiqada qabul qilingan deb yozilgan. Buning imkoni bor-yo‘qligini tergov eksperimenti bilan tekshiring va bayonnoma tuzing.',
     facts: [
       'Joy: TTB dori ombori. Sharoit tiklandi: kechki vaqt (22:00 dan keyin), omborning odatiy yoritilishi, bitta yuk mashinasi (GAZel), 2 ishchi — dalolatnomada ko‘rsatilganidek.',
       'Qutilar: o‘lchami va og‘irligi asl qutilarga teng 1 200 ta karton quti (mutaxassis tayyorlagan).',
@@ -1371,7 +1371,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'JPK 20-bob (157, 159–161, 163-moddalar)',
     brief:
-      'Xaridga oid asl hujjatlar va elektron ma’lumotlar TTB buxgalteriyasida, bosh hisobchi ixtiyorida ekani ma’lum — ularni qidirish shart emas. Olib qo‘yish o‘tkazish to‘g‘risida qaror chiqaring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Bu harakat tergovga qadar tekshiruvda ham mumkin (JPK 329). Xaridga oid asl hujjatlar va elektron ma’lumotlar TTB buxgalteriyasida, bosh hisobchi ixtiyorida ekani ma’lum — ularni qidirish shart emas. Olib qo‘yish o‘tkazish to‘g‘risida qaror chiqaring.',
     facts: [
       'Joy: TTB buxgalteriyasi (Oqtepa tumani, Shifokorlar ko‘chasi, 3-uy, 2-qavat); mas’ul — bosh hisobchi M. Tursunova.',
       'Olib qo‘yiladiganlar: № 47-shartnoma asl nusxasi (05.07.2026), 12.07.2026 dagi qabul dalolatnomasi asl nusxasi, № 318 to‘lov topshiriqnomasi, 2026-yil ombor kirim-chiqim jurnali, «1C: Buxgalteriya» dasturidagi iyul–noyabr oylari elektron ma’lumotlari.',
@@ -1443,7 +1443,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 20-bob (158–158³, 160–164-moddalar)',
     brief:
-      'Sud ruxsati bilan «Shifobaxsh Farm Savdo» MChJ omborida tintuv o‘tkazildi. Natijalari asosida tintuv bayonnomasini tuzing: topilgan har bir narsani qayerda, qanday holatda topilgani, miqdori va belgilari bilan qayd eting.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Sud ruxsati bilan «Shifobaxsh Farm Savdo» MChJ omborida tintuv o‘tkazildi. Natijalari asosida tintuv bayonnomasini tuzing: topilgan har bir narsani qayerda, qanday holatda topilgani, miqdori va belgilari bilan qayd eting.',
     facts: [
       'Asos: Oqtepa tumani jinoyat ishlari bo‘yicha sudi tergov sudyasining 29.11.2026 dagi ajrimi. Joy: Oqtepa tumani, Sanoat ko‘chasi, 18-uy.',
       'Ishtirokchilar: xolislar Ahmedov B., Karimova Sh.; mutaxassis Jalilov K.; MChJ direktori Olimov Bekzod.',
@@ -1525,7 +1525,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'JPK 20-bob (166–168-moddalar)',
     brief:
-      'Gumon qilinuvchi B. Olimov bosh shifokorning turmush o‘rtog‘i nomiga EMS posilkalar yubormoqda; ularda pul yoki hisob-kitob hujjatlari bo‘lishi mumkin. Jo‘natmalarni xatlash to‘g‘risida iltimosnoma qo‘zg‘atish haqida qaror chiqaring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Gumon qilinuvchi B. Olimov bosh shifokorning turmush o‘rtog‘i nomiga EMS posilkalar yubormoqda; ularda pul yoki hisob-kitob hujjatlari bo‘lishi mumkin. Jo‘natmalarni xatlash to‘g‘risida iltimosnoma qo‘zg‘atish haqida qaror chiqaring.',
     facts: [
       'Jo‘natuvchi: gumon qilinuvchi Olimov Bekzod. Oluvchi: Nurmatova Gulnora (Oqtepa t., Yangi hayot ko‘chasi, 9-uy).',
       'Aloqa muassasasi: «O‘zbekiston pochtasi» AJ Oqtepa filiali. 2026-yil oktabr–noyabrda 3 ta EMS posilka kelgan.',
@@ -1601,7 +1601,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'JPK 21-bob (169–171-moddalar)',
     brief:
-      'To‘plangan dalillar J. Nurmatov va B. Olimov o‘rtasida jinoiy kelishuv bo‘yicha telefon orqali muloqot davom etayotganini ko‘rsatmoqda. So‘zlashuvlarni eshitib turish va uzatilayotgan axborotni olish to‘g‘risida iltimosnoma qo‘zg‘atish haqida qaror chiqaring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). To‘plangan dalillar J. Nurmatov va B. Olimov o‘rtasida jinoiy kelishuv bo‘yicha telefon orqali muloqot davom etayotganini ko‘rsatmoqda. So‘zlashuvlarni eshitib turish va uzatilayotgan axborotni olish to‘g‘risida iltimosnoma qo‘zg‘atish haqida qaror chiqaring.',
     facts: [
       'Dalillar: Rahimov ko‘rsatuvlari, tintuvda topilgan «TTB bilan hisob-kitob» daftari.',
       'Olimov: +998 90 000 11 22 («Ucell»); Nurmatov: +998 93 000 33 44 («Beeline»). Messenjer yozishmalari ham ahamiyatli.',
@@ -1670,7 +1670,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'JPK 22-bob (172–187-moddalar)',
     brief:
-      'Omborda olingan «SF-0726» yorliqli flakonlar va jabrlanuvchi topshirgan flakon tarkibini aniqlash kerak. Ekspertiza tayinlash to‘g‘risida qaror chiqaring: obyektlarni, ularning qachon va qayerda olinganini, ekspert oldiga qo‘yiladigan savollarni o‘zingiz shakllantiring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Bu harakat tergovga qadar tekshiruvda ham mumkin (JPK 329). Omborda olingan «SF-0726» yorliqli flakonlar va jabrlanuvchi topshirgan flakon tarkibini aniqlash kerak. Ekspertiza tayinlash to‘g‘risida qaror chiqaring: obyektlarni, ularning qachon va qayerda olinganini, ekspert oldiga qo‘yiladigan savollarni o‘zingiz shakllantiring.',
     facts: [
       '1-paket: 20.11.2026 dagi ko‘zdan kechirishda TTB omboridan olingan 10 ta «Seftriakson 1 g» flakoni («SF-0726» yorliqli, muhrlangan).',
       '2-paket: jabrlanuvchi D. Qodirova ixtiyoriy topshirgan 1 ta bo‘sh flakon.',
@@ -1752,7 +1752,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'QAROR',
     legalBasis: 'JPK 23-bob (188–197-moddalar)',
     brief:
-      'Qabul dalolatnomasi va № 318 to‘lov topshiriqnomasidagi imzolar J. Nurmatovga tegishliligini xat-imzo ekspertizasi bilan aniqlash uchun undan namunalar olish kerak. Namuna olish to‘g‘risida qaror chiqaring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Qabul dalolatnomasi va № 318 to‘lov topshiriqnomasidagi imzolar J. Nurmatovga tegishliligini xat-imzo ekspertizasi bilan aniqlash uchun undan namunalar olish kerak. Namuna olish to‘g‘risida qaror chiqaring.',
     facts: [
       'Namuna olinadigan shaxs: gumon qilinuvchi Nurmatov Jamshid.',
       'Eksperimental imzo namunalari — 3 varaq (har birida 10 tadan imzo); qo‘lyozma matn namunasi — 2 varaq; erkin namunalar — 2025–2026-yillardagi hujjatlardan.',
@@ -1827,7 +1827,7 @@ const INVESTIGATOR_TASKS: PracticeTask[] = [
     docTitle: 'BAYONNOMA',
     legalBasis: 'JPK 24-bob (198–202-moddalar)',
     brief:
-      'Bosh hisobchi M. Tursunova o‘z tashabbusi bilan hujjatlar va elektron tashuvchini tergovchiga olib keldi. Taqdim etish bayonnomasini tuzing: har bir narsani belgilari bilan qayd eting, elektron ma’lumotlarni mutaxassis ishtirokida rasmiylashtiring.',
+      'Bosqich: dastlabki tergov — ish qo‘zg‘atilgan va ish yurituvga qabul qilingan (JPK 350). Bosh hisobchi M. Tursunova o‘z tashabbusi bilan hujjatlar va elektron tashuvchini tergovchiga olib keldi. Taqdim etish bayonnomasini tuzing: har bir narsani belgilari bilan qayd eting, elektron ma’lumotlarni mutaxassis ishtirokida rasmiylashtiring.',
     facts: [
       'Taqdim qiluvchi: Tursunova Malika Rustamovna (1981-y.t.), TTB bosh hisobchisi. Joy: tuman prokuraturasi 12-xona.',
       '1) 2026-yil iyul–noyabr oylaridagi to‘lov topshiriqnomalari nusxalari — 14 varaq.',

@@ -54,6 +54,10 @@ export interface DocCase {
   prosecutorSample: string;
   stepTitles: string[]; // 6 ta qadam nomi
   stepPhases: string[]; // har qadam qaysi JPK bosqichiga tegishli
+  /** Asosiy hujjatdan oldin shu qadamda yoziladigan qo'shimcha tergovchi hujjatlari */
+  extra?: Record<number, { task: PracticeTask; draft: string; sample: string }[]>;
+  /** Shu qadam hujjatini kim yozadi (standart: tergovchi) */
+  stepRole?: Record<number, { label: string; org: string }>;
   court: CourtScript;
 }
 
@@ -65,6 +69,8 @@ function swap23<T>(r: Record<number, T>, fixOrder = false): Record<number, T> {
   }
   return o;
 }
+
+import { KIBER_JALB_DRAFT, KIBER_JALB_SAMPLE, KIBER_JALB_TASK } from './kiberExtra';
 
 export const DOC_CASES: Record<DocCaseId, DocCase> = {
   kiber: {
@@ -82,8 +88,10 @@ export const DOC_CASES: Record<DocCaseId, DocCase> = {
     prosecutorTask: PROSECUTOR_TASK,
     prosecutorDraft: PROSECUTOR_DRAFT,
     prosecutorSample: PROSECUTOR_SAMPLE,
-    stepTitles: ['Xabarni ro‘yxatga olish', 'Ish qo‘zg‘atish', 'Dalillarni ishga qo‘shish', 'So‘roq', 'Ayblov xulosasi va prokuror', 'Sud: ayblovni asoslash'],
-    stepPhases: ['Tergovga qadar tekshiruv', 'Ish qo‘zg‘atish', 'Dastlabki tergov', 'Dastlabki tergov', 'Dastlabki tergov → prokuror', 'Sud'],
+    stepTitles: ['Xabarni ro‘yxatga olish', 'Ish qo‘zg‘atish', 'Dalillarni ishga qo‘shish', 'So‘roq', 'Ayblov va ayblov xulosasi', 'Sud: davlat ayblovchisi nutqi'],
+    stepPhases: ['Tergovga qadar tekshiruv', 'Ish qo‘zg‘atish', 'Dastlabki tergov', 'Dastlabki tergov', 'Dastlabki tergov → prokuror', 'Sud (prokuror roli)'],
+    extra: { 5: [{ task: KIBER_JALB_TASK, draft: KIBER_JALB_DRAFT, sample: KIBER_JALB_SAMPLE }] },
+    stepRole: { 6: { label: 'Prokuror (davlat ayblovchisi)', org: 'Chilonzor tumani prokuraturasi · Jinoyat ishi 102-2026/TSH-0418' } },
     court: {
       defendantShort: 'D. Tursunov',
       opening:
