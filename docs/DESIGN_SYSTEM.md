@@ -189,3 +189,14 @@ Faol bosqich — primary fon + oltin chiziq. Navigatsiya qoidalari App.tsx dagid
 - AI nazoratchi prokuror (hujjat ish stoli): dastlabki baho, hujjatda bor, kamchiliklar (JPK/JK normasi — manba belgisi), tavsiya; «rasmiy natija — Topshirish»dan keyin.
 - AI-so‘roq: gumonlanuvchi javobi «AI personaj», har savolga baho + tavsiya + huquqiy manba.
 - AI sud (6-bosqich qo‘shimcha mashqi): muhr «AI baho: …» (avval «Ayblov tasdiqlandi» edi), simulyatsiya bahosi, sudya asoslashi (AI), tavsiya, himoyachi e’tirozi (AI) + manba; «Bu sud hukmi yoki ajrimi emas».
+
+## 14. O‘qituvchi paneli, reyting va taqdimot (6-bosqich)
+**Statistika qoidasi:** faqat mavjud ma’lumotdan hisoblanadi (`src/components/analytics/analyticsData.ts`). Hisoblab bo‘lmaydigan qiymat `null` → «—» yoki bo‘sh holat, hech qachon 0 %. Haqiqiy ma’lumot «Haqiqiy ma’lumot» belgisi bilan, namuna «NAMUNA» belgisi bilan. Qo‘lda yozilgan, hech narsadan hisoblanmagan foizlar (kompetensiyalar, xatolar reytingi, guruh trendi) panelga chiqarilmaydi.
+
+**Grafik ranglari** (`validate_palette.js` bilan tekshirilgan): `--ds-chart-1` teal (light `#0A8F82`, dark `#2E9E90`), `--ds-chart-2` oltin (light `#B9832A`, dark `#B88A35`). Holat ranglari faqat holat uchun, doim belgi/matn bilan.
+
+**O‘qituvchi paneli** — tablar: Tinglovchi natijalari (hujjatlar, qabul/topshirilgan, o‘rtacha ball, bosqichlar kesimi 2 kazus × 6, protsessual xatolar N/jami, vaqt bo‘yicha dinamika + 70 chegarasi, individual progress jadvali, qarorlar jurnali) · Guruh statistikasi NAMUNA (guruhlar bo‘yicha o‘rtacha, ball taqsimoti) · Kazuslar (qo‘shish oynasi `Dialog`).
+
+**Reyting** — baholash mezonlari (scoring.ts formulasi oddiy tilda), qidiruv va guruh filtri, jadval: o‘rin, tinglovchi, daraja, 4 mezon, ishlar, umumiy ball. Joriy foydalanuvchi faqat simulyatsiyada harakat bo‘lsa reytingga qo‘shiladi, aks holda «Boshlanmagan».
+
+**Taqdimot** (`PresentationTabletView.tsx`) — 16:9 sahna, matn `cqw` birliklarida (har qanday ekranda bir xil kompozitsiya). 7 slayd: muqova, tergov jarayoni (kazus bosqichlari), hujjat tekshiruvi (`runChecks` jonli hisob), 3D sahna (jonli, `fill` rejimi), AI modullari, o‘qituvchi uchun natija (shu qurilma), jonli namoyish. Boshqaruv: ← → / PageUp PageDown / Space, Home/End, F — to‘liq ekran, N — ma’ruzachi eslatmasi; to‘liq ekranda boshqaruv 2,5 s dan keyin yashirinadi. 3D slaydda strelkalar sahnada yurish uchun, slayd — PageDown/pult. Ovozli stend (eski interaktiv taqdimot) oynada ochiladi.

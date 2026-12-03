@@ -1,21 +1,40 @@
-import React, { useEffect, useRef, useState } from 'react';
+// Taqdimot rejimi — katta ekran (proyektor, TV) uchun 16:9 slaydlar.
+// Matn o'lchami sahna kengligiga bog'liq (cqw), shuning uchun noutbukda ham, 4K ekranda ham bir xil ko'rinadi.
+// Barcha raqamlar mavjud ma'lumotdan: kazus bosqichlari, hujjat tekshiruvi (runChecks) va shu qurilmadagi natijalar.
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpRight,
+  ArrowRight,
+  BookMarked,
+  Box,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   ExternalLink,
+  FileText,
+  Gauge,
+  Gavel,
+  Lightbulb,
   Maximize2,
+  MessageSquare,
   Minimize2,
+  NotebookText,
   Play,
+  ShieldCheck,
+  Sparkles,
   Volume2,
   X,
 } from 'lucide-react';
 import { NavView, SimulationState } from '../types/simulation';
-import { VISUAL_ASSETS } from '../assets/visuals';
+import { DOC_CASES, type DocCaseId } from '../data/cases';
+import { runChecks } from '../utils/practiceEngine';
+import { buildProgressReport } from '../utils/progressReport';
+import { usePracticeStore } from './practice/practiceStore';
+import { allCaseResults } from './analytics/analyticsData';
 import { EPoligonLogo } from './EPoligonLogo';
+
+const ThreeDSceneViewer = React.lazy(() => import('./ThreeDSceneViewer').then((m) => ({ default: m.ThreeDSceneViewer })));
 
 interface PresentationTabletViewProps {
   state: SimulationState;
@@ -23,566 +42,581 @@ interface PresentationTabletViewProps {
   onStartInvestigation: (step?: number) => void;
 }
 
-const WORKFLOW_STEPS = [
-  {
-    step: 1,
-    num: '01',
-    title: '102 Navbatchilik',
-    jpk: 'JPK 322, 329-m',
-    desc: 'Ovozli 102 qo‘ng‘irog‘i, hududiy radar va 72 soatlik taymer.',
-  },
-  {
-    step: 2,
-    num: '02',
-    title: '3D Joy va DFIR',
-    jpk: 'JPK 81, 204²-m',
-    desc: 'WASD 3D hodisa joyi, UV skaner, SHA-256 pasport va kiber-izlar.',
-  },
-  {
-    step: 3,
-    num: '03',
-    title: 'So‘rov va Qaror',
-    jpk: 'JPK 331-m',
-    desc: '4 ta idora bilan jonli tarmoq va JPK qaror konstruktori.',
-  },
-  {
-    step: 4,
-    num: '04',
-    title: 'AI-So‘roq',
-    jpk: 'JPK 48, PF-257',
-    desc: 'Video-xona, poligraf stress o‘lchovi va «Svetofor» nazorati.',
-  },
-  {
-    step: 5,
-    num: '05',
-    title: 'Prokuror nazorati',
-    jpk: 'JPK 379–384-m',
-    desc: 'Tayyorgarlik shkalasi va sudgacha xatolarni tuzatish auditi.',
-  },
-  {
-    step: 6,
-    num: '06',
-    title: 'Virtual Sud',
-    jpk: 'JPK 25, 95¹-m',
-    desc: '3 tomonlama tortishuv, raddiya va A4 rasmiy QR-bayonnoma.',
-  },
-];
+const STAND_URL = `${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`;
 
-const COMPARE_ROWS = [
-  {
-    label: 'Amaliyot shakli',
-    oldVal: 'Qog‘ozdagi kazus',
-    newVal: 'Interaktiv jonli simulyatsiya',
-  },
-  {
-    label: 'Xato aniqlash',
-    oldVal: 'Real ishda qaytariladi',
-    newVal: 'Virtual JPK auditida tuzatiladi',
-  },
-  {
-    label: 'Natija va barqarorlik',
-    oldVal: 'Qo‘lda baholash',
-    newVal: 'A4 PDF + oflayn ishlash (PWA)',
-  },
-];
+const PHASE_COLOR = (phase: string) =>
+  /^Sud/.test(phase) ? 'var(--ds-gold)' : /qo‘zg‘atish/.test(phase) ? 'var(--ds-chart-2)' : /qadar/.test(phase) ? 'var(--ds-muted)' : 'var(--ds-chart-1)';
 
-const SPEAKER_SCRIPT = `1-QISM (00:00–01:40) · E-Poligon Ovozli Stend:
-Yuqoridagi interaktiv stendda platforma g‘oyasi, kasbiy rollar va ovozli 3D imkoniyatlari ko‘rsatiladi.
+export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({ state, onNavigate, onStartInvestigation }) => {
+  const { store } = usePracticeStore();
+  const [idx, setIdx] = useState(0);
+  const [dir, setDir] = useState(1);
+  const [isFs, setIsFs] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [standOpen, setStandOpen] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [wfCase, setWfCase] = useState<DocCaseId>('kiber');
+  const [demoPins, setDemoPins] = useState<string[]>([]);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const idleTimer = useRef<number | null>(null);
 
-2-QISM (01:40–03:30) · 1-Ekranli Tizim Plansheti:
-2021–2025-yillarda kiberjinoyatlar 11 baravar oshdi, 3,73 trln so‘m zarar yetkazildi, poytaxtda fosh etish darajasi 8% ga yetmaydi (IIV, 2025–2026). Bo‘lajak tergovchi va prokuror yordamchilari xatoni real inson taqdirida emas, virtual poligonda o‘rganishi uchun 102 dan Sudgacha bo‘lgan 6 bosqichli yagona tizim yaratildi. Har bir modul 1 klikda jonli ochiladi va oflayn ham ishlaydi.`;
+  // ---- ma'lumot
+  const wf = DOC_CASES[wfCase];
+  const checkDemo = useMemo(() => {
+    const dc = DOC_CASES.kiber;
+    const task = dc.tasks[1];
+    const draft = runChecks(dc.drafts[1], task.checks);
+    const sample = runChecks(dc.samples[1], task.checks);
+    return { task, draft, sample };
+  }, []);
+  const report = useMemo(() => buildProgressReport(), [store]); // eslint-disable-line react-hooks/exhaustive-deps
+  const caseResults = useMemo(() => allCaseResults(store), [store]);
 
-export const PresentationTabletView: React.FC<PresentationTabletViewProps> = ({
-  onNavigate,
-  onStartInvestigation,
-}) => {
-  const [epoligonFullscreen, setEpoligonFullscreen] = useState(false);
-  const [tabletFullscreen, setTabletFullscreen] = useState(false);
-  const [showSpeakerNote, setShowSpeakerNote] = useState(false);
-  const [copiedScript, setCopiedScript] = useState(false);
-  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  // ---- slaydlar
+  const slides: { id: string; title: string; note: string; render: (active: boolean) => React.ReactNode }[] = [
+    {
+      id: 'cover',
+      title: 'Muqova',
+      note: 'E-Tergov Lab — tergovchi va prokurorlar uchun virtual mashq maydoni. Talaba xatoni haqiqiy odamning ishida emas, virtual ishda qiladi va shu yerda o‘rganadi.',
+      render: () => (
+        <div className="h-full flex flex-col justify-between p-[6cqw]">
+          <div className="flex items-center gap-[1.2cqw]">
+            <EPoligonLogo size="sm" />
+            <span className="text-[1.3cqw] font-semibold tracking-wider uppercase text-ds-muted">Huquqni muhofaza qilish akademiyasi</span>
+          </div>
+          <div>
+            <h1 className="text-[6.4cqw] leading-[1.02] font-bold tracking-tight text-ds-fg">E-Tergov Lab</h1>
+            <p className="mt-[1.6cqw] text-[2.2cqw] leading-snug text-ds-muted max-w-[60cqw]">
+              Virtual tergov va prokuror nazorati trenajyori: xabar kelgan paytdan sud hukmigacha.
+            </p>
+          </div>
+          <div className="flex items-center gap-[1.2cqw] text-[1.3cqw] text-ds-muted">
+            <span className="h-[0.25cqw] w-[5cqw] rounded-full bg-ds-gold" />
+            Tinglovchi hujjatni o‘zi yozadi · dastur JPK bo‘yicha tekshiradi · sud natijani ko‘rsatadi
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'workflow',
+      title: 'Tergov jarayoni',
+      note: 'Bitta ish xabar kelgandan sudgacha 6 bosqichda o‘tadi. Rang qaysi protsessual bosqich ekanini ko‘rsatadi: tergovga qadar tekshiruv, ish qo‘zg‘atish, dastlabki tergov va sud.',
+      render: (active) => (
+        <div className="h-full flex flex-col p-[5cqw] gap-[2.4cqw]">
+          <div className="flex items-end justify-between gap-[2cqw]">
+            <div>
+              <div className="text-[1.3cqw] font-semibold uppercase tracking-wider text-ds-accent">Tergov jarayoni</div>
+              <h2 className="text-[3.6cqw] font-bold leading-tight text-ds-fg">Xabardan sudgacha — 6 bosqich</h2>
+            </div>
+            <div className="flex gap-[0.6cqw]" role="group" aria-label="Kazus">
+              {(Object.keys(DOC_CASES) as DocCaseId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setWfCase(id)}
+                  aria-pressed={wfCase === id}
+                  className={`px-[1.2cqw] py-[0.5cqw] rounded-full text-[1.2cqw] font-semibold border cursor-pointer ${
+                    wfCase === id ? 'bg-ds-primary text-ds-on-primary border-ds-primary' : 'border-ds-border-strong text-ds-fg hover:bg-ds-surface-2'
+                  }`}
+                >
+                  {DOC_CASES[id].title}
+                </button>
+              ))}
+            </div>
+          </div>
+          <ol className="flex-1 grid grid-cols-6 gap-[1.2cqw] items-stretch">
+            {wf.stepTitles.map((t, i) => (
+              <motion.li
+                key={`${wfCase}-${i}`}
+                initial={active ? { opacity: 0, y: 18 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: active ? 0.12 + i * 0.09 : 0, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="relative rounded-[1cqw] border border-ds-border bg-ds-surface p-[1.4cqw] flex flex-col"
+              >
+                <span className="absolute left-0 top-0 h-full w-[0.35cqw] rounded-l-[1cqw]" style={{ background: PHASE_COLOR(wf.stepPhases[i]) }} />
+                <span className="ds-mono text-[2.6cqw] font-bold text-ds-accent leading-none">0{i + 1}</span>
+                <span className="mt-[1cqw] text-[1.55cqw] font-semibold leading-snug text-ds-fg">{t}</span>
+                <span className="mt-auto pt-[1cqw] text-[1.1cqw] leading-snug text-ds-muted">{wf.stepPhases[i]}</span>
+                <span className="text-[1.05cqw] text-ds-muted/90 mt-[0.4cqw]">{wf.tasks[i + 1]?.legalBasis}</span>
+              </motion.li>
+            ))}
+          </ol>
+          <div className="flex flex-wrap gap-x-[2.4cqw] gap-y-[0.6cqw] text-[1.15cqw] text-ds-muted">
+            {['Tergovga qadar tekshiruv', 'Ish qo‘zg‘atish', 'Dastlabki tergov', 'Sud'].map((p) => (
+              <span key={p} className="inline-flex items-center gap-[0.6cqw]">
+                <span className="w-[1cqw] h-[1cqw] rounded-[0.25cqw]" style={{ background: PHASE_COLOR(p) }} />
+                {p}
+              </span>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'check',
+      title: 'Hujjat tekshiruvi',
+      note: 'Bu raqamlar hozir shu yerda hisoblanmoqda. Dastur bir xil raportning qoralamasi va to‘liq namunasini rekvizitlar bo‘yicha tekshirdi. Qabul uchun kamida 70 ball va barcha majburiy rekvizitlar kerak.',
+      render: (active) => {
+        const { task, draft, sample } = checkDemo;
+        const rows = task.checks.map((c, i) => ({ c, d: draft.outcomes[i]?.passed, s: sample.outcomes[i]?.passed }));
+        return (
+          <div className="h-full grid grid-cols-[1fr_1.15fr] gap-[4cqw] p-[5cqw]">
+            <div className="flex flex-col">
+              <div className="text-[1.3cqw] font-semibold uppercase tracking-wider text-ds-accent">Hujjat tekshiruvi</div>
+              <h2 className="text-[3.4cqw] font-bold leading-tight text-ds-fg">Dastur nima yetishmayotganini darhol ko‘rsatadi</h2>
+              <p className="mt-[1.2cqw] text-[1.5cqw] text-ds-muted leading-snug">
+                «{task.docSubtitle} {task.docTitle.toLowerCase()}» — {task.checks.length} ta rekvizit, {task.legalBasis}.
+              </p>
+              <div className="mt-auto space-y-[1.6cqw]">
+                {[
+                  { label: 'Qoralama', v: draft.score, ok: draft.accepted },
+                  { label: 'To‘liq namuna', v: sample.score, ok: sample.accepted },
+                ].map((b) => (
+                  <div key={b.label}>
+                    <div className="flex items-baseline justify-between text-[1.5cqw]">
+                      <span className="text-ds-fg font-semibold">{b.label}</span>
+                      <span className="ds-mono text-ds-fg">
+                        <b className="text-[2.4cqw]">{b.v}</b> / 100 · {b.ok ? 'qabul' : 'qaytariladi'}
+                      </span>
+                    </div>
+                    <div className="relative mt-[0.5cqw] h-[1.4cqw] rounded-full bg-ds-surface-2 overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full"
+                        style={{ background: b.ok ? 'var(--ds-chart-1)' : 'var(--ds-chart-2)' }}
+                        initial={{ width: 0 }}
+                        animate={{ width: active ? `${b.v}%` : 0 }}
+                        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+                      />
+                      <span className="absolute top-0 bottom-0 w-[0.2cqw] bg-ds-fg/60" style={{ left: '70%' }} title="Qabul chegarasi: 70" />
+                    </div>
+                  </div>
+                ))}
+                <div className="text-[1.15cqw] text-ds-muted">Vertikal chiziq — qabul chegarasi (70 ball).</div>
+              </div>
+            </div>
+            <div className="rounded-[1cqw] border border-ds-border bg-ds-surface overflow-hidden flex flex-col">
+              <div className="grid grid-cols-[1fr_7cqw_7cqw] px-[1.4cqw] py-[0.8cqw] text-[1.1cqw] font-semibold text-ds-muted border-b border-ds-border">
+                <span>Rekvizit</span>
+                <span className="text-center">Qoralama</span>
+                <span className="text-center">Namuna</span>
+              </div>
+              <ul className="flex-1 flex flex-col justify-around px-[1.4cqw]">
+                {rows.map(({ c, d, s }) => (
+                  <li key={c.id} className="grid grid-cols-[1fr_7cqw_7cqw] items-center text-[1.25cqw] py-[0.35cqw] border-b border-ds-border/60 last:border-0">
+                    <span className="text-ds-fg leading-snug">
+                      {c.label}
+                      {c.critical && <span className="text-ds-danger"> *</span>}
+                    </span>
+                    {[d, s].map((ok, k) => (
+                      <span key={k} className={`text-center font-bold ${ok ? 'text-ds-success' : 'text-ds-danger'}`} aria-label={ok ? 'bor' : 'yo‘q'}>
+                        {ok ? '✓' : '✕'}
+                      </span>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: '3d',
+      title: '3D hodisa joyi',
+      note: 'Hodisa joyini kompyuterda aylanib chiqamiz. Chapdagi reestrdan dalilni tanlasak, kamera unga yaqinlashadi va o‘ngda saqlash zanjiri ko‘rinadi. Bu slaydda strelkalar sahnada yurish uchun; slaydni almashtirish — PageDown yoki pult.',
+      render: (active) => (
+        <div className="h-full flex flex-col p-[2.4cqw] gap-[1.4cqw]">
+          <div className="flex items-end justify-between px-[1cqw]">
+            <div>
+              <div className="text-[1.2cqw] font-semibold uppercase tracking-wider text-ds-accent">3D hodisa joyi</div>
+              <h2 className="text-[2.6cqw] font-bold leading-tight text-ds-fg">Dalil topiladi, belgilanadi, zanjiri saqlanadi</h2>
+            </div>
+            <span className="text-[1.1cqw] text-ds-muted">Jonli sahna · sichqoncha bilan aylantiring</span>
+          </div>
+          <div className="flex-1 min-h-0">
+            {active ? (
+              <React.Suspense fallback={<div className="h-full grid place-items-center text-ds-muted text-[1.4cqw]">3D sahna yuklanmoqda…</div>}>
+                <ThreeDSceneViewer
+                  fill
+                  pinnedClues={demoPins}
+                  onTogglePinClue={(id) => setDemoPins((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))}
+                  investigatorName={state.studentName}
+                />
+              </React.Suspense>
+            ) : (
+              <div className="h-full rounded-[1cqw] bg-[#0B1220]" />
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'ai',
+      title: 'AI modullari',
+      note: 'AI uchta vazifada yordam beradi. Har birida AI javobi, huquqiy manba, tavsiya va baho alohida ko‘rsatiladi. AI xulosasi rasmiy qaror emas — buni tinglovchi doim ko‘rib turadi.',
+      render: (active) => (
+        <div className="h-full flex flex-col p-[5cqw] gap-[2.6cqw]">
+          <div>
+            <div className="text-[1.3cqw] font-semibold uppercase tracking-wider text-ds-accent">AI modullari</div>
+            <h2 className="text-[3.4cqw] font-bold leading-tight text-ds-fg">Har modul o‘z vazifasiga mos</h2>
+          </div>
+          <div className="flex-1 grid grid-cols-3 gap-[2cqw]">
+            {[
+              { Icon: MessageSquare, t: 'AI-so‘roq', d: 'Gumonlanuvchi rolini o‘ynaydi. Har savol JPK bo‘yicha baholanadi: to‘g‘ri, ehtiyot bo‘ling yoki huquq buzilishi.' },
+              { Icon: FileText, t: 'AI nazoratchi prokuror', d: 'Yozilgan hujjatni o‘qib, dastlabki baho va tuzatish bo‘yicha tavsiya beradi.' },
+              { Icon: Gavel, t: 'AI sud', d: 'Himoyachi e’tirozini keltiradi, tinglovchi raddiya yozadi, AI simulyatsiya bahosini beradi.' },
+            ].map((m, i) => (
+              <motion.div
+                key={m.t}
+                initial={active ? { opacity: 0, y: 16 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: active ? 0.1 + i * 0.1 : 0, duration: 0.35 }}
+                className="rounded-[1cqw] border border-ds-border bg-ds-surface p-[2cqw] flex flex-col gap-[1cqw]"
+              >
+                <m.Icon className="w-[3cqw] h-[3cqw] text-ds-accent" />
+                <div className="text-[2cqw] font-bold text-ds-fg">{m.t}</div>
+                <p className="text-[1.4cqw] leading-snug text-ds-muted">{m.d}</p>
+              </motion.div>
+            ))}
+          </div>
+          <div className="grid grid-cols-4 gap-[1.2cqw]">
+            {[
+              { Icon: Sparkles, t: 'AI javobi', c: 'text-ds-accent border-ds-border' },
+              { Icon: BookMarked, t: 'Huquqiy manba', c: 'text-ds-gold-text border-ds-gold/50' },
+              { Icon: Lightbulb, t: 'Tavsiya', c: 'text-ds-accent border-ds-accent/40' },
+              { Icon: Gauge, t: 'Baholash', c: 'text-ds-fg border-ds-border-strong' },
+            ].map((k) => (
+              <div key={k.t} className={`flex items-center gap-[0.8cqw] rounded-[0.8cqw] border px-[1.2cqw] py-[0.9cqw] text-[1.35cqw] font-semibold ${k.c}`}>
+                <k.Icon className="w-[1.6cqw] h-[1.6cqw]" /> {k.t}
+              </div>
+            ))}
+          </div>
+          <p className="text-[1.2cqw] text-ds-muted flex items-center gap-[0.6cqw]">
+            <ShieldCheck className="w-[1.4cqw] h-[1.4cqw]" /> AI tahlili o‘quv maqsadida, rasmiy huquqiy qaror emas.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'results',
+      title: 'O‘qituvchi uchun natija',
+      note: 'O‘qituvchi har bir tinglovchining qaysi bosqichda va qaysi rekvizitda xato qilganini ko‘radi. Bu yerdagi natijalar shu qurilmada hozir yozilgan hujjatlardan olinadi.',
+      render: () => {
+        const t = report.totals;
+        return (
+          <div className="h-full flex flex-col p-[5cqw] gap-[2.4cqw]">
+            <div>
+              <div className="text-[1.3cqw] font-semibold uppercase tracking-wider text-ds-accent">O‘qituvchi uchun</div>
+              <h2 className="text-[3.4cqw] font-bold leading-tight text-ds-fg">Kim, qayerda, qanday xato qilgani ko‘rinadi</h2>
+              <p className="mt-[0.6cqw] text-[1.3cqw] text-ds-muted">Manba: shu qurilmada yozilgan hujjatlar ({state.studentName.replace(/\s*\(Siz\)\s*/, '')}).</p>
+            </div>
+            {report.isEmpty ? (
+              <div className="flex-1 grid place-items-center rounded-[1cqw] border border-dashed border-ds-border-strong text-center p-[3cqw]">
+                <div>
+                  <NotebookText className="mx-auto w-[3.4cqw] h-[3.4cqw] text-ds-muted" />
+                  <div className="mt-[1cqw] text-[2cqw] font-semibold text-ds-fg">Hali hujjat yozilmagan</div>
+                  <p className="mt-[0.6cqw] text-[1.4cqw] text-ds-muted">Namoyishda tinglovchi sifatida hujjat yozing — natija shu slaydda paydo bo‘ladi.</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-4 gap-[1.6cqw]">
+                  {[
+                    { l: 'Yozilgan', v: String(t.written) },
+                    { l: 'Topshirilgan', v: String(t.submitted) },
+                    { l: 'Qabul qilingan', v: t.submitted ? `${t.accepted}/${t.submitted}` : '—' },
+                    { l: 'O‘rtacha ball', v: t.submitted ? String(t.avgScore) : '—' },
+                  ].map((k) => (
+                    <div key={k.l} className="rounded-[1cqw] border border-ds-border bg-ds-surface p-[1.6cqw]">
+                      <div className="text-[1.3cqw] text-ds-muted">{k.l}</div>
+                      <div className="ds-mono text-[3.6cqw] font-bold text-ds-fg leading-none mt-[0.6cqw]">{k.v}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex-1 grid grid-cols-2 gap-[2cqw]">
+                  {caseResults.map(({ dc, steps }) => (
+                    <div key={dc.id} className="rounded-[1cqw] border border-ds-border bg-ds-surface p-[1.6cqw] flex flex-col">
+                      <div className="text-[1.5cqw] font-semibold text-ds-fg">{dc.title}</div>
+                      <div className="flex-1 mt-[1cqw] grid grid-cols-6 gap-[0.8cqw] items-end">
+                        {steps.map((s) => (
+                          <div key={s.step} className="h-full flex flex-col justify-end items-center gap-[0.4cqw]">
+                            <span className="ds-mono text-[1.15cqw] text-ds-fg">{s.score ?? '—'}</span>
+                            <div className={`w-full rounded-t-[0.4cqw] flex-1 flex items-end overflow-hidden ${s.score === null ? 'border border-dashed border-ds-border' : ''}`}>
+                              {s.score !== null && (
+                                <div className="w-full rounded-t-[0.4cqw]" style={{ height: `${s.score}%`, background: s.status === 'qabul' ? 'var(--ds-chart-1)' : 'var(--ds-chart-2)' }} />
+                              )}
+                            </div>
+                            <span className="text-[1.05cqw] text-ds-muted">{s.step}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[1.15cqw] text-ds-muted">Ustun — topshirilgan hujjat bali (teal: qabul, oltin: qaytarilgan). «—» — topshirilmagan.</p>
+              </>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'live',
+      title: 'Jonli namoyish',
+      note: 'Endi platformaning o‘zini ko‘rsataman. Har bir tugma kerakli bo‘limni ochadi.',
+      render: () => (
+        <div className="h-full flex flex-col justify-center p-[6cqw] gap-[3cqw]">
+          <div>
+            <div className="text-[1.3cqw] font-semibold uppercase tracking-wider text-ds-accent">Jonli namoyish</div>
+            <h2 className="text-[4.4cqw] font-bold leading-tight text-ds-fg">Platformani ko‘rsatamiz</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-[1.6cqw] max-w-[70cqw]">
+            {[
+              { t: 'Virtual tergovni boshlash', Icon: Play, on: () => onStartInvestigation(1), primary: true },
+              { t: '3D hodisa joyi', Icon: Box, on: () => onNavigate('crime_scene_3d') },
+              { t: 'Virtual amaliyot', Icon: FileText, on: () => onNavigate('practice') },
+              { t: 'O‘qituvchi paneli', Icon: Gauge, on: () => onNavigate('analytics') },
+            ].map((b) => (
+              <button
+                key={b.t}
+                type="button"
+                onClick={() => {
+                  if (document.fullscreenElement) void document.exitFullscreen?.();
+                  b.on();
+                }}
+                className={`flex items-center justify-between gap-[1cqw] rounded-[1cqw] px-[2cqw] py-[1.6cqw] text-[1.8cqw] font-semibold cursor-pointer transition-colors ${
+                  b.primary ? 'bg-ds-primary text-ds-on-primary hover:bg-ds-primary-hover' : 'border border-ds-border-strong bg-ds-surface text-ds-fg hover:bg-ds-surface-2'
+                }`}
+              >
+                <span className="inline-flex items-center gap-[1cqw]">
+                  <b.Icon className="w-[2cqw] h-[2cqw]" /> {b.t}
+                </span>
+                <ArrowRight className="w-[1.8cqw] h-[1.8cqw]" />
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => setStandOpen(true)} className="self-start inline-flex items-center gap-[0.8cqw] text-[1.4cqw] text-ds-accent font-semibold cursor-pointer hover:underline">
+            <Volume2 className="w-[1.6cqw] h-[1.6cqw]" /> Ovozli taqdimot stendini ochish
+          </button>
+        </div>
+      ),
+    },
+  ];
+  const N = slides.length;
 
-  const epoligonFsRef = useRef<HTMLDivElement>(null);
-  const tabletFsRef = useRef<HTMLDivElement>(null);
-  const topStandSectionRef = useRef<HTMLElement>(null);
-  const tabletSectionRef = useRef<HTMLElement>(null);
+  const go = useCallback(
+    (n: number) => {
+      const next = Math.max(0, Math.min(N - 1, n));
+      setDir(next >= idx ? 1 : -1);
+      setIdx(next);
+    },
+    [idx, N],
+  );
+
+  // ---- klaviatura: ← → / PageUp PageDown / Space, Home End, F — to'liq ekran, N — eslatma
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tg = e.target as HTMLElement | null;
+      if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return;
+      if (standOpen) {
+        if (e.key === 'Escape') setStandOpen(false);
+        return;
+      }
+      const on3d = slides[idx].id === '3d';
+      if (e.key === 'PageDown' || (!on3d && (e.key === 'ArrowRight' || e.key === ' '))) {
+        e.preventDefault();
+        go(idx + 1);
+      } else if (e.key === 'PageUp' || (!on3d && e.key === 'ArrowLeft')) {
+        e.preventDefault();
+        go(idx - 1);
+      } else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(N - 1);
+      else if (!on3d && (e.key === 'f' || e.key === 'F')) toggleFs();
+      else if (!on3d && (e.key === 'n' || e.key === 'N')) setNotesOpen((v) => !v);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }); // har renderda yangilanadi: idx va slaydlar dolzarb
 
   useEffect(() => {
-    const onFsChange = () => {
-      if (!document.fullscreenElement) {
-        setEpoligonFullscreen(false);
-        setTabletFullscreen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setEpoligonFullscreen(false);
-        setTabletFullscreen(false);
-      }
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    const onFs = () => setIsFs(document.fullscreenElement === deckRef.current);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
 
-  const openEpoligonFullscreen = () => {
-    setEpoligonFullscreen(true);
-    window.setTimeout(() => {
-      (epoligonFsRef.current || document.documentElement).requestFullscreen?.().catch(() => {});
-    }, 60);
+  const toggleFs = () => {
+    if (document.fullscreenElement) void document.exitFullscreen?.();
+    else void deckRef.current?.requestFullscreen?.().catch(() => undefined);
   };
 
-  const closeEpoligonFullscreen = () => {
-    setEpoligonFullscreen(false);
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
+  // To'liq ekranda boshqaruv 2,5 soniya harakatsizlikdan keyin xiralashadi
+  const wake = () => {
+    setIdle(false);
+    if (idleTimer.current) window.clearTimeout(idleTimer.current);
+    idleTimer.current = window.setTimeout(() => setIdle(true), 2500);
+  };
+  useEffect(() => () => {
+    if (idleTimer.current) window.clearTimeout(idleTimer.current);
+  }, []);
+
+  const copyNotes = () => {
+    const txt = slides.map((s, i) => `${i + 1}. ${s.title}\n${s.note}`).join('\n\n');
+    navigator.clipboard?.writeText(txt).catch(() => undefined);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
   };
 
-  const toggleTabletFullscreen = () => {
-    setTabletFullscreen((prev) => {
-      const next = !prev;
-      if (next) {
-        window.setTimeout(() => {
-          (tabletFsRef.current || document.documentElement).requestFullscreen?.().catch(() => {});
-        }, 50);
-      } else if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-      return next;
-    });
-  };
-
-  const handleCopyScript = () => {
-    navigator.clipboard?.writeText(SPEAKER_SCRIPT).catch(() => {});
-    setCopiedScript(true);
-    window.setTimeout(() => setCopiedScript(false), 2000);
-  };
-
-  const scrollToTablet = () => {
-    tabletSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const scrollToTopStand = () => {
-    topStandSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const ctl = 'inline-flex items-center justify-center w-9 h-9 rounded-ds-sm text-ds-fg hover:bg-ds-surface-2 cursor-pointer disabled:opacity-35 disabled:cursor-default';
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="space-y-6">
-        {/* ================================================================= */}
-        {/* 1-QISM (ENG TEPADA): E-POLIGON OVOZLI INTERAKTIV TAQDIMOT STENDI  */}
-        {/* ================================================================= */}
-        <section
-          ref={topStandSectionRef}
-          className="w-full rounded-2xl overflow-hidden border border-ds-border-strong bg-ds-surface-2 shadow-md"
-        >
-          <div className="px-5 py-3.5 bg-ds-surface-2 border-b border-ds-border-strong flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <EPoligonLogo size="sm" />
-              <div className="min-w-0">
-                <div className="text-[11px] font-mono font-semibold text-ds-accent uppercase tracking-wider">
-                  1-qism · Kirish va Ovozli Taqdimot
-                </div>
-                <h1 className="text-base sm:text-lg font-bold text-ds-fg truncate">
-                  E-Poligon Ovozli Interaktiv Taqdimot Stendi
-                </h1>
-              </div>
+      <div className="space-y-4">
+        {!isFs && (
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="text-ds-caption font-semibold uppercase tracking-wider text-ds-accent">Taqdimot rejimi</div>
+              <h1 className="text-ds-h1 font-bold text-ds-fg leading-tight">Katta ekran uchun taqdimot</h1>
+              <p className="text-[14px] text-ds-muted mt-1">
+                To‘liq ekran — <kbd className="ds-mono">F</kbd>, slaydlar — <kbd className="ds-mono">←</kbd> <kbd className="ds-mono">→</kbd> yoki pult, eslatma — <kbd className="ds-mono">N</kbd>.
+              </p>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={openEpoligonFullscreen}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>To‘liq ekran (HDMI)</span>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setStandOpen(true)} className="ds-btn ds-btn--secondary">
+                <Volume2 className="w-4 h-4" /> Ovozli stend
               </button>
-
-              <a
-                href={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 text-ds-fg text-xs font-semibold transition-colors whitespace-nowrap"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Alohida oynada</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={scrollToTablet}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-ds-accent/40 bg-ds-surface-2 hover:bg-ds-surface-2 text-ds-accent text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <span>2-qism: Tizim Plansheti</span>
-                <ArrowDown className="w-3.5 h-3.5" />
+              <button type="button" onClick={toggleFs} className="ds-btn ds-btn--primary">
+                <Maximize2 className="w-4 h-4" /> Taqdimotni boshlash
               </button>
             </div>
           </div>
+        )}
 
-          <div data-theme="dark" className="w-full h-[78vh] min-h-[600px] bg-[#090E18]">
-            <iframe
-              src={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
-              title="E-Poligon ovozli interaktiv taqdimot stendi"
-              className="w-full h-full border-0"
-              allow="autoplay; fullscreen"
-              allowFullScreen
-            />
-          </div>
-        </section>
-
-        {/* ================================================================= */}
-        {/* 2-QISM (PASTDA): 1 TA EKRANLIK TIZIM IMKONIYATLARI PLANSHETI      */}
-        {/* ================================================================= */}
-        <section
-          ref={(el) => {
-            tabletSectionRef.current = el;
-            tabletFsRef.current = el as HTMLDivElement | null;
-          }}
-          className={
-            tabletFullscreen
-              ? 'fixed inset-0 z-[9990] w-screen h-screen bg-ds-surface-2 text-ds-fg flex flex-col justify-between overflow-y-auto lg:overflow-hidden p-5 sm:p-7 gap-4'
-              : 'w-full rounded-2xl border border-ds-border-strong bg-ds-surface-2 text-ds-fg shadow-lg flex flex-col justify-between p-5 sm:p-7 gap-5'
-          }
+        {/* ---- sahna */}
+        <div
+          ref={deckRef}
+          onMouseMove={isFs ? wake : undefined}
+          className={`relative ${isFs ? 'w-screen h-screen bg-ds-bg flex items-center justify-center' : ''}`}
+          aria-roledescription="taqdimot"
+          aria-label="E-Tergov Lab taqdimoti"
         >
-          {/* ROW 1: EXECUTIVE HEADER + 4 BIG-SCREEN KEY METRICS */}
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-ds-border-strong shrink-0">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <EPoligonLogo size="md" className="shrink-0" />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-semibold text-ds-accent uppercase tracking-wider">
-                  <span>2-qism · 1-Ekranli Tizim Plansheti</span>
-                  <span className="text-ds-muted">·</span>
-                  <span>Huquqni muhofaza qilish akademiyasi</span>
-                </div>
-                <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-ds-fg leading-tight mt-0.5">
-                  E-Poligon — 102 dan Sudgacha yagona virtual tergov tizimi
-                </h2>
-              </div>
+          <div
+            className="@container relative aspect-video w-full overflow-hidden bg-ds-bg text-ds-fg rounded-ds-lg border border-ds-border shadow-ds-card"
+            style={isFs ? { width: 'min(100vw, calc(100vh * 16 / 9))', borderRadius: 0, border: 0 } : undefined}
+          >
+            <AnimatePresence mode="wait" custom={dir} initial={false}>
+              <motion.section
+                key={slides[idx].id}
+                custom={dir}
+                initial={{ opacity: 0, x: dir * 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: dir * -20 }}
+                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0"
+                aria-label={`${idx + 1}-slayd: ${slides[idx].title}`}
+              >
+                {slides[idx].render(true)}
+              </motion.section>
+            </AnimatePresence>
+
+            {/* progress */}
+            <div className="absolute left-0 right-0 bottom-0 h-[0.3cqw] bg-ds-border/60" aria-hidden>
+              <motion.div className="h-full bg-ds-accent" animate={{ width: `${((idx + 1) / N) * 100}%` }} transition={{ duration: 0.35 }} />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={scrollToTopStand}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 text-ds-fg/85 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <ArrowUp className="w-3.5 h-3.5" />
-                <span>Ovozli stend</span>
+            {/* minimal boshqaruv */}
+            <div
+              className={`absolute right-[1.2cqw] bottom-[1.2cqw] z-20 flex items-center gap-1 rounded-ds-md border border-ds-border bg-ds-surface/92 px-1 py-1 shadow-ds-card transition-opacity duration-300 ${
+                isFs && idle ? 'opacity-0 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+              }`}
+              role="toolbar"
+              aria-label="Taqdimot boshqaruvi"
+            >
+              <button type="button" className={ctl} onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="Oldingi slayd">
+                <ChevronLeft className="w-5 h-5" />
               </button>
+              <span className="ds-mono text-[13px] text-ds-muted px-1 min-w-[44px] text-center" aria-live="polite">
+                {idx + 1} / {N}
+              </span>
+              <button type="button" className={ctl} onClick={() => go(idx + 1)} disabled={idx === N - 1} aria-label="Keyingi slayd">
+                <ChevronRight className="w-5 h-5" />
+              </button>
+              <span className="w-px h-5 bg-ds-border mx-0.5" />
+              <button type="button" className={`${ctl} ${notesOpen ? 'bg-ds-surface-2' : ''}`} onClick={() => setNotesOpen((v) => !v)} aria-pressed={notesOpen} aria-label="Ma’ruzachi eslatmasi (N)" title="Ma’ruzachi eslatmasi (N)">
+                <NotebookText className="w-4 h-4" />
+              </button>
+              <button type="button" className={ctl} onClick={toggleFs} aria-label={isFs ? 'To‘liq ekrandan chiqish' : 'To‘liq ekran (F)'} title={isFs ? 'To‘liq ekrandan chiqish' : 'To‘liq ekran (F)'}>
+                {isFs ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+            </div>
+
+            {/* ma'ruzachi eslatmasi */}
+            <AnimatePresence>
+              {notesOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute left-[1.2cqw] bottom-[1.2cqw] z-20 w-[min(560px,60%)] rounded-ds-md border border-ds-border bg-ds-surface/96 p-4 shadow-ds-raised"
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[12px] font-semibold uppercase tracking-wider text-ds-muted">Eslatma · {slides[idx].title}</span>
+                    <button type="button" onClick={copyNotes} className="inline-flex items-center gap-1 text-[12px] text-ds-accent cursor-pointer">
+                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copied ? 'Nusxalandi' : 'Barchasini nusxalash'}
+                    </button>
+                  </div>
+                  <p className="text-[14px] leading-relaxed text-ds-fg">{slides[idx].note}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* slaydlar ro'yxati (faqat oddiy rejimda) */}
+        {!isFs && (
+          <nav aria-label="Slaydlar" className="flex gap-2 overflow-x-auto pb-1">
+            {slides.map((s, i) => (
               <button
+                key={s.id}
                 type="button"
-                onClick={() => setShowSpeakerNote((v) => !v)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  showSpeakerNote
-                    ? 'bg-ds-primary border-ds-primary text-white'
-                    : 'border-ds-border-strong bg-ds-surface text-ds-fg/85 hover:bg-ds-surface-2'
+                onClick={() => go(i)}
+                aria-current={i === idx ? 'true' : undefined}
+                className={`shrink-0 rounded-ds-sm border px-3 py-2 text-left cursor-pointer transition-colors ${
+                  i === idx ? 'border-ds-accent bg-ds-accent/8' : 'border-ds-border bg-ds-surface hover:bg-ds-surface-2'
                 }`}
               >
-                Nutq
+                <div className="ds-mono text-[11.5px] text-ds-muted">{String(i + 1).padStart(2, '0')}</div>
+                <div className="text-[13px] font-semibold text-ds-fg whitespace-nowrap">{s.title}</div>
               </button>
-              <button
-                type="button"
-                onClick={toggleTabletFullscreen}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                {tabletFullscreen ? (
-                  <Minimize2 className="w-3.5 h-3.5" />
-                ) : (
-                  <Maximize2 className="w-3.5 h-3.5" />
-                )}
-                <span>{tabletFullscreen ? 'Chiqish' : 'Planshetni to‘liq ekran'}</span>
-              </button>
-            </div>
-          </div>
+            ))}
+          </nav>
+        )}
 
-          {/* Optional Compact Speaker Note Strip */}
-          <AnimatePresence>
-            {showSpeakerNote && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="overflow-hidden shrink-0"
-              >
-                <div className="p-3.5 rounded-xl bg-ds-surface-2 border border-ds-border-strong flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ds-fg">
-                  <p className="leading-relaxed">
-                    <strong>Asosiy xulosa:</strong> Bo‘lajak tergovchi va prokuror yordamchilari protsessual xatoni real inson taqdirida emas, virtual poligonda o‘rganadi — 102 xabaridan Virtual Sudgacha barcha bosqichlar 1 klikda jonli namoyish etiladi.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleCopyScript}
-                    className="inline-flex items-center gap-1.5 font-semibold text-ds-accent hover:underline shrink-0 cursor-pointer"
-                  >
-                    {copiedScript ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedScript ? 'Nusxalandi' : 'Nutqni nusxalash'}</span>
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* ROW 2: 4-COLUMN HIGH-CLARITY METRIC STRIP */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border border-ds-border-strong rounded-xl bg-ds-surface divide-y lg:divide-y-0 lg:divide-x divide-ds-border-strong shrink-0">
-            <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-              <div>
-                <div className="text-[11px] font-semibold text-ds-muted">Kiberjinoyat o‘sishi</div>
-                <div className="text-[11px] text-ds-muted font-mono">2021 → 2025</div>
-              </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-fg tabular-nums">
-                11×
-              </div>
-            </div>
-
-            <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-              <div>
-                <div className="text-[11px] font-semibold text-ds-muted">Fuqarolarga zarar</div>
-                <div className="text-[11px] text-ds-muted font-mono">So‘mda (jami)</div>
-              </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-danger tabular-nums">
-                3,73 trln
-              </div>
-            </div>
-
-            <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-              <div>
-                <div className="text-[11px] font-semibold text-ds-muted">Fosh etish (Toshkent)</div>
-                <div className="text-[11px] text-ds-muted font-mono">2025 · IIV</div>
-              </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-warning tabular-nums">
-                &lt;8%
-              </div>
-            </div>
-
-            <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-              <div>
-                <div className="text-[11px] font-semibold text-ds-muted">Tergov bosqichlari</div>
-                <div className="text-[11px] text-ds-accent font-mono font-semibold">102 → Sud</div>
-              </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-semibold text-ds-accent tabular-nums">
-                6
-              </div>
-            </div>
-          </div>
-
-          {/* ROW 3: MAIN 12-COLUMN SINGLE-SCREEN EXECUTIVE BOARD */}
-          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            {/* LEFT 7 COLS: 6-STAGE VIRTUAL INVESTIGATION MATRIX (2x3) */}
-            <div className="lg:col-span-7 flex flex-col justify-between gap-3">
-              <div className="flex items-center justify-between">
-                <div className="text-xs font-mono font-bold uppercase tracking-wider text-ds-accent">
-                  6 Bosqichli Virtual Tergov Zanjiri (1 klikda jonli ochish)
-                </div>
-                <span className="text-[11px] font-mono text-ds-muted">102 → Sud</span>
-              </div>
-
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                {WORKFLOW_STEPS.map((item) => (
-                  <button
-                    key={item.step}
-                    type="button"
-                    onClick={() => onStartInvestigation(item.step)}
-                    className="group text-left p-3.5 rounded-xl bg-ds-surface hover:bg-ds-surface-2 border border-ds-border-strong hover:border-ds-primary transition-all flex flex-col justify-between gap-2 cursor-pointer"
-                  >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-ds-primary text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                          {item.num}
-                        </span>
-                        <span className="font-mono text-[10px] font-semibold text-ds-accent">
-                          {item.jpk}
-                        </span>
-                      </div>
-                      <div className="text-sm font-bold text-ds-fg group-hover:text-ds-accent">
-                        {item.title}
-                      </div>
-                      <p className="text-xs text-ds-muted leading-snug">{item.desc}</p>
-                    </div>
-                    <div className="pt-1.5 border-t border-ds-border flex items-center justify-between text-[11px] font-semibold text-ds-accent">
-                      <span>Jonli ochish</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* RIGHT 5 COLS: 3 VISUAL LIVE LAUNCHERS + COMPARISON LEDGER */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-3">
-              {/* 3 Visual Quick-Launch Plates */}
-              <div className="space-y-2">
-                <div className="text-xs font-mono font-bold uppercase tracking-wider text-ds-accent">
-                  Asosiy Vizual Modullar
-                </div>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {[
-                    {
-                      key: 'crime',
-                      title: '3D Hodisa joyi',
-                      sub: 'WASD · UV skaner',
-                      img: VISUAL_ASSETS.crimeSceneLab,
-                      onClick: () => onNavigate('crime_scene_3d'),
-                    },
-                    {
-                      key: 'poly',
-                      title: 'AI-So‘roq',
-                      sub: 'Poligraf · Svetofor',
-                      img: VISUAL_ASSETS.aiPolygraph,
-                      onClick: () => onStartInvestigation(4),
-                    },
-                    {
-                      key: 'court',
-                      title: 'Virtual Sud',
-                      sub: 'Hukm · A4 PDF',
-                      img: VISUAL_ASSETS.courtroomGavel,
-                      onClick: () => onStartInvestigation(6),
-                    },
-                  ].map((plate) => (
-                    <button data-theme="dark"
-                      key={plate.key}
-                      type="button"
-                      onClick={plate.onClick}
-                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-ds-border-strong bg-[#151F30] text-left cursor-pointer"
-                    >
-                      {!imgErrors[plate.key] && (
-                        <img
-                          src={plate.img}
-                          alt={plate.title}
-                          referrerPolicy="no-referrer"
-                          onError={() => setImgErrors((p) => ({ ...p, [plate.key]: true }))}
-                          className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300"
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#090E18]/95 via-[#090E18]/40 to-transparent" />
-                      <div className="relative z-10 h-full p-2.5 flex flex-col justify-end">
-                        <div className="text-xs font-bold text-white leading-tight">
-                          {plate.title}
-                        </div>
-                        <div className="text-[10px] font-mono text-emerald-300 truncate">
-                          {plate.sub}
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Compact Comparison Table + Mission Statement */}
-              <div className="flex-1 rounded-xl border border-ds-border-strong bg-ds-surface p-3.5 flex flex-col justify-between gap-2.5">
-                <div className="space-y-2">
-                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-ds-fg/85">
-                    An’anaviy o‘qitish vs E-Poligon
-                  </div>
-                  <div className="divide-y divide-ds-border text-xs">
-                    {COMPARE_ROWS.map((row) => (
-                      <div
-                        key={row.label}
-                        className="py-1.5 grid grid-cols-12 gap-2 items-baseline"
-                      >
-                        <span className="col-span-4 font-semibold text-ds-fg">
-                          {row.label}
-                        </span>
-                        <span className="col-span-4 text-ds-muted">{row.oldVal}</span>
-                        <span className="col-span-4 font-semibold text-ds-accent text-right">
-                          {row.newVal}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-ds-border-strong font-editorial italic text-xs sm:text-sm text-ds-fg">
-                  «Tergovchi va prokuror yordamchisi xatoni real fuqaroda emas, virtual poligonda o‘rganadi.»
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ROW 4: CLEAN EXECUTIVE ACTION FOOTER */}
-          <div className="pt-3 border-t border-ds-border-strong flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ds-fg/85">
-              <span className="font-semibold text-ds-accent">100% O‘zR JK / JPK · PF-257</span>
-              <span className="text-ds-muted">·</span>
-              <span>Oflayn (PWA) barqaror</span>
-              <span className="text-ds-muted">·</span>
-              <span className="inline-flex items-center gap-1 text-ds-accent font-semibold">
-                <Volume2 className="w-3.5 h-3.5" />
-                <span>Ovozli stend tayyor</span>
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => onNavigate('crime_scene_3d')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-ds-border-strong bg-ds-surface hover:bg-ds-surface-2 text-ds-accent text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <span>3D Xonani ochish</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onStartInvestigation(1)}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Virtual tergovni boshlash</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Fullscreen Overlay for Top E-Poligon Ovozli Stand */}
+        {/* ovozli stend (mavjud interaktiv taqdimot) */}
         <AnimatePresence>
-          {epoligonFullscreen && (
+          {standOpen && (
             <motion.div
-              ref={epoligonFsRef}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[9999] w-screen h-screen bg-[#090E18] flex flex-col"
+              className="fixed inset-0 z-[9999] flex flex-col bg-[#090E18]"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ovozli taqdimot stendi"
             >
-              <div data-theme="dark" className="h-[52px] px-5 bg-[#090E18] border-b border-[#1E2C40] flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3 text-white text-xs sm:text-sm font-semibold">
-                  <EPoligonLogo size="xs" />
-                  <span>1-qism · E-Poligon Ovozli Stend (Katta ekran)</span>
-                </div>
+              <div data-theme="dark" className="h-[52px] px-5 border-b border-white/10 flex items-center justify-between gap-3 shrink-0 bg-[#0B1220] text-white">
+                <span className="text-[14px] font-semibold">Ovozli interaktiv taqdimot stendi</span>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      closeEpoligonFullscreen();
-                      window.setTimeout(() => {
-                        scrollToTablet();
-                        toggleTabletFullscreen();
-                      }, 120);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-ds-fg text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <span>2-qism: 1-Ekranli Planshetga o‘tish</span>
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={closeEpoligonFullscreen}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ds-primary hover:bg-ds-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Yopish</span>
+                  <a href={STAND_URL} target="_blank" rel="noopener noreferrer" className="ds-btn ds-btn--sm ds-btn--secondary">
+                    <ExternalLink className="w-4 h-4" /> Alohida oynada
+                  </a>
+                  <button type="button" autoFocus onClick={() => setStandOpen(false)} className="ds-btn ds-btn--sm ds-btn--primary">
+                    <X className="w-4 h-4" /> Yopish
                   </button>
                 </div>
               </div>
-              <iframe
-                src={`${import.meta.env.BASE_URL}assets/aistudio/E-POLIGON__________1a8a09b0.html`}
-                title="E-Poligon ovozli stend to‘liq ekran"
-                className="w-full flex-1 border-0"
-                allow="autoplay; fullscreen"
-                allowFullScreen
-              />
+              <iframe src={STAND_URL} title="Ovozli interaktiv taqdimot stendi" className="w-full flex-1 border-0" allow="autoplay; fullscreen" allowFullScreen />
             </motion.div>
           )}
         </AnimatePresence>

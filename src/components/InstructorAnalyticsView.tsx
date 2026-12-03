@@ -1,21 +1,16 @@
-import React, { useState } from 'react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from 'recharts';
-import { PlusCircle, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
-import {
-  INSTRUCTOR_ERROR_HOTSPOTS,
-  INSTRUCTOR_GROUP_TREND,
-  INITIAL_LEADERBOARD,
-} from '../data/caseData';
+// O'qituvchi paneli. Ikki xil ma'lumot aniq ajratilgan:
+//  • «Tinglovchi natijalari» — HAQIQIY: shu qurilmada yozilgan hujjatlar va simulyatsiya jurnali;
+//  • «Guruh statistikasi» — NAMUNA: reytingdagi namuna ro'yxatidan hisoblanadi (server ulanmagan).
+// Hisoblab bo'lmaydigan qiymat «—» bo'lib ko'rinadi, 0 % deb ko'rsatilmaydi.
+import React, { useMemo, useState } from 'react';
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { AlertTriangle, CheckCircle2, CircleDashed, FileText, PlusCircle, Users, XCircle } from 'lucide-react';
+import { INITIAL_LEADERBOARD } from '../data/caseData';
 import { CustomCase, SimulationState } from '../types/simulation';
+import { usePracticeStore } from './practice/practiceStore';
+import { buildProgressReport } from '../utils/progressReport';
+import { allCaseResults, sampleGroupStats, sampleScoreHistogram, STATUS_TEXT, submissionsOverTime, timelineByStep } from './analytics/analyticsData';
+import { Badge, Dialog, EmptyState, Tabs } from './ui';
 
 interface InstructorAnalyticsViewProps {
   state: SimulationState;
@@ -23,71 +18,91 @@ interface InstructorAnalyticsViewProps {
   onActivateCase: (caseId: string, navigateToInvestigation?: boolean) => void;
 }
 
-const SIX_COMPETENCIES = [
-  { label: 'Raqamli dalillar (JPK 204²)', value: 86, color: 'bg-ds-primary' },
-  { label: 'JPK aniqligi va kvalifikatsiya', value: 89, color: 'bg-ds-success' },
-  { label: 'Kriminalistika va 3D ko‘zdan kechirish', value: 84, color: 'bg-ds-warning' },
-  { label: 'So‘roq taktikasi va alibi fosh etish', value: 81, color: 'bg-ds-primary' },
-  { label: 'Protsessual muddat intizomi (72 soat)', value: 92, color: 'bg-ds-success' },
-  { label: 'Sud nutqi va raddiya mahorati', value: 78, color: 'bg-ds-primary' },
-];
+type Tab = 'real' | 'group' | 'cases';
 
-const TOP_THREE_MISTAKES = [
-  {
-    rank: '01',
-    title: 'JPK 204²-modda: raqamli dalil SHA-256 xesh-qiymatini tekshirmaslik',
-    jpkRef: 'O‘zR JPK 95¹, 204²-moddalar',
-    rate: 42,
-    note: 'Talabalar faylni zaxiralashda nazorat xeshini qayd etmagani uchun sudda dalil maqbulligi shubha ostida qoladi.',
-  },
-  {
-    rank: '02',
-    title: 'Faradey paketi va mobil qurilmani tarmoqdan uzish qoidasini buzish',
-    jpkRef: 'O‘zR JPK 172, 203-moddalar',
-    rate: 28,
-    note: 'Smartfon tarmoqda qoldirilganda masofadan ma’lumot o‘chirilishi xavfi yuzaga keladi.',
-  },
-  {
-    rank: '03',
-    title: 'JPK 329-modda: tergovga qadar tekshiruv muddatini kechiktirish',
-    jpkRef: 'O‘zR JPK 329, 351-moddalar',
-    rate: 15,
-    note: 'Idoralararo so‘rovlar ketma-ketligini noto‘g‘ri rejalashtirish 72 soatlik chegarani buzadi.',
-  },
-];
+const fmtDT = (ts: number) => {
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
 
-export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = ({
-  state,
-  onAddCustomCase,
-  onActivateCase,
-}) => {
+const Kpi: React.FC<{ label: string; value: React.ReactNode; hint?: string }> = ({ label, value, hint }) => (
+  <div className="ds-card p-4">
+    <div className="text-[13px] text-ds-muted">{label}</div>
+    <div className="mt-1 text-[28px] leading-none font-bold text-ds-fg ds-mono">{value}</div>
+    {hint && <div className="mt-1.5 text-[12px] text-ds-muted">{hint}</div>}
+  </div>
+);
+
+const Panel: React.FC<{ title: string; sub?: string; right?: React.ReactNode; children: React.ReactNode; className?: string }> = ({
+  title,
+  sub,
+  right,
+  children,
+  className = '',
+}) => (
+  <section className={`ds-card p-5 ${className}`}>
+    <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+      <div>
+        <h3 className="text-[16px] font-bold text-ds-fg">{title}</h3>
+        {sub && <p className="text-[13px] text-ds-muted mt-0.5">{sub}</p>}
+      </div>
+      {right}
+    </div>
+    {children}
+  </section>
+);
+
+const ChartTip: React.FC<{ active?: boolean; payload?: Array<{ payload: Record<string, unknown> }>; render: (p: Record<string, unknown>) => React.ReactNode }> = ({
+  active,
+  payload,
+  render,
+}) =>
+  active && payload?.length ? (
+    <div className="rounded-ds-sm border border-ds-border bg-ds-surface px-3 py-2 text-[12.5px] text-ds-fg shadow-ds-raised max-w-[260px]">{render(payload[0].payload)}</div>
+  ) : null;
+
+const StatusIcon: React.FC<{ s: string }> = ({ s }) =>
+  s === 'qabul' ? (
+    <CheckCircle2 className="w-4 h-4 text-ds-success" />
+  ) : s === 'qaytarildi' ? (
+    <XCircle className="w-4 h-4 text-ds-danger" />
+  ) : s === 'qoralama' ? (
+    <FileText className="w-4 h-4 text-ds-warning" />
+  ) : (
+    <CircleDashed className="w-4 h-4 text-ds-muted" />
+  );
+
+export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = ({ state, onAddCustomCase, onActivateCase }) => {
+  const { store } = usePracticeStore();
+  const [tab, setTab] = useState<Tab>('real');
   const [modalOpen, setModalOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Kiberfiribgarlik (JK 168-modda)');
-  const [caseNumber, setCaseNumber] = useState(
-    `102-2026/HMQA-${Math.floor(100 + Math.random() * 899)}`
-  );
+  const [caseNumber, setCaseNumber] = useState(`102-2026/HMQA-${Math.floor(100 + Math.random() * 899)}`);
   const [summary102, setSummary102] = useState('');
   const [difficulty, setDifficulty] = useState<"Boshlang'ich" | "O'rta" | 'Murakkab'>("O'rta");
   const [successMessage, setSuccessMessage] = useState(false);
 
-  const avgAccuracy = Math.round(
-    INITIAL_LEADERBOARD.reduce((acc, s) => acc + s.proceduralAccuracy, 0) /
-      INITIAL_LEADERBOARD.length
-  );
-  const avgDeadline = Math.round(
-    INITIAL_LEADERBOARD.reduce((acc, s) => acc + s.deadlineCompliance, 0) /
-      INITIAL_LEADERBOARD.length
-  );
-  const avgCourtRate = Math.round(
-    INITIAL_LEADERBOARD.reduce((acc, s) => acc + s.cleanCourtRate, 0) /
-      INITIAL_LEADERBOARD.length
-  );
+  // ---- haqiqiy ma'lumot
+  const report = useMemo(() => buildProgressReport(), [store]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cases = useMemo(() => allCaseResults(store), [store]);
+  const titleOf = useMemo(() => {
+    const m = new Map(report.docs.map((d) => [d.taskId, d.title]));
+    return (id: string) => m.get(id) || null;
+  }, [report]);
+  const dynamics = useMemo(() => submissionsOverTime(store, titleOf).map((x, i) => ({ ...x, n: i + 1 })), [store, titleOf]);
+  const journal = timelineByStep(state);
+  const journalTotal = state.timeline.length;
+  const t = report.totals;
+
+  // ---- namuna
+  const groups = useMemo(() => sampleGroupStats(), []);
+  const hist = useMemo(() => sampleScoreHistogram(), []);
 
   const handleCreateCase = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !summary102.trim()) return;
-
     const newCase: CustomCase = {
       id: `custom-${Date.now()}`,
       caseNumber,
@@ -97,448 +112,419 @@ export const InstructorAnalyticsView: React.FC<InstructorAnalyticsViewProps> = (
       difficulty,
       createdAt: new Date().toLocaleDateString('uz-UZ'),
     };
-
     onAddCustomCase(newCase);
     setTitle('');
     setSummary102('');
     setCaseNumber(`102-2026/HMQA-${Math.floor(100 + Math.random() * 899)}`);
     setModalOpen(false);
     setSuccessMessage(true);
+    setTab('cases');
     setTimeout(() => setSuccessMessage(false), 4000);
   };
 
+  const inputCls =
+    'w-full rounded-ds-sm border border-ds-border-strong bg-ds-surface px-3 py-2 text-[14px] text-ds-fg focus:outline-none focus:ring-2 focus:ring-ds-accent';
+
   return (
-    <div className="space-y-7">
-      {/* Header & Add Case CTA */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-ds-border-strong">
+    <div className="space-y-6">
+      {/* Sarlavha */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-xs font-mono font-semibold text-ds-accent">
-            Huquqni muhofaza qilish akademiyasi · O‘qituvchi va kafedra paneli
-          </div>
-          <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-ds-fg">
-            O‘qituvchi paneli
-            <span className="ml-2 align-middle inline-flex items-center text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-ds-warning/15 text-ds-warning border border-ds-warning/30">NAMUNA MA’LUMOT</span>
-          </h1>
+          <div className="text-ds-caption font-semibold uppercase tracking-wider text-ds-accent">HMQA · o‘qituvchi va kafedra</div>
+          <h1 className="text-ds-h1 font-bold text-ds-fg leading-tight">O‘qituvchi paneli</h1>
+          <p className="text-[14px] text-ds-muted mt-1 max-w-2xl">
+            Tinglovchining hujjatlari, protsessual xatolari va bosqichlar bo‘yicha natijalari. Har bir raqam qayerdan olingani ko‘rsatilgan.
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-ds-primary hover:bg-ds-primary-hover rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-sm"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>Yangi kazus qo‘shish</span>
+        <button type="button" onClick={() => setModalOpen(true)} className="ds-btn ds-btn--primary">
+          <PlusCircle className="w-4 h-4" /> Yangi kazus qo‘shish
         </button>
       </div>
 
       {successMessage && (
-        <div className="bg-ds-success/10 border border-ds-success/30 text-ds-success p-4 rounded-xl text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-ds-success shrink-0" />
-          <span>
-            Yangi o‘quv kazusi muvaffaqiyatli qo‘shildi va talabalar tizimiga faollashtirildi!
-          </span>
+        <div role="status" className="rounded-ds-md border border-ds-success/35 bg-ds-success/8 px-4 py-3 text-[14px] text-ds-fg flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-ds-success" /> Kazus qo‘shildi. U «Kazuslar» bo‘limida va simulyatorda mavjud.
         </div>
       )}
 
-      {/* 4-Column Department KPI Overview Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="surface-card rounded-xl p-5">
-          <div className="text-xs font-medium text-ds-muted">O‘rtacha JPK aniqligi</div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-ds-fg">
-            {avgAccuracy}%
-          </div>
-          <div className="mt-2 h-1.5 bg-ds-surface-2 rounded-full overflow-hidden">
-            <div className="h-full bg-ds-primary rounded-full" style={{ width: `${avgAccuracy}%` }} />
-          </div>
-        </div>
-        <div className="surface-card rounded-xl p-5">
-          <div className="text-xs font-medium text-ds-muted">Muddat intizomi</div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-ds-success">
-            {avgDeadline}%
-          </div>
-          <div className="mt-2 h-1.5 bg-ds-surface-2 rounded-full overflow-hidden">
-            <div className="h-full bg-ds-success rounded-full" style={{ width: `${avgDeadline}%` }} />
-          </div>
-        </div>
-        <div className="surface-card rounded-xl p-5">
-          <div className="text-xs font-medium text-ds-muted">Sudda qaytmaydi</div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-ds-link">
-            {avgCourtRate}%
-          </div>
-          <div className="mt-2 h-1.5 bg-ds-surface-2 rounded-full overflow-hidden">
-            <div className="h-full bg-ds-warning rounded-full" style={{ width: `${avgCourtRate}%` }} />
-          </div>
-        </div>
-        <div className="surface-card rounded-xl p-5">
-          <div className="text-xs font-medium text-ds-muted">Faol kazuslar banki</div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-ds-fg">
-            {state.customCases.length} ta
-          </div>
-          <div className="mt-1.5 text-xs text-ds-muted font-mono tabular-nums">
-            {INITIAL_LEADERBOARD.length} nafar namuna talaba
-          </div>
-        </div>
-      </section>
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        label="O‘qituvchi paneli bo‘limlari"
+        items={[
+          { id: 'real', label: 'Tinglovchi natijalari' },
+          { id: 'group', label: <>Guruh statistikasi <span className="ml-1 text-[11px] font-semibold text-ds-warning">NAMUNA</span></> },
+          { id: 'cases', label: `Kazuslar (${state.customCases.length})` },
+        ]}
+      />
 
-      {/* Top Executive Analytics: 6 Competencies + Top 3 Group Procedural Mistakes */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* 6 Competencies Card */}
-        <div className="lg:col-span-7 surface-card rounded-2xl p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-ds-border">
-            <div>
-              <div className="flex items-center gap-2 text-base font-bold text-ds-fg">
-                <ShieldCheck className="w-4 h-4 text-ds-link" />
-                <span>6 ta kasbiy kompetensiya ko‘rsatkichlari</span>
-              </div>
-              <p className="text-xs text-ds-muted mt-0.5">
-                HMQA «Kiberxavfsizlikni huquqiy ta’minlash» magistratura guruhi kesimida o‘zlashtirish profili
-              </p>
+      {/* ============================ HAQIQIY NATIJALAR */}
+      {tab === 'real' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ds-muted">
+            <Badge tone="accent">Haqiqiy ma’lumot</Badge>
+            <span>
+              Tinglovchi: <b className="text-ds-fg">{state.studentName.replace(/\s*\(Siz\)\s*/, '')}</b> · {state.studentGroup}
+            </span>
+            <span>· Manba: shu qurilmada yozilgan hujjatlar va simulyatsiya jurnali. Bir necha tinglovchini ko‘rish uchun server ulanishi kerak.</span>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Kpi label="Yozilgan hujjatlar" value={t.written} hint={t.written ? `${t.written - t.submitted} tasi qoralama` : 'Hali hujjat yo‘q'} />
+            <Kpi label="Topshirilgan" value={t.submitted} />
+            <Kpi
+              label="Qabul qilingan"
+              value={t.submitted ? `${t.accepted}/${t.submitted}` : '—'}
+              hint={t.submitted ? `${Math.round((t.accepted / t.submitted) * 100)} % topshirilganlardan` : 'Topshirilgan hujjat yo‘q'}
+            />
+            <Kpi label="O‘rtacha ball" value={t.submitted ? t.avgScore : '—'} hint={t.submitted ? 'topshirilgan hujjatlar bo‘yicha, 100 dan' : 'Hisoblash uchun topshirilgan hujjat kerak'} />
+          </div>
+
+          {/* Bosqichlar kesimi */}
+          <Panel title="Bosqichlar kesimidagi natijalar" sub="Har bir kazusning 6 bosqichi: hujjat holati va topshirilgan bo‘lsa — rekvizitlar bali.">
+            <div className="space-y-5">
+              {cases.map(({ dc, steps }) => (
+                <div key={dc.id}>
+                  <div className="flex items-baseline justify-between gap-2 mb-2">
+                    <div className="text-[14px] font-semibold text-ds-fg">
+                      {dc.title} <span className="font-normal text-ds-muted">· {dc.sub}</span>
+                    </div>
+                    <span className="ds-mono text-[12.5px] text-ds-muted">{steps.filter((s) => s.status === 'qabul').length}/6 qabul</span>
+                  </div>
+                  <ol className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">
+                    {steps.map((s) => (
+                      <li key={s.step} className="rounded-ds-sm border border-ds-border bg-ds-surface-2/60 p-2.5">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="ds-mono text-[11.5px] text-ds-muted">{s.step}-bosqich</span>
+                          <StatusIcon s={s.status} />
+                        </div>
+                        <div className="mt-1 text-[13px] font-semibold text-ds-fg leading-snug min-h-[2.6em]">{s.title}</div>
+                        <div className="mt-2 h-1.5 rounded-full bg-ds-border overflow-hidden" aria-hidden>
+                          {s.score !== null && (
+                            <div
+                              className={`h-full rounded-full ${s.status === 'qabul' ? 'bg-ds-success' : 'bg-ds-danger'}`}
+                              style={{ width: `${Math.max(3, s.score)}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className="mt-1 flex justify-between text-[12px]">
+                          <span className="text-ds-muted">{STATUS_TEXT[s.status]}</span>
+                          <span className="ds-mono text-ds-fg">{s.score !== null ? `${s.score}` : '—'}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
             </div>
-            <span className="font-mono text-xs font-semibold tabular-nums text-ds-link">
-              O‘rtacha: 85%
+            <p className="mt-3 text-[12px] text-ds-muted">
+              Chiziq faqat topshirilgan hujjatda chiziladi. Qoralama va yozilmagan bosqich «—» bilan ko‘rsatiladi, ular 0 ball emas.
+            </p>
+          </Panel>
+
+          <div className="grid gap-5 xl:grid-cols-2">
+            {/* Protsessual xatolar */}
+            <Panel
+              title="Protsessual xatolar"
+              sub={report.docs.length ? `Yozilgan ${report.docs.length} ta hujjatda yetishmagan rekvizitlar (necha hujjatda uchragani)` : undefined}
+            >
+              {report.topMistakes.length === 0 ? (
+                <EmptyState
+                  title={report.docs.length ? 'Kamchilik topilmadi' : 'Hali hujjat yozilmagan'}
+                  text={report.docs.length ? 'Yozilgan hujjatlarning barcha rekvizitlari joyida.' : 'Tinglovchi hujjat yozgach, eng ko‘p yetishmagan rekvizitlar shu yerda chiqadi.'}
+                />
+              ) : (
+                <ul className="space-y-2.5">
+                  {report.topMistakes.map((m) => (
+                    <li key={m.label}>
+                      <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+                        <span className="text-ds-fg">
+                          {m.label}
+                          {m.critical && <span className="ml-1.5 text-[11.5px] font-semibold text-ds-danger">majburiy</span>}
+                        </span>
+                        <span className="ds-mono text-ds-muted shrink-0">
+                          {m.count}/{report.docs.length}
+                        </span>
+                      </div>
+                      <div className="mt-1 h-2 rounded-full bg-ds-surface-2 overflow-hidden">
+                        <div className="h-full rounded-full bg-ds-chart-1" style={{ width: `${(m.count / report.docs.length) * 100}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+
+            {/* Vaqt bo'yicha dinamika */}
+            <Panel title="Vaqt bo‘yicha dinamika" sub="Har bir hujjatning oxirgi topshirilishi va bali. Chiziq — qabul chegarasi (70).">
+              {dynamics.length < 2 ? (
+                <EmptyState
+                  title="Dinamika uchun ma’lumot yetarli emas"
+                  text={`Kamida 2 ta topshirilgan hujjat kerak. Hozir: ${dynamics.length}.`}
+                />
+              ) : (
+                <div className="h-[260px]" role="img" aria-label={`Topshirilgan ${dynamics.length} ta hujjat bali vaqt bo‘yicha`}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={dynamics} margin={{ top: 8, right: 12, bottom: 4, left: -16 }}>
+                      <CartesianGrid stroke="var(--ds-border)" vertical={false} />
+                      <XAxis dataKey="n" tick={{ fontSize: 12, fill: 'var(--ds-muted)' }} tickLine={false} axisLine={{ stroke: 'var(--ds-border)' }} />
+                      <YAxis domain={[0, 100]} ticks={[0, 25, 50, 70, 100]} tick={{ fontSize: 12, fill: 'var(--ds-muted)' }} tickLine={false} axisLine={false} />
+                      <ReferenceLine y={70} stroke="var(--ds-chart-2)" strokeDasharray="4 4" />
+                      <Tooltip
+                        cursor={{ stroke: 'var(--ds-border-strong)' }}
+                        content={
+                          <ChartTip
+                            render={(p) => (
+                              <>
+                                <div className="font-semibold">{String(p.title)}</div>
+                                <div className="text-ds-muted">{fmtDT(p.at as number)}</div>
+                                <div>
+                                  Ball: <b className="ds-mono">{String(p.score)}</b> · {p.accepted ? 'qabul qilindi' : 'qaytarildi'}
+                                </div>
+                              </>
+                            )}
+                          />
+                        }
+                      />
+                      <Line type="monotone" dataKey="score" stroke="var(--ds-chart-1)" strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: 'var(--ds-surface)', fill: 'var(--ds-chart-1)' }} activeDot={{ r: 6 }} isAnimationActive={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </Panel>
+          </div>
+
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            {/* Individual progress */}
+            <Panel title="Individual progress" sub="Barcha bo‘limlarda yozilgan hujjatlar, oxirgisi birinchi.">
+              {report.docs.length === 0 ? (
+                <EmptyState title="Hujjatlar yo‘q" text="Tinglovchi «Virtual amaliyot» yoki tergov ishida hujjat yozgach, ro‘yxat shu yerda paydo bo‘ladi." />
+              ) : (
+                <div className="overflow-x-auto -mx-1">
+                  <table className="ds-table min-w-[720px]">
+                    <thead>
+                      <tr>
+                        <th>Hujjat</th>
+                        <th>Bo‘lim</th>
+                        <th>Holat</th>
+                        <th className="text-right">Ball</th>
+                        <th className="text-right">Urinish</th>
+                        <th className="text-right">Yangilangan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.docs.map((d) => (
+                        <tr key={d.taskId}>
+                          <td className="min-w-[240px]">
+                            <div className="font-medium text-ds-fg leading-snug">{d.title}</div>
+                            {d.missingCritical.length > 0 && (
+                              <div className="text-[12px] text-ds-danger">Majburiy yetishmaydi: {d.missingCritical.length}</div>
+                            )}
+                          </td>
+                          <td className="text-ds-muted whitespace-nowrap">{d.area}</td>
+                          <td>
+                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                              <StatusIcon s={d.status} />
+                              {d.status === 'qabul' ? 'Qabul' : d.status === 'qaytarildi' ? 'Qaytarildi' : 'Qoralama'}
+                            </span>
+                          </td>
+                          <td className="ds-num text-right">{d.status === 'qoralama' ? '—' : d.score}</td>
+                          <td className="ds-num text-right">{d.attempts || '—'}</td>
+                          <td className="ds-num text-right whitespace-nowrap">{d.updatedAt ? fmtDT(d.updatedAt) : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Panel>
+
+            {/* Simulyatsiya jurnali */}
+            <Panel title="Qarorlar jurnali" sub="Simulyatsiyadagi harakatlar bosqichlar bo‘yicha.">
+              {journalTotal === 0 ? (
+                <EmptyState title="Jurnal bo‘sh" text="Tergov bosqichlarida harakat qilinganda bu yerda yashil, sariq va qizil qarorlar soni chiqadi." />
+              ) : (
+                <table className="ds-table">
+                  <thead>
+                    <tr>
+                      <th>Bosqich</th>
+                      <th className="text-right">To‘g‘ri</th>
+                      <th className="text-right">Ogohlantirish</th>
+                      <th className="text-right">Buzilish</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {journal.map((j) => (
+                      <tr key={j.step}>
+                        <td>{j.step}-bosqich</td>
+                        <td className="ds-num text-right text-ds-success">{j.green || '·'}</td>
+                        <td className="ds-num text-right text-ds-warning">{j.yellow || '·'}</td>
+                        <td className="ds-num text-right text-ds-danger">{j.red || '·'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Panel>
+          </div>
+        </div>
+      )}
+
+      {/* ============================ GURUH STATISTIKASI (NAMUNA) */}
+      {tab === 'group' && (
+        <div className="space-y-5">
+          <div className="rounded-ds-md border border-ds-warning/40 bg-ds-warning/8 px-4 py-3 text-[14px] text-ds-fg flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 mt-0.5 text-ds-warning shrink-0" />
+            <span>
+              <b>NAMUNA MA’LUMOT.</b> Quyidagi ko‘rsatkichlar reytingdagi {INITIAL_LEADERBOARD.length} ta o‘ylab topilgan tinglovchidan hisoblangan. Bu
+              haqiqiy guruh natijasi emas. Haqiqiy guruh statistikasi server ulangandan keyin shu ko‘rinishda chiqadi.
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {SIX_COMPETENCIES.map((comp) => (
-              <div
-                key={comp.label}
-                className="bg-ds-surface-2/80 border border-ds-border/80 rounded-xl p-3.5 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-ds-fg">{comp.label}</span>
-                  <span className="font-mono font-bold tabular-nums text-ds-fg">
-                    {comp.value}%
-                  </span>
-                </div>
-                <div className="h-2 bg-ds-border-strong/80 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${comp.color}`}
-                    style={{ width: `${comp.value}%` }}
-                  />
-                </div>
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <Panel title="Guruhlar bo‘yicha o‘rtacha" sub="Har bir mezon 100 ballik. Umumiy ball — reyting bali." right={<Badge tone="warning">NAMUNA</Badge>}>
+              <div className="overflow-x-auto -mx-1">
+                <table className="ds-table min-w-[560px]">
+                  <thead>
+                    <tr>
+                      <th>Guruh</th>
+                      <th className="text-right">Tinglovchi</th>
+                      <th className="text-right">Qoida</th>
+                      <th className="text-right">Muddat</th>
+                      <th className="text-right">Dalil</th>
+                      <th className="text-right">Sud</th>
+                      <th className="text-right">Umumiy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groups.map((g) => (
+                      <tr key={g.group}>
+                        <td className="font-semibold">{g.group}</td>
+                        <td className="ds-num text-right">{g.n}</td>
+                        <td className="ds-num text-right">{g.accuracy ?? '—'}</td>
+                        <td className="ds-num text-right">{g.deadline ?? '—'}</td>
+                        <td className="ds-num text-right">{g.evidence ?? '—'}</td>
+                        <td className="ds-num text-right">{g.court ?? '—'}</td>
+                        <td className="ds-num text-right font-bold">{g.total ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            ))}
-          </div>
-        </div>
+            </Panel>
 
-        {/* Top 3 Most Common Procedural Mistakes */}
-        <div data-theme="dark" className="lg:col-span-5 bg-[#090E18] text-slate-100 border border-[#1E2C40] rounded-2xl p-6 space-y-4 shadow-sm">
-          <div className="pb-3 border-b border-[#1E2C40]">
-            <div className="flex items-center gap-2 text-base font-bold text-white">
-              <AlertTriangle className="w-4 h-4 text-amber-400" />
-              <span>Guruhda eng ko‘p uchraydigan 3 ta protsessual xato (namuna)</span>
-            </div>
-            <p className="text-xs text-ds-muted mt-0.5">
-              Amaliy mashg‘ulotlar davomida avtomatik qayd etilgan asosiy xavf nuqtalari
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {TOP_THREE_MISTAKES.map((err) => (
-              <div data-theme="dark"
-                key={err.rank}
-                className="bg-[#090E18] border border-[#1E2C40] rounded-xl p-3.5 space-y-2"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-mono text-amber-300">
-                      #{err.rank} · {err.jpkRef}
-                    </div>
-                    <div className="text-xs font-bold text-white mt-0.5 leading-snug">
-                      {err.title}
-                    </div>
-                  </div>
-                  <span className="font-mono text-base font-bold tabular-nums text-red-400 shrink-0">
-                    {err.rate}%
-                  </span>
-                </div>
-                <div data-theme="dark" className="h-1.5 bg-[#151F30] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-ds-danger to-ds-warning rounded-full"
-                    style={{ width: `${err.rate}%` }}
-                  />
-                </div>
-                <p className="text-[11px] text-ds-muted leading-relaxed">{err.note}</p>
+            <Panel title="Umumiy ball taqsimoti" sub="Nechta tinglovchi qaysi ball oralig‘ida." right={<Badge tone="warning">NAMUNA</Badge>}>
+              <div className="h-[240px]" role="img" aria-label="Namuna tinglovchilarning umumiy ball taqsimoti">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={hist} margin={{ top: 8, right: 8, bottom: 4, left: -20 }} barCategoryGap={2}>
+                    <CartesianGrid stroke="var(--ds-border)" vertical={false} />
+                    <XAxis dataKey="range" tick={{ fontSize: 11, fill: 'var(--ds-muted)' }} tickLine={false} axisLine={{ stroke: 'var(--ds-border)' }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--ds-muted)' }} tickLine={false} axisLine={false} />
+                    <Tooltip
+                      cursor={{ fill: 'var(--ds-surface-2)' }}
+                      content={<ChartTip render={(p) => <>{String(p.range)} ball: <b className="ds-mono">{String(p.n)}</b> tinglovchi</>} />}
+                    />
+                    <Bar dataKey="n" fill="var(--ds-chart-1)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <details className="group rounded-2xl border border-ds-border bg-ds-surface-2">
-        <summary className="cursor-pointer select-none px-5 py-4 text-base font-semibold text-ds-fg flex items-center justify-between">
-          <span>Batafsil: grafiklar, har bir talaba natijasi va o‘qituvchi qo‘shgan kazuslar</span>
-          <span className="text-sm font-normal text-ds-accent group-open:hidden">Ochish ▾</span>
-          <span className="text-sm font-normal text-ds-accent hidden group-open:inline">Yopish ▴</span>
-        </summary>
-        <div className="space-y-6 p-4 pt-0">
-      {/* Recharts Analytics Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Chart 1: Error Hotspots */}
-        <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-4">
-          <div className="pb-3 border-b border-ds-border">
-            <h3 className="text-base font-bold text-ds-fg">
-              Bosqichlar bo‘yicha xatolar issiqlik xaritasi (%)
-            </h3>
-            <p className="text-xs text-ds-muted mt-0.5">
-              HMQA talabalarining tergov jarayonida eng ko‘p yo‘l qo‘yayotgan protsessual xatolari
-            </p>
-          </div>
-
-          <div className="h-72 w-full pt-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={INSTRUCTOR_ERROR_HOTSPOTS}
-                layout="vertical"
-                margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
-                <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis dataKey="stage" type="category" width={140} tick={{ fontSize: 11, fill: '#334155' }} />
-                <Tooltip
-                  formatter={(val) => [`${val ?? 0}% xato`, 'Xato ulushi']}
-                  contentStyle={{
-                    fontSize: '12px',
-                    borderRadius: '10px',
-                    borderColor: '#E2E8F0',
-                    boxShadow: '0 8px 20px -8px rgba(15,23,42,0.15)',
-                  }}
-                />
-                <Bar dataKey="errorRate" fill="#DC2626" radius={[0, 6, 6, 0]} barSize={20} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Chart 2: Group Trends */}
-        <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-4">
-          <div className="pb-3 border-b border-ds-border">
-            <h3 className="text-base font-bold text-ds-fg">
-              Guruhlar kesimida o‘rtacha ko‘rsatkichlar
-            </h3>
-            <p className="text-xs text-ds-muted mt-0.5">
-              Akademiya o‘quv guruhlarining protsessual aniqlik va muddat rioyasi dinamikasi
-            </p>
-          </div>
-
-          <div className="h-72 w-full pt-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={INSTRUCTOR_GROUP_TREND}
-                margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                <XAxis dataKey="group" tick={{ fontSize: 11, fill: '#334155' }} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <Tooltip
-                  contentStyle={{
-                    fontSize: '12px',
-                    borderRadius: '10px',
-                    borderColor: '#E2E8F0',
-                    boxShadow: '0 8px 20px -8px rgba(15,23,42,0.15)',
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="aniqlik" name="Aniqlik (%)" fill="#1D4ED8" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="muddat" name="Muddat (%)" fill="#059669" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="sudgaOtish" name="Sud ulushi (%)" fill="#D97706" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      {/* Student Performance Summary Table: Tergovchi raqamli portfoliosi */}
-      <div className="surface-card rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-ds-border/80 bg-ds-surface-2/70 flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-bold text-ds-fg">
-              «Tergovchi raqamli portfoliosi» — Talabalar ko‘rsatkichlari
-            </h3>
-            <p className="text-xs text-ds-muted mt-0.5">
-              Kafedra bo‘yicha 4 ta asosiy ko‘rsatkich kesimida individual o‘zlashtirish jadvali
-            </p>
-          </div>
-          <span className="text-xs font-mono tabular-nums text-ds-muted">
-            {INITIAL_LEADERBOARD.length} nafar namuna profil
-          </span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-ds-surface-2/60 border-b border-ds-border text-ds-muted">
-              <tr>
-                <th className="py-3 px-4 font-semibold">Talaba F.I.Sh.</th>
-                <th className="py-3 px-4 font-semibold">Guruh</th>
-                <th className="py-3 px-4 font-semibold">Daraja</th>
-                <th className="py-3 px-4 font-semibold text-right">Aniqlik</th>
-                <th className="py-3 px-4 font-semibold text-right">Muddat</th>
-                <th className="py-3 px-4 font-semibold text-right">Dalil kuchi</th>
-                <th className="py-3 px-4 font-semibold text-right">Sudga o‘tish</th>
-                <th className="py-3 px-4 font-semibold text-right">Yakunlangan ishlar</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ds-border">
-              {INITIAL_LEADERBOARD.map((st) => (
-                <tr key={st.id} className="hover:bg-ds-surface-2/70 transition-colors">
-                  <td className="py-3.5 px-4 font-semibold text-ds-fg">{st.name}</td>
-                  <td className="py-3.5 px-4 font-mono text-ds-muted">{st.group}</td>
-                  <td className="py-3.5 px-4 text-ds-fg/85">{st.rankTitle}</td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums">{st.proceduralAccuracy}%</td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums">{st.deadlineCompliance}%</td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums">{st.evidenceStrength}%</td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-ds-link">{st.cleanCourtRate}%</td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums text-ds-fg/85">{st.casesCompleted} ta</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Active Custom Cases List */}
-      <div className="surface-card rounded-2xl p-6 space-y-4">
-        <div className="pb-3 border-b border-ds-border flex items-center justify-between">
-          <h3 className="text-base font-bold text-ds-fg">
-            Kafedra tomonidan qo‘shilgan kazuslar bazasi ({state.customCases.length} ta)
-          </h3>
-        </div>
-        <div className="divide-y divide-ds-border">
-          {state.customCases.map((c: CustomCase) => {
-            const isActive = state.activeCaseId === c.id;
-            return (
-              <div key={c.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-ds-muted">
-                    <span>{c.caseNumber}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-ds-link">{c.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{c.difficulty}</span>
-                  </div>
-                  <div className="text-sm font-bold text-ds-fg">{c.title}</div>
-                  <p className="text-xs text-ds-muted line-clamp-1">{c.summary102}</p>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-xs font-mono text-ds-muted tabular-nums">
-                    {c.createdAt}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onActivateCase(c.id, true)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                      isActive
-                        ? 'bg-ds-success/10 text-ds-success border border-ds-success/30 hover:bg-ds-success/10'
-                        : 'bg-ds-primary text-white hover:bg-ds-primary'
-                    }`}
-                  >
-                    {isActive ? 'Faol kazus (Ochish)' : 'Simulyatorda ochish'}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-        </div>
-      </details>
-
-      {/* Add Custom Case Modal */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#090E18]/65 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-ds-surface border border-ds-border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-ds-border">
-              <h3 className="text-lg font-bold text-ds-fg">
-                Yangi o‘quv kazusini yaratish
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="text-xs text-ds-muted hover:text-ds-fg cursor-pointer"
-              >
-                Yopish
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateCase} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-ds-fg/85 mb-1">
-                  Kazus nomi / Sarlavhasi
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Masalan: Kriptovalyuta birjasida firibgarlik..."
-                  className="w-full rounded-lg border border-ds-border-strong px-3.5 py-2 text-sm text-ds-fg focus:outline-none focus:ring-2 focus:ring-ds-primary"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ds-fg/85 mb-1">
-                    Jinoyat toifasi
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-lg border border-ds-border-strong px-3 py-2 text-sm text-ds-fg"
-                  >
-                    <option value="Kiberfiribgarlik (JK 168-modda)">Kiberfiribgarlik (JK 168)</option>
-                    <option value="Iqtisodiy jinoyat (JK 167-modda)">Iqtisodiy talon-toroj (JK 167)</option>
-                    <option value="Mansabdorlik (JK 205-modda)">Mansabdorlik (JK 205)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ds-fg/85 mb-1">
-                    Qiyinlik darajasi
-                  </label>
-                  <select
-                    value={difficulty}
-                    onChange={(e) => setDifficulty(e.target.value as "Boshlang'ich" | "O'rta" | 'Murakkab')}
-                    className="w-full rounded-lg border border-ds-border-strong px-3 py-2 text-sm text-ds-fg"
-                  >
-                    <option value="Boshlang'ich">Boshlang‘ich</option>
-                    <option value="O'rta">O‘rta</option>
-                    <option value="Murakkab">Murakkab</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ds-fg/85 mb-1">
-                  102 Xabari va holat qisqacha mazmuni
-                </label>
-                <textarea
-                  required
-                  rows={3}
-                  value={summary102}
-                  onChange={(e) => setSummary102(e.target.value)}
-                  placeholder="Jabrlanuvchi murojaati va jinoyatning asosiy tafsilotlari..."
-                  className="w-full rounded-lg border border-ds-border-strong px-3.5 py-2 text-sm text-ds-fg focus:outline-none focus:ring-2 focus:ring-ds-primary"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-ds-fg/85 bg-ds-surface border border-ds-border rounded-lg hover:bg-ds-surface-2 cursor-pointer"
-                >
-                  Bekor qilish
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-sm font-medium text-white bg-ds-primary hover:bg-ds-primary rounded-lg cursor-pointer"
-                >
-                  Kazusni qo‘shish
-                </button>
-              </div>
-            </form>
+            </Panel>
           </div>
         </div>
       )}
+
+      {/* ============================ KAZUSLAR */}
+      {tab === 'cases' && (
+        <Panel
+          title="Kafedra qo‘shgan kazuslar"
+          sub="Kazusni simulyatorda ochish yoki yangisini qo‘shish."
+          right={
+            <button type="button" onClick={() => setModalOpen(true)} className="ds-btn ds-btn--sm ds-btn--secondary">
+              <PlusCircle className="w-4 h-4" /> Qo‘shish
+            </button>
+          }
+        >
+          {state.customCases.length === 0 ? (
+            <EmptyState icon={<Users className="w-5 h-5" />} title="Kazuslar yo‘q" text="«Yangi kazus qo‘shish» tugmasi bilan birinchi kazusni yarating." />
+          ) : (
+            <ul className="divide-y divide-ds-border">
+              {state.customCases.map((c: CustomCase) => {
+                const isActive = state.activeCaseId === c.id;
+                return (
+                  <li key={c.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-ds-muted">
+                        <span className="ds-mono">{c.caseNumber}</span>
+                        <span>·</span>
+                        <span className="font-semibold text-ds-accent">{c.category}</span>
+                        <span>·</span>
+                        <span>{c.difficulty}</span>
+                      </div>
+                      <div className="text-[15px] font-semibold text-ds-fg">{c.title}</div>
+                      <p className="text-[13px] text-ds-muted line-clamp-1">{c.summary102}</p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="ds-mono text-[12.5px] text-ds-muted">{c.createdAt}</span>
+                      <button
+                        type="button"
+                        onClick={() => onActivateCase(c.id, true)}
+                        className={`ds-btn ds-btn--sm ${isActive ? 'ds-btn--secondary' : 'ds-btn--primary'}`}
+                      >
+                        {isActive ? 'Faol · ochish' : 'Simulyatorda ochish'}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+      )}
+
+      <Dialog
+        open={modalOpen}
+        title="Yangi o‘quv kazusi"
+        onClose={() => setModalOpen(false)}
+        footer={
+          <>
+            <button type="button" onClick={() => setModalOpen(false)} className="ds-btn ds-btn--secondary">
+              Bekor qilish
+            </button>
+            <button type="submit" form="new-case-form" className="ds-btn ds-btn--primary">
+              Kazusni qo‘shish
+            </button>
+          </>
+        }
+      >
+        <form id="new-case-form" onSubmit={handleCreateCase} className="space-y-4">
+          <div>
+            <label htmlFor="nc-title" className="ds-label">Kazus nomi</label>
+            <input id="nc-title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: Kriptovalyuta birjasida firibgarlik" className={inputCls} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="nc-cat" className="ds-label">Jinoyat turi</label>
+              <select id="nc-cat" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
+                <option value="Kiberfiribgarlik (JK 168-modda)">Kiberfiribgarlik (JK 168)</option>
+                <option value="Iqtisodiy jinoyat (JK 167-modda)">Iqtisodiy talon-toroj (JK 167)</option>
+                <option value="Mansabdorlik (JK 205-modda)">Mansabdorlik (JK 205)</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="nc-diff" className="ds-label">Qiyinlik</label>
+              <select id="nc-diff" value={difficulty} onChange={(e) => setDifficulty(e.target.value as "Boshlang'ich" | "O'rta" | 'Murakkab')} className={inputCls}>
+                <option value="Boshlang'ich">Boshlang‘ich</option>
+                <option value="O'rta">O‘rta</option>
+                <option value="Murakkab">Murakkab</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label htmlFor="nc-sum" className="ds-label">102 xabari va holat mazmuni</label>
+            <textarea id="nc-sum" required rows={3} value={summary102} onChange={(e) => setSummary102(e.target.value)} placeholder="Jabrlanuvchi murojaati va asosiy tafsilotlar" className={inputCls} />
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 };

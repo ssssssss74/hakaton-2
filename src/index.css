@@ -33,6 +33,9 @@
   --ds-accent-2: #D6A84F;
   --ds-gold: #D6A84F;
   --ds-gold-text: #8A6417;
+  /* Grafik seriyalari (validate_palette: light #fff — PASS) */
+  --ds-chart-1: #0A8F82;
+  --ds-chart-2: #B9832A;
   --ds-on-gold: #15253A;
   --ds-fg: #172536;
   --ds-muted: #5B6B7F;
@@ -64,6 +67,9 @@
   --ds-accent-2: #E0B65F;
   --ds-gold: #E0B65F;
   --ds-gold-text: #E0B65F;
+  /* Grafik seriyalari (validate_palette: dark #131F30 — PASS) */
+  --ds-chart-1: #2E9E90;
+  --ds-chart-2: #B88A35;
   --ds-on-gold: #0B1220;
   --ds-fg: #F1F5F9;
   --ds-muted: #A0AEC0;
@@ -116,6 +122,8 @@
   --color-ds-accent-brand: var(--ds-accent-brand);
   --color-ds-gold: var(--ds-gold);
   --color-ds-gold-text: var(--ds-gold-text);
+  --color-ds-chart-1: var(--ds-chart-1);
+  --color-ds-chart-2: var(--ds-chart-2);
   --color-ds-on-gold: var(--ds-on-gold);
   --color-ds-focus: var(--ds-focus);
   --shadow-ds-card: var(--ds-shadow-card);

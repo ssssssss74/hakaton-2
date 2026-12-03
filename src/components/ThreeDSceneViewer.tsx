@@ -40,6 +40,8 @@ interface ThreeDSceneViewerProps {
   pinnedClues: string[];
   onTogglePinClue: (clueId: string) => void;
   fullViewport?: boolean;
+  /** Ota elementni to'liq egallaydi (taqdimot slaydi uchun) */
+  fill?: boolean;
   chainBroken?: boolean;
   investigatorName?: string;
 }
@@ -86,6 +88,7 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
   pinnedClues,
   onTogglePinClue,
   fullViewport = false,
+  fill = false,
   chainBroken = false,
   investigatorName,
 }) => {
@@ -856,7 +859,9 @@ const ThreeDSceneViewerInner: React.FC<ThreeDSceneViewerProps> = ({
 
   const wrapperClass = isExpanded
     ? 'fixed inset-0 z-50'
-    : fullViewport
+    : fill
+      ? 'relative w-full h-full rounded-ds-md border border-white/10'
+      : fullViewport
       ? 'relative w-full h-[calc(100vh-11rem)] min-h-[600px] rounded-ds-lg border border-white/10'
       : 'relative w-full h-[560px] rounded-ds-lg border border-white/10';
 
