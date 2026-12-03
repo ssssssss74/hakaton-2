@@ -130,7 +130,11 @@ function speakWithBrowserSynth(text: string, onEnd?: () => void) {
 }
 
 // Speak text: first attempts realistic AI TTS via /api/tts, then falls back to browser synthesis
-const ttsCache = new Map<string, string>(); // bir sessiyada bir matn — bir marta (ElevenLabs kreditini tejash)
+let realVoiceCache: Promise<boolean> | null = null;
+function realVoiceOn(): Promise<boolean> {
+  if (!realVoiceCache) realVoiceCache = realVoiceAvailable();
+  return realVoiceCache;
+}
 
 /** ElevenLabs ovozi saytda ishlaydimi (Vercel'da ELEVENLABS_API_KEY qo'yilganmi) */
 export async function realVoiceAvailable(): Promise<boolean> {
@@ -151,53 +155,30 @@ export async function speakUzbekText(text: string, onEnd?: () => void, role?: st
     return;
   }
 
-  // 1. Try server-side AI TTS if online and backend is active
-  if (typeof navigator === 'undefined' || navigator.onLine) {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 15000);
-    try {
-      const cacheKey = `${role || ''}|${text}`;
-      let src = ttsCache.get(cacheKey);
-      if (!src) {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({ text, role }),
-        });
-        const ct = res.headers.get('content-type') || '';
-        if (res.ok && ct.includes('application/json')) {
-          const data = await res.json();
-          if (data.audioBase64) {
-            src = `data:${data.mime || 'audio/wav'};base64,${data.audioBase64}`;
-            ttsCache.set(cacheKey, src);
-          }
-        }
-      }
-      {
-        if (src) {
-          const audio = new Audio(src);
-          currentAudioElement = audio;
-
-          audio.onended = () => {
-            currentAudioElement = null;
-            if (onEnd) onEnd();
-          };
-
-          audio.onerror = () => {
-            currentAudioElement = null;
-            speakWithBrowserSynth(text, onEnd);
-          };
-
-          await audio.play();
-          return;
-        }
-      }
-    } catch {
-      // Backend TTS unavailable, fall through immediately to local browser synthesis
-    } finally {
-      window.clearTimeout(timer);
-    }
+  // 1. Haqiqiy ovoz (ElevenLabs) — GET so'rov: javob CDN va brauzer keshida saqlanadi, bir xil gap qayta pullik bo'lmaydi
+  if ((typeof navigator === 'undefined' || navigator.onLine) && (await realVoiceOn())) {
+    const url = `/api/tts?role=${encodeURIComponent(role || '')}&text=${encodeURIComponent(text.replace(/\s+/g, ' ').trim().slice(0, 600))}`;
+    const ok = await new Promise<boolean>((resolve) => {
+      const audio = new Audio(url);
+      currentAudioElement = audio;
+      let started = false;
+      audio.onplaying = () => {
+        started = true;
+        resolve(true);
+      };
+      audio.onended = () => {
+        currentAudioElement = null;
+        if (onEnd) onEnd();
+      };
+      audio.onerror = () => {
+        currentAudioElement = null;
+        if (!started) resolve(false);
+      };
+      audio.play().catch(() => {
+        if (!started) resolve(false);
+      });
+    });
+    if (ok) return;
   }
 
   // 2. Fallback to client-side browser speech synthesis with Uzbek phonetic cleaning

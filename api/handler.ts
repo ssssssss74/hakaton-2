@@ -37,6 +37,24 @@ function routeOf(url: string): string {
 
 export async function GET(req: Request): Promise<Response> {
   if (routeOf(req.url) === 'ai/engines') return json({ status: 200, body: { ...enginesStatus() } });
+  if (routeOf(req.url) === 'tts') {
+    // GET + uzoq kesh: bir xil gap (rol+matn) Vercel CDN'da saqlanadi va ElevenLabs'ga faqat bir marta pul to'lanadi
+    const u = new URL(req.url);
+    const r = await elevenTts({ text: u.searchParams.get('text') || '', role: u.searchParams.get('role') || '' });
+    const b = r.body as { audioBase64?: string; mime?: string };
+    if (b.audioBase64) {
+      return new Response(Buffer.from(b.audioBase64, 'base64'), {
+        status: 200,
+        headers: {
+          'Content-Type': b.mime || 'audio/mpeg',
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'CDN-Cache-Control': 'public, s-maxage=31536000, immutable',
+          'Vercel-CDN-Cache-Control': 'public, s-maxage=31536000, immutable',
+        },
+      });
+    }
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }
   return json({ status: 405, body: { error: 'Method not allowed' } });
 }
 

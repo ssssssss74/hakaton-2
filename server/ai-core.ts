@@ -363,7 +363,7 @@ export async function elevenTts(body: any): Promise<AiResult> {
   const text = String(body?.text || '').replace(/\s+/g, ' ').trim().slice(0, 600); // kreditni tejash: qisqa ovoz
   if (!text) return { status: 400, body: { error: 'Matn bo‘sh.' } };
   const voice = ELEVEN_VOICES[String(body?.role || 'default')] || ELEVEN_VOICES.default;
-  const model = process.env.ELEVENLABS_MODEL || 'eleven_v3';
+  const model = process.env.ELEVENLABS_MODEL || 'eleven_v4_turbo'; // o'zbekcha, 1000 belgi ≈ $0.04
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 20000);
   try {
@@ -374,12 +374,23 @@ export async function elevenTts(body: any): Promise<AiResult> {
       body: JSON.stringify(process.env.ELEVENLABS_LANG ? { text, model_id: model, language_code: process.env.ELEVENLABS_LANG } : { text, model_id: model }),
       signal: ctrl.signal,
     });
+    if (!res.ok && res.status === 400 && model !== 'eleven_v3' && !body?._retry) {
+      clearTimeout(t);
+      const saved = process.env.ELEVENLABS_MODEL;
+      process.env.ELEVENLABS_MODEL = 'eleven_v3';
+      try {
+        return await elevenTts({ ...body, _retry: true });
+      } finally {
+        if (saved === undefined) delete process.env.ELEVENLABS_MODEL;
+        else process.env.ELEVENLABS_MODEL = saved;
+      }
+    }
     if (!res.ok) {
       const err = (await res.text()).slice(0, 300);
       return { status: 200, body: { useFallback: true, reason: `ElevenLabs ${res.status}: ${err}` } };
     }
     const buf = Buffer.from(await res.arrayBuffer());
-    return { status: 200, body: { audioBase64: buf.toString('base64'), mime: 'audio/mpeg', engine: 'elevenlabs' } };
+    return { status: 200, body: { audioBase64: buf.toString('base64'), mime: 'audio/mpeg', engine: 'elevenlabs', model } };
   } catch (e: any) {
     return { status: 200, body: { useFallback: true, reason: String(e?.message || e) } };
   } finally {
