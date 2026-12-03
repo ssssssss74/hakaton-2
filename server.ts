@@ -7,6 +7,7 @@ import {
   courtVerdict,
   documentReview,
   enginesStatus,
+  elevenTts,
   expertAnalysis,
   interrogate,
   type AiResult,
@@ -26,7 +27,10 @@ async function startServer() {
 
   // Same handlers as the Netlify Function (netlify/functions/api.mts), so local and live behave alike.
   app.get('/api/ai/engines', (_req, res) => res.json(enginesStatus()));
-  app.post('/api/tts', (_req, res) => res.status(200).json({ useFallback: true }));
+  app.post('/api/tts', async (req, res) => {
+    const r = await elevenTts(req.body);
+    res.status(r.status).json(r.body);
+  });
   app.post('/api/interrogate', async (req, res) => send(res, await interrogate(req.body)));
   app.post('/api/court/challenge', async (req, res) => send(res, await courtChallenge(req.body)));
   app.post('/api/court/verdict', async (req, res) => send(res, await courtVerdict(req.body)));

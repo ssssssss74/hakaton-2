@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Gavel, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
+import { Gavel, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { usePracticeStore, PracticeDocState } from '../practice/practiceStore';
 import { useDocCase } from '../../data/cases';
 import type { PracticeTask } from '../../data/practiceData';
 import { runChecks } from '../../utils/practiceEngine';
-import { playGavelSound } from '../../utils/audioEffects';
+import { playGavelSound, speakUzbekText, stopSpeaking } from '../../utils/audioEffects';
 import type { SimulationState } from '../../types/simulation';
 
 /**
@@ -53,6 +53,11 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
   const tasks = dc.tasks;
   const [idx, setIdx] = useState(-1);
   const [auto, setAuto] = useState(false);
+  const [voice, setVoice] = useState(false); // ovoz standart o'chiq
+  const spokenRef = useRef(-1);
+  const guardRef = useRef<number | null>(null);
+  const autoRef = useRef(false);
+  autoRef.current = auto;
   const timer = useRef<number | null>(null);
 
   const { lines, verdict, admitted, decisions } = useMemo(() => {
@@ -129,13 +134,41 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
   const done = idx >= lines.length - 1;
   const cur = idx >= 0 ? lines[idx] : null;
 
+  // Ovoz yoqilgan bo'lsa: har bir gap o'z ovozida o'qiladi, tugagach keyingisiga o'tadi
   useEffect(() => {
-    if (!auto || done) return;
+    if (!voice || idx < 0 || spokenRef.current === idx) return;
+    spokenRef.current = idx;
+    const line = lines[idx];
+    if (!line) return;
+    let advanced = false;
+    const next = () => {
+      if (advanced) return;
+      advanced = true;
+      if (spokenRef.current === idx && autoRef.current && idx < lines.length - 1) setIdx((i) => i + 1);
+    };
+    // Ovoz kelmasa ham sud to'xtab qolmasin: matn uzunligiga qarab zaxira taymer
+    if (guardRef.current) window.clearTimeout(guardRef.current);
+    guardRef.current = window.setTimeout(next, 3000 + line.text.length * 75);
+    const started = Date.now();
+    speakUzbekText(
+      line.text,
+      () => {
+        if (guardRef.current) window.clearTimeout(guardRef.current);
+        // ovoz juda tez tugasa ham (yoki xato bersa) gap kamida 2,2 soniya ko'rinib tursin
+        window.setTimeout(next, Math.max(0, 2200 - (Date.now() - started)));
+      },
+      line.who
+    );
+  }, [voice, idx, lines]);
+  useEffect(() => () => { stopSpeaking(); if (guardRef.current) window.clearTimeout(guardRef.current); }, []);
+
+  useEffect(() => {
+    if (!auto || done || (voice && idx >= 0)) return;
     timer.current = window.setTimeout(() => setIdx((i) => i + 1), idx < 0 ? 300 : 2600);
     return () => {
       if (timer.current) window.clearTimeout(timer.current);
     };
-  }, [auto, idx, done]);
+  }, [auto, idx, done, voice]);
 
   useEffect(() => {
     if (done && idx >= 0) {
@@ -161,6 +194,18 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (voice) stopSpeaking();
+              spokenRef.current = voice ? spokenRef.current : idx - 1;
+              setVoice(!voice);
+            }}
+            title="Ishtirokchilar ovozi (ElevenLabs)"
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold cursor-pointer ${voice ? 'bg-amber-500 text-slate-950' : 'bg-white/10 hover:bg-white/20'}`}
+          >
+            {voice ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />} Ovoz
+          </button>
           {idx < 0 ? (
             <button type="button" onClick={() => { setIdx(0); setAuto(true); }} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">
               <Play className="w-4 h-4" /> Virtual sudni boshlash
@@ -173,11 +218,11 @@ export const VirtualCourtroom: React.FC<{ state: SimulationState }> = ({ state }
                 </button>
               )}
               {!done && (
-                <button type="button" onClick={() => { setAuto(false); setIdx((i) => Math.min(lines.length - 1, i + 1)); }} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-semibold cursor-pointer">
+                <button type="button" onClick={() => { setAuto(false); stopSpeaking(); setIdx((i) => Math.min(lines.length - 1, i + 1)); }} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-semibold cursor-pointer">
                   <SkipForward className="w-4 h-4" /> Keyingi
                 </button>
               )}
-              <button type="button" onClick={() => { setAuto(false); setIdx(-1); }} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-semibold cursor-pointer">
+              <button type="button" onClick={() => { setAuto(false); stopSpeaking(); spokenRef.current = -1; setIdx(-1); }} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-semibold cursor-pointer">
                 <RotateCcw className="w-4 h-4" /> Qayta
               </button>
             </>

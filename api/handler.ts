@@ -13,6 +13,7 @@ import {
   enginesStatus,
   expertAnalysis,
   interrogate,
+  elevenTts,
   type AiResult,
 } from '../server/ai-core.js';
 
@@ -58,7 +59,7 @@ export async function POST(req: Request): Promise<Response> {
     case 'practice/review':
       return json(await documentReview(body));
     case 'tts':
-      return json({ status: 200, body: { useFallback: true } });
+      return json(await elevenTts(body));
     default:
       return json({ status: 404, body: { error: 'Noma’lum API yo‘li.' } });
   }

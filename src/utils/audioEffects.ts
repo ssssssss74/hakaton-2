@@ -130,7 +130,20 @@ function speakWithBrowserSynth(text: string, onEnd?: () => void) {
 }
 
 // Speak text: first attempts realistic AI TTS via /api/tts, then falls back to browser synthesis
-export async function speakUzbekText(text: string, onEnd?: () => void) {
+const ttsCache = new Map<string, string>(); // bir sessiyada bir matn — bir marta (ElevenLabs kreditini tejash)
+
+/** ElevenLabs ovozi saytda ishlaydimi (Vercel'da ELEVENLABS_API_KEY qo'yilganmi) */
+export async function realVoiceAvailable(): Promise<boolean> {
+  try {
+    const r = await fetch('/api/ai/engines');
+    const j = await r.json();
+    return Boolean(j?.elevenlabs);
+  } catch {
+    return false;
+  }
+}
+
+export async function speakUzbekText(text: string, onEnd?: () => void, role?: string) {
   stopSpeaking();
 
   if (!text || !text.trim()) {
@@ -141,20 +154,29 @@ export async function speakUzbekText(text: string, onEnd?: () => void) {
   // 1. Try server-side AI TTS if online and backend is active
   if (typeof navigator === 'undefined' || navigator.onLine) {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 1600);
+    const timer = window.setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({ text }),
-      });
-      const ct = res.headers.get('content-type') || '';
-
-      if (res.ok && ct.includes('application/json')) {
-        const data = await res.json();
-        if (data.audioBase64) {
-          const audio = new Audio(`data:audio/wav;base64,${data.audioBase64}`);
+      const cacheKey = `${role || ''}|${text}`;
+      let src = ttsCache.get(cacheKey);
+      if (!src) {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({ text, role }),
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const data = await res.json();
+          if (data.audioBase64) {
+            src = `data:${data.mime || 'audio/wav'};base64,${data.audioBase64}`;
+            ttsCache.set(cacheKey, src);
+          }
+        }
+      }
+      {
+        if (src) {
+          const audio = new Audio(src);
           currentAudioElement = audio;
 
           audio.onended = () => {

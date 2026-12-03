@@ -55,7 +55,8 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
       setIsPlayingCall(true);
       speakUzbekText(
         `102 tezkor xabari. ${activeCase.victimName}. ${activeCase.victimStatement}`,
-        () => setIsPlayingCall(false)
+        () => setIsPlayingCall(false),
+        'arizachi'
       );
     }
   };

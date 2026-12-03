@@ -34,7 +34,7 @@ function claudeKey(): string | null {
 }
 
 export function enginesStatus() {
-  return { gemini: Boolean(geminiKey()), claude: Boolean(claudeKey()) };
+  return { gemini: Boolean(geminiKey()), claude: Boolean(claudeKey()), elevenlabs: Boolean(process.env.ELEVENLABS_API_KEY) };
 }
 
 /** Use the requested engine if it has a key, otherwise the other one, otherwise none. */
@@ -338,4 +338,50 @@ advice — 1–2 gap: hujjatni qanday yaxshilash kerak.`;
     1100,
     'Document review'
   );
+}
+
+// ---------------- ElevenLabs: o'zbekcha ovoz (TTS) ----------------
+// Kalit faqat serverda: Vercel → Settings → Environment Variables → ELEVENLABS_API_KEY.
+// Ixtiyoriy: ELEVENLABS_MODEL (standart eleven_v3 — o'zbek tilini qo'llaydi), ELEVENLABS_VOICE_<ROL>.
+const ELEVEN_VOICES: Record<string, string> = {
+  default: process.env.ELEVENLABS_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb',
+  sudya: process.env.ELEVENLABS_VOICE_SUDYA || 'JBFqnCBsd6RMkjVDRZzb',
+  ayblovchi: process.env.ELEVENLABS_VOICE_AYBLOVCHI || 'pNInz6obpgDQGcFmaJgB',
+  himoyachi: process.env.ELEVENLABS_VOICE_HIMOYACHI || 'onwK4e9ZLuTAKqWW03F9',
+  sudlanuvchi: process.env.ELEVENLABS_VOICE_SUDLANUVCHI || 'TX3LPaxmHKxFdv7VOQHJ',
+  operator: process.env.ELEVENLABS_VOICE_OPERATOR || 'EXAVITQu4vr4xnAXHx3o',
+  arizachi: process.env.ELEVENLABS_VOICE_ARIZACHI || '21m00Tcm4TlvDq8ikWAM',
+};
+
+export function elevenAvailable(): boolean {
+  return Boolean(process.env.ELEVENLABS_API_KEY);
+}
+
+export async function elevenTts(body: any): Promise<AiResult> {
+  const key = process.env.ELEVENLABS_API_KEY || '';
+  if (!key) return { status: 200, body: { useFallback: true, reason: 'ELEVENLABS_API_KEY yo‘q' } };
+  const text = String(body?.text || '').replace(/\s+/g, ' ').trim().slice(0, 600); // kreditni tejash: qisqa ovoz
+  if (!text) return { status: 400, body: { error: 'Matn bo‘sh.' } };
+  const voice = ELEVEN_VOICES[String(body?.role || 'default')] || ELEVEN_VOICES.default;
+  const model = process.env.ELEVENLABS_MODEL || 'eleven_v3';
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
+      method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: model, language_code: 'uz' }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) {
+      const err = (await res.text()).slice(0, 300);
+      return { status: 200, body: { useFallback: true, reason: `ElevenLabs ${res.status}: ${err}` } };
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    return { status: 200, body: { audioBase64: buf.toString('base64'), mime: 'audio/mpeg', engine: 'elevenlabs' } };
+  } catch (e: any) {
+    return { status: 200, body: { useFallback: true, reason: String(e?.message || e) } };
+  } finally {
+    clearTimeout(t);
+  }
 }

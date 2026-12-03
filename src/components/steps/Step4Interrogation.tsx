@@ -130,7 +130,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
     const lastMsg = state.interrogationMessages[state.interrogationMessages.length - 1];
     if (isAudioEnabled && lastMsg && lastMsg.role === 'suspect') {
       setActiveSpeakingId(lastMsg.id);
-      speakUzbekText(lastMsg.text, () => setActiveSpeakingId(null));
+      speakUzbekText(lastMsg.text, () => setActiveSpeakingId(null), 'sudlanuvchi');
     }
   }, [state.interrogationMessages.length, isAudioEnabled]);
 
@@ -232,7 +232,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
       setActiveSpeakingId(null);
     } else {
       setActiveSpeakingId(msgId);
-      speakUzbekText(text, () => setActiveSpeakingId(null));
+      speakUzbekText(text, () => setActiveSpeakingId(null), 'sudlanuvchi');
     }
   };
 
