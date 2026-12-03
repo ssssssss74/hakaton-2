@@ -3,12 +3,11 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { usePracticeStore } from './practice/practiceStore';
 import { buildProgressReport } from '../utils/progressReport';
 import {
-  Library,
+  BookOpen,
   Shield,
   Clock,
   Award,
   RotateCcw,
-  Radio,
   Briefcase,
   Search,
   ArrowLeft,
@@ -33,6 +32,7 @@ import { ComputedMetrics, NavView, SimulationState } from '../types/simulation';
 import { PWAInstallButton, OfflineIndicator } from './PWAInstallButton';
 import { Button, Dialog } from './ui';
 import { EPoligonLogo } from './EPoligonLogo';
+import { RoleSelection, ROLES, type Role } from './RoleSelection';
 
 interface LayoutProps {
   state: SimulationState;
@@ -42,39 +42,7 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
-// Rol bo'yicha alohida kabinet: har rol faqat o'ziga tegishli bo'limlarni ko'radi
-type Role = 'tergovchi' | 'prokuror' | 'oqituvchi' | 'admin';
 const ROLE_KEY = 'e_poligon_role_v1';
-const ROLES: Array<{ id: Role; title: string; sub: string; emoji: string; views: NavView[] }> = [
-  {
-    id: 'tergovchi',
-    title: 'Tinglovchi — tergovchi o‘rnida',
-    sub: 'Jinoyat ishini xabar kelgan paytdan sudga yuborilgunga qadar o‘zingiz yuritasiz: ariza, dalil, qaror, so‘roq — har bir hujjatni o‘zingiz yozasiz. Xato qilsangiz, uning sudda qanday oqibat berishini darhol ko‘rasiz.',
-    emoji: '🕵️',
-    views: ['dashboard', 'universal', 'investigation', 'practice', 'crime_scene_3d', 'library'],
-  },
-  {
-    id: 'prokuror',
-    title: 'Tinglovchi — prokuror yordamchisi o‘rnida',
-    sub: '«Prokuratura to‘g‘risida»gi Qonun asosida qonunchilik tekshiruvi va tergov ustidan nazorat.',
-    emoji: '⚖️',
-    views: ['dashboard', 'universal', 'practice', 'investigation', 'library'],
-  },
-  {
-    id: 'oqituvchi',
-    title: 'O‘qituvchi',
-    sub: 'Talabalar natijasi, xatolar tahlili, reyting va barcha bo‘limlar.',
-    emoji: '🎓',
-    views: ['dashboard', 'universal', 'practice', 'investigation', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
-  },
-  {
-    id: 'admin',
-    title: 'Admin',
-    sub: 'Barcha bo‘limlar va funksiyalar ochiq: ikkala kabinet, namuna tugmalari, o‘qituvchi paneli. Namoyish uchun.',
-    emoji: '🛠️',
-    views: ['dashboard', 'universal', 'investigation', 'practice', 'crime_scene_3d', 'leaderboard', 'analytics', 'presentation', 'library'],
-  },
-];
 const readRole = (): Role | null => {
   try {
     const r = window.localStorage.getItem(ROLE_KEY);
@@ -168,6 +136,7 @@ const NavList: React.FC<{
             type="button"
             onClick={() => onPick(item.id)}
             aria-current={isActive ? 'page' : undefined}
+            aria-label={collapsed ? item.label : undefined}
             data-tooltip={collapsed ? item.label : undefined}
             data-tooltip-pos="right"
             className={`group relative w-full flex items-center rounded-ds-md cursor-pointer transition-colors duration-150 ${
@@ -180,14 +149,13 @@ const NavList: React.FC<{
                 collapsed ? `w-10 h-10 rounded-ds-md ${isActive ? 'bg-ds-primary text-ds-on-primary shadow-ds-card' : ''}` : 'w-5 h-5'
               }`}
             >
-              <Icon className="w-[18px] h-[18px]" />
+              <Icon aria-hidden="true" className="w-[18px] h-[18px]" />
             </span>
             {collapsed ? (
               <span className={`text-[11px] leading-tight text-center ${isActive ? 'font-semibold text-ds-fg' : ''}`}>{RAIL_SHORT[item.id] || item.label}</span>
             ) : (
               <span className="text-[15px] font-medium truncate">{item.label}</span>
             )}
-            {collapsed && <span className="sr-only">{item.label}</span>}
           </button>
         </React.Fragment>
       );
@@ -202,20 +170,19 @@ const NAV_ITEMS: Array<{
   group: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'dashboard', group: 'Boshlash', label: 'Bosh sahifa', sublabel: 'Qayerdan boshlashni ko‘rsatadi', icon: Radio },
-  { id: 'universal', group: 'Mashq qilish', label: 'Istalgan jinoyat ishi', sublabel: 'JK moddasini tanlab, JPK bo‘yicha yuritish', icon: Scale },
-  { id: 'investigation', group: 'Mashq qilish', label: 'Sudgacha ish yuritish', sublabel: 'Tekshiruv → ish qo‘zg‘atish → tergov → sud', icon: Briefcase },
+  { id: 'dashboard', group: 'Boshlash', label: 'Bosh sahifa', sublabel: 'Joriy mashq va keyingi vazifa', icon: Home },
+  { id: 'investigation', group: 'Mashq qilish', label: 'Sudgacha ish yuritish', sublabel: 'Xabardan sudgacha 6 bosqich', icon: Briefcase },
+  { id: 'universal', group: 'Mashq qilish', label: 'Istalgan jinoyat ishi', sublabel: 'Jinoyat moddasini tanlab, ishni yuriting', icon: Scale },
   { id: 'practice', group: 'Mashq qilish', label: 'Virtual amaliyot', sublabel: 'Prokuror → Tergovchi · 16 harakat', icon: FileSignature },
   { id: 'crime_scene_3d', group: 'Mashq qilish', label: '3D hodisa joyi', sublabel: 'Joyni aylanib, dalil topish', icon: Box },
   { id: 'leaderboard', group: 'Natija', label: 'Reyting', sublabel: 'Kim qanchalik to‘g‘ri bajardi', icon: Trophy },
   { id: 'analytics', group: 'Natija', label: 'O‘qituvchi paneli', sublabel: 'Talabalar xatolari bir joyda', icon: BarChart3 },
   { id: 'presentation', group: 'Natija', label: 'Qisqa taqdimot', sublabel: 'Raqamlar va namoyish', icon: Presentation },
-  { id: 'library', group: 'Kutubxona', label: 'Adabiyotlar', sublabel: 'Darsliklar va hujjat namunalari', icon: Library },
+  { id: 'library', group: 'Kutubxona', label: 'Adabiyotlar', sublabel: 'Darsliklar va hujjat namunalari', icon: BookOpen },
 ];
 
 // Har bo'lim tepasida bir qatorli oddiy izoh: "bu yerda nima qilinadi"
 const VIEW_HINTS: Partial<Record<NavView, string>> = {
-  dashboard: 'Pastdagi uchta yo‘ldan birini tanlang. Qaysi biridan boshlasangiz ham bo‘ladi.',
   investigation: 'Bitta ishni xabar kelgan paytdan sud qaroriga qadar 6 qadamda o‘tasiz. Har qadamda dastur xatoni darhol ko‘rsatadi.',
   crime_scene_3d: 'Hodisa joyini kompyuterda aylanib chiqasiz va dalillarni topasiz. Sichqoncha bilan qarang, W A S D bilan yuring.',
   leaderboard: 'Talabalar qanchalik to‘g‘ri va tez ishlagani bo‘yicha jadval. Ma’lumotlar namuna uchun.',
@@ -239,10 +206,21 @@ export const Layout: React.FC<LayoutProps> = ({
       return true;
     }
   })();
-  const setRole = (r: Role | null) => {
+  const [choosingRole, setChoosingRole] = useState(false);
+  const showingRoleSelection = choosingRole || (!role && !skipGate);
+  const roleHeadingRef = useRef<HTMLHeadingElement>(null);
+  const viewHeadingRef = useRef<HTMLHeadingElement>(null);
+  const roleChanged = useRef(false);
+  useEffect(() => {
+    if (!roleChanged.current) return;
+    roleChanged.current = false;
+    window.scrollTo({ top: 0 });
+    (showingRoleSelection ? roleHeadingRef : viewHeadingRef).current?.focus({ preventScroll: true });
+  }, [showingRoleSelection]);
+  const setRole = (r: Role) => {
+    roleChanged.current = true;
     try {
-      if (r) window.localStorage.setItem(ROLE_KEY, r);
-      else window.localStorage.removeItem(ROLE_KEY);
+      window.localStorage.setItem(ROLE_KEY, r);
     } catch {
       /* e'tiborsiz */
     }
@@ -421,68 +399,21 @@ export const Layout: React.FC<LayoutProps> = ({
     { label: 'Oflayn ishlaydi (PWA)', tone: 'bg-ds-accent' },
   ];
 
+  if (showingRoleSelection) {
+    return (
+      <RoleSelection
+        headingRef={roleHeadingRef}
+        onSelect={(selected) => {
+          setRole(selected.id);
+          setChoosingRole(false);
+          handleSelectNav(selected.startView);
+        }}
+      />
+    );
+  }
+
   return (
     <div data-theme="light" className="simple-ui min-h-screen flex flex-col text-ds-fg overflow-x-clip bg-ds-bg">
-      {/* Kirish: rolni tanlash */}
-      {!role && !skipGate && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#1E2C40,#090E18_70%)] p-4 overflow-y-auto">
-          <div className="w-full max-w-5xl py-8">
-            <div className="flex flex-col items-center text-center text-white">
-              <EPoligonLogo size="xl" className="rounded-2xl" />
-              <h1 className="mt-5 text-3xl sm:text-4xl font-bold tracking-tight">E-Poligon trenajyoriga xush kelibsiz</h1>
-              <p className="mt-3 max-w-2xl text-[16px] text-slate-300">
-                Tinglovchi bu yerda tergovchi o‘rnida ishlaydi: ishni o‘zi yuritadi, hujjatni o‘zi yozadi, natijasini sudda ko‘radi.
-              </p>
-            </div>
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-              {ROLES.map((r) => {
-                const main = r.id === 'tergovchi';
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => {
-                      setRole(r.id);
-                      onNavigate(r.id === 'tergovchi' ? 'investigation' : r.id === 'prokuror' ? 'practice' : 'dashboard');
-                    }}
-                    className={`group text-left rounded-2xl border transition-all cursor-pointer hover:-translate-y-1 ${
-                      main
-                        ? 'md:col-span-3 border-amber-300/70 bg-gradient-to-br from-amber-400/20 via-white/[0.08] to-white/[0.04] hover:from-amber-400/30 p-7 sm:p-8 shadow-[0_0_0_1px_rgba(251,191,36,0.25),0_20px_60px_-20px_rgba(251,191,36,0.35)]'
-                        : 'border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:border-amber-300/60 p-6'
-                    }`}
-                  >
-                    <div className={main ? 'flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7' : ''}>
-                      <div className={main ? 'text-6xl' : 'text-4xl'}>{r.emoji}</div>
-                      <div className="flex-1">
-                        {main && (
-                          <div className="inline-flex items-center rounded-full bg-amber-300 px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-slate-950">
-                            Tinglovchi uchun · sudgacha ish yuritish
-                          </div>
-                        )}
-                        <div className={`${main ? 'mt-3 text-3xl' : 'mt-4 text-xl'} font-bold text-white`}>{r.title}</div>
-                        <p className={`mt-2 leading-relaxed text-slate-300 ${main ? 'text-[17px] max-w-2xl' : 'text-[15px]'}`}>{r.sub}</p>
-                      </div>
-                      <div
-                        className={`inline-flex items-center gap-2 font-semibold ${
-                          main
-                            ? 'mt-5 sm:mt-0 rounded-xl bg-amber-400 group-hover:bg-amber-300 px-6 py-3.5 text-[17px] text-slate-950 shrink-0'
-                            : 'mt-5 text-[15px] text-amber-300'
-                        }`}
-                      >
-                        {main ? 'Tinglovchi sifatida kirish' : 'Kirish'}
-                        <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-6 text-center text-[13px] text-ds-muted">Rolni istalgan payt yuqori o‘ng burchakdagi ismingizni bosib, «Rolni almashtirish» orqali o‘zgartirasiz.</p>
-          </div>
-        </div>
-      )}
-
-
       <MotionConfig reducedMotion="user">
       <div data-theme={shellTheme} className="flex flex-1 min-h-0 bg-ds-bg text-ds-fg">
         {/* ===== Chap navigatsiya (desktop): yig'iladi / yoyiladi ===== */}
@@ -509,6 +440,7 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={() => setConfirmResetOpen(true)}
+              aria-label={collapsed ? 'Qayta boshlash' : undefined}
               data-tooltip={collapsed ? 'Qayta boshlash' : undefined}
               data-tooltip-pos="right"
               className={collapsed ? 'ds-btn ds-btn--ghost ds-btn--icon' : 'ds-btn ds-btn--ghost ds-btn--sm'}
@@ -543,7 +475,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 </button>
               )}
               <div className="min-w-0">
-                <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-[13px] text-ds-muted">
+                <nav aria-label="Sahifa yo‘li" className="hidden sm:flex items-center gap-1.5 text-[13px] text-ds-muted">
                   <button type="button" onClick={() => handleSelectNav('dashboard')} className="hover:text-ds-fg cursor-pointer">E-Tergov Lab</button>
                   {currentItem && currentItem.id !== 'dashboard' && (
                     <>
@@ -552,7 +484,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     </>
                   )}
                 </nav>
-                <h1 className="text-[18px] sm:text-[20px] font-bold leading-tight text-ds-fg truncate">{currentItem?.label || 'Bosh sahifa'}</h1>
+                <h1 ref={viewHeadingRef} tabIndex={-1} className="text-[18px] sm:text-[20px] font-bold leading-tight text-ds-fg truncate">{currentItem?.label || 'Bosh sahifa'}</h1>
               </div>
               <div className="flex-1 hidden md:flex justify-center px-2">
                 <NavSearch items={navItems} onPick={(v) => handleSelectNav(v)} />
@@ -649,7 +581,11 @@ export const Layout: React.FC<LayoutProps> = ({
                           <div className="font-semibold text-ds-fg">{state.studentName}</div>
                           {role === 'tergovchi' || role === 'prokuror' ? `Tinglovchi kabineti · ${role === 'tergovchi' ? 'tergovchi' : 'prokuror yordamchisi'}` : role ? `${roleInfo.title} kabineti` : 'Rol tanlanmagan'}
                         </div>
-                        <button type="button" onClick={() => { setUserMenu(false); setRole(null); }} role="menuitem" className="ds-dropdown__item font-semibold">Rolni almashtirish</button>
+                        <button type="button" onClick={() => {
+                            roleChanged.current = true;
+                            setUserMenu(false);
+                            setChoosingRole(true);
+                          }} role="menuitem" className="ds-dropdown__item font-semibold">Rolni almashtirish</button>
                         <button type="button" onClick={() => { setUserMenu(false); handleSelectNav('presentation'); }} role="menuitem" className="ds-dropdown__item">Qisqa taqdimot</button>
                         <button type="button" onClick={() => { setUserMenu(false); setConfirmResetOpen(true); }} role="menuitem" className="ds-dropdown__item">Qayta boshlash</button>
                       </motion.div>

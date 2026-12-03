@@ -1,9 +1,6 @@
-// Bosh sahifa — «Hybrid Forensic Command Center»: birinchi ekranda faol ish, bosqichlar,
-// dalillar holati, protsessual muddatlar va so'nggi harakatlar. Barcha ma'lumot mavjud manbalardan:
-// useDocCase (kazus), usePracticeStore + buildProgressReport (hujjatlar), metrics (simulyatsiya vaqti).
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, BookOpen, Box, CheckCircle2, CircleDashed, Clock3, FileWarning, Gavel, Library, Scale, ShieldAlert, Sparkles } from 'lucide-react';
+import { BookOpen, Box, Briefcase, CheckCircle2, CircleDashed, Clock3, FileSignature, FileWarning, Gavel, Scale } from 'lucide-react';
 import { DOC_CASES, setDocCaseId, useDocCase } from '../../data/cases';
 import { usePracticeStore } from '../practice/practiceStore';
 import { buildProgressReport } from '../../utils/progressReport';
@@ -36,7 +33,6 @@ interface Props {
 export const CommandCenter: React.FC<Props> = ({ state, metrics, onNavigate, onStartInvestigation, role }) => {
   const dc = useDocCase();
   const { store } = usePracticeStore();
-  const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'all' | 'returned'>('all');
 
   const docState = (id?: string) => (id ? store.docs[id] : undefined);
@@ -44,7 +40,7 @@ export const CommandCenter: React.FC<Props> = ({ state, metrics, onNavigate, onS
   const doneSteps = [1, 2, 3, 4, 5, 6].filter(stepDone).length;
   const current = [1, 2, 3, 4, 5, 6].find((n) => !stepDone(n)) || 6;
   const curTask = dc.tasks[current];
-  const jk = (dc.sub.match(/JK\s*\d+/) || ['JK'])[0];
+  const hasStarted = doneSteps > 0 || Boolean(docState(curTask?.id)?.text?.trim());
   const caseNo = (dc.org.split('·')[1] || '').replace('Jinoyat ishi', '').trim();
 
   // Dalillar holati: sudda ko'riladigan dalillar = shu qadam hujjatlari
@@ -69,117 +65,72 @@ export const CommandCenter: React.FC<Props> = ({ state, metrics, onNavigate, onS
   }, [store]);
   const list = (tab === 'returned' ? recent.filter((d) => d.status === 'qaytarildi') : recent).slice(0, 6);
 
-  const go = (step: number) => {
-    setBusy(true);
-    window.setTimeout(() => onStartInvestigation(step), 220);
-  };
-
-  const h = new Date().getHours();
-  const hello = h < 5 ? 'Xayrli tun' : h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : h < 22 ? 'Xayrli kech' : 'Xayrli tun';
-  const first = state.studentName.replace(/\(.*?\)/g, '').trim().split(/\s+/)[1] || state.studentName.split(' ')[0];
-  const now = new Date();
-  const WD = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba'];
-  const MO = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-  const today = `${now.getDate()}-${MO[now.getMonth()]}, ${WD[now.getDay()]}`;
-
   const card = 'rounded-ds-lg bg-ds-surface shadow-ds-card border border-ds-border/60';
 
   return (
-    <div className="space-y-6">
-      {/* Salomlashuv */}
-      <section className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-ds-caption text-ds-muted">{today}</div>
-          <h2 className="text-ds-h2 sm:text-ds-h1 font-bold tracking-tight text-ds-fg">
-            {hello}, {first}
-          </h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="accent">
-            <ShieldAlert className="w-3.5 h-3.5" /> Har bir xato JPK moddasi bilan ko‘rsatiladi
-          </Badge>
-          <Badge tone="neutral">O‘quv trenajyori · o‘ylab topilgan ishlar</Badge>
-        </div>
-      </section>
-
-      {/* 1-qator: faol ish + muddatlar */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Faol tergov ishi — «dossier» */}
-        <div data-theme="dark" className="xl:col-span-8 relative overflow-hidden rounded-ds-xl bg-ds-surface text-ds-fg shadow-ds-raised">
-          <div className="absolute inset-0 opacity-[0.07] pointer-events-none bg-[linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] bg-[size:28px_28px]" />
-          <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-ds-accent/20 blur-3xl pointer-events-none" />
-          <div className="relative p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-ds-caption text-ds-muted">
-                <span className="inline-flex h-2 w-2 rounded-full bg-ds-success animate-pulse" />
-                Faol tergov ishi
-                <span className="ds-mono text-ds-fg/80">№ {caseNo}</span>
-              </div>
-              <div className="flex gap-1.5" role="group" aria-label="Kazusni tanlash">
-                {Object.values(DOC_CASES).map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setDocCaseId(c.id)}
-                    aria-pressed={dc.id === c.id}
-                    className={`rounded-full px-3 py-1 text-[13px] font-semibold border transition-colors cursor-pointer ${
-                      dc.id === c.id ? 'bg-ds-gold text-ds-on-gold border-transparent' : 'border-ds-border-strong text-ds-muted hover:text-ds-fg hover:border-ds-border-input'
-                    }`}
-                  >
-                    {c.title}
-                  </button>
-                ))}
+    <div className="space-y-5">
+      <section aria-labelledby="active-training" className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className={`xl:col-span-8 ${card} p-4 sm:p-6`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-ds-md bg-ds-accent/10 text-ds-accent">
+                <Briefcase aria-hidden="true" className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ds-muted">Tergov mashqi</p>
+                <h2 id="active-training" className="text-2xl font-bold leading-tight tracking-tight">{dc.title}</h2>
               </div>
             </div>
+            {caseNo && <span className="ds-mono text-sm text-ds-muted">Ish № {caseNo}</span>}
+          </div>
+          <p className="mt-3 text-base text-ds-muted">{dc.sub}</p>
 
-            <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-2">
-              <h3 className="text-ds-h2 font-bold tracking-tight">{dc.title}</h3>
-              <span className="ds-mono text-ds-body text-ds-gold">{jk}-modda</span>
-            </div>
-            <p className="mt-1 text-ds-body text-ds-muted max-w-2xl">{dc.sub}</p>
-
-            {/* Bosqich lentasi */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between text-ds-caption text-ds-muted mb-2">
-                <span>{dc.stepPhases[current - 1]}</span>
-                <span className="ds-mono">{doneSteps}/6 qadam</span>
-              </div>
-              <div className="ds-steps">
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <motion.span
-                    key={n}
-                    className="ds-steps__dot !h-2"
-                    data-state={stepDone(n) ? 'done' : n === current ? 'current' : 'todo'}
-                    initial={{ scaleX: 0.6, opacity: 0.4 }}
-                    animate={{ scaleX: 1, opacity: 1 }}
-                    transition={{ delay: n * 0.05 }}
-                    title={dc.stepTitles[n - 1]}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-5 items-end">
-              <div className="rounded-ds-lg bg-ds-elevated/80 border border-ds-border p-4">
-                <div className="text-ds-caption text-ds-muted">Keyingi vazifa · {current}-qadam</div>
-                <div className="mt-0.5 text-ds-body-lg font-semibold">{dc.stepTitles[current - 1]}</div>
+          <div className="mt-4 rounded-ds-lg border border-ds-accent/20 bg-ds-accent/6 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <div className="min-w-0 flex-1 basis-52">
+                <p className="text-sm font-semibold text-ds-accent">{current}-bosqich · {dc.stepPhases[current - 1]}</p>
+                <h3 className="mt-1 text-lg font-bold leading-tight">{dc.stepTitles[current - 1]}</h3>
                 {curTask && (
-                  <div className="mt-1 text-ds-caption text-ds-muted">
+                  <p className="mt-1.5 text-sm leading-snug text-ds-muted">
                     Hujjat: {curTask.docSubtitle} {curTask.docTitle.toLowerCase()}
-                  </div>
+                  </p>
                 )}
               </div>
-              <div className="flex flex-col gap-2 md:items-end">
-                <Button variant="gold" size="lg" onClick={() => go(current)} disabled={busy} aria-busy={busy}>
-                  {busy ? <span className="ds-spinner !w-4 !h-4 !border-2" /> : null}
-                  {doneSteps === 0 ? 'Tergovni boshlash' : 'Tergovni davom ettirish'}
-                  {!busy && <ArrowRight className="w-4 h-4" />}
-                </Button>
-                <div className="text-ds-caption text-ds-muted">
-                  Ball: <span className="ds-mono text-ds-fg">{metrics.totalScore}</span>
-                </div>
-              </div>
+              <Button variant="accent" size="lg" className="w-full sm:w-auto" onClick={() => onStartInvestigation(current)}>
+                {hasStarted ? 'Mashqni davom ettirish' : 'Tergovni boshlash'}
+              </Button>
             </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-ds-muted">
+            <span>{doneSteps} / 6 bosqich bajarildi</span>
+            <span>Ball <strong className="ds-mono text-ds-fg">{metrics.totalScore}</strong></span>
+          </div>
+          <div className="ds-steps mt-2" aria-hidden="true">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <span
+                key={n}
+                className="ds-steps__dot"
+                data-state={stepDone(n) ? 'done' : n === current ? 'current' : 'todo'}
+                title={dc.stepTitles[n - 1]}
+              />
+            ))}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ds-border pt-3" role="group" aria-label="Mashq uchun ishni tanlash">
+            <span className="text-sm font-semibold text-ds-muted">Ishni tanlash</span>
+            {Object.values(DOC_CASES).map((c) => (
+              <Button
+                key={c.id}
+                variant={dc.id === c.id ? 'primary' : 'secondary'}
+                size="sm"
+                className="min-h-10"
+                onClick={() => setDocCaseId(c.id)}
+                aria-pressed={dc.id === c.id}
+              >
+                {c.title}
+              </Button>
+            ))}
           </div>
         </div>
 
@@ -216,7 +167,7 @@ export const CommandCenter: React.FC<Props> = ({ state, metrics, onNavigate, onS
               <Progress className="mt-2" value={metrics.isOverdue ? 100 : hoursPct} label="Qolgan vaqt" tone={metrics.hoursRemaining <= 20 ? 'gold' : 'accent'} />
             </li>
           </ul>
-          <p className="mt-4 text-ds-caption text-ds-muted">Muddat qoidalarini huquqshunos tasdiqlashi kerak (docs/HUQUQIY-TEKSHIRUV.md).</p>
+          <p className="mt-4 text-ds-caption text-ds-muted">Muddat qoidalari huquqiy tasdiqdan o‘tishi kerak.</p>
         </div>
       </section>
 
@@ -236,7 +187,7 @@ export const CommandCenter: React.FC<Props> = ({ state, metrics, onNavigate, onS
           <ul className="mt-4 divide-y divide-ds-border">
             {evidence.map((e) => (
               <li key={e.step}>
-                <button type="button" onClick={() => go(e.step)} className="w-full flex items-center gap-3 py-3 text-left rounded-ds-sm hover:bg-ds-surface-2 px-2 -mx-2 transition-colors cursor-pointer">
+                <button type="button" onClick={() => onStartInvestigation(e.step)} className="w-full flex items-center gap-3 py-3 text-left rounded-ds-sm hover:bg-ds-surface-2 px-2 -mx-2 transition-colors cursor-pointer">
                   <span className="ds-mono text-ds-caption text-ds-muted w-6">{String(e.step).padStart(2, '0')}</span>
                   <span className="flex-1 min-w-0">
                     <span className="block font-semibold truncate">{e.name}</span>
@@ -303,13 +254,13 @@ export const CommandCenter: React.FC<Props> = ({ state, metrics, onNavigate, onS
 
       {/* 3-qator: boshqa modullar (ixcham) */}
       <section>
-        <h3 className="text-ds-body-lg font-bold mb-3">Boshqa modullar</h3>
+        <h2 className="mb-3 text-ds-body-lg font-bold">Boshqa bo‘limlar</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {[
             { id: 'universal' as NavView, title: 'Istalgan jinoyat ishi', text: '13 ta JK moddasi, 17 ta JPK harakati', I: Scale, only: null },
-            { id: 'practice' as NavView, title: 'Virtual amaliyot', text: 'Prokuror va tergovchi hujjatlari', I: Sparkles, only: null },
+            { id: 'practice' as NavView, title: 'Virtual amaliyot', text: 'Prokuror va tergovchi hujjatlari', I: FileSignature, only: null },
             { id: 'crime_scene_3d' as NavView, title: '3D hodisa joyi', text: 'Joyni aylanib, dalil topish', I: Box, only: ['tergovchi', 'oqituvchi', 'admin'] },
-            { id: 'library' as NavView, title: 'Adabiyotlar', text: 'Darsliklar va namunalar', I: role === 'oqituvchi' || role === 'admin' ? Library : BookOpen, only: null },
+            { id: 'library' as NavView, title: 'Adabiyotlar', text: 'Darsliklar va namunalar', I: BookOpen, only: null },
           ]
             .filter((m) => !m.only || !role || m.only.includes(role))
             .map(({ id, title, text, I }) => (
@@ -326,7 +277,7 @@ export const CommandCenter: React.FC<Props> = ({ state, metrics, onNavigate, onS
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold">{title}</span>
-                  <span className="block text-ds-caption text-ds-muted truncate">{text}</span>
+                  <span className="block text-ds-caption text-ds-muted">{text}</span>
                 </span>
               </motion.button>
             ))}
