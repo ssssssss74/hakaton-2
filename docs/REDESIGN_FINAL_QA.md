@@ -1,6 +1,7 @@
 # E-Tergov Lab — Hybrid Forensic Command Center redesign: yakuniy QA hisoboti
 
 Sana: 04.12.2026 · Tekshirilgan versiya: `virtual-amaliyot` branchi (shu hisobot bilan birga yuklangan commit)
+PR #1 («Kirish va bosh sahifani soddalashtirish», 04.12.2026) birlashtirilgandan keyingi holat ham qayta tekshirildi.
 Usul: production build (`npm run build` → `dist/`) lokal serverda, Playwright (Chromium), axe-core 4, qo‘lda ko‘rib chiqish.
 
 > Bu hisobotda faqat **haqiqatda bajarilgan** tekshiruvlar «o‘tdi» deb belgilangan. Bajarilmaganlari «Tekshirilmagan» bo‘limida alohida yozilgan.
@@ -13,7 +14,7 @@ Usul: production build (`npm run build` → `dist/`) lokal serverda, Playwright 
 |---|---|
 | Funksional QA (9 bo‘lim, navigatsiya, formalar, saqlash, 3D, PWA/offline) | **O‘tdi** |
 | Vizual QA (5 o‘lcham × 9 bo‘lim × light/dark = 90 holat) | **O‘tdi** (2 ta major topildi va tuzatildi) |
-| Accessibility (axe-core, 18 holat) | Avval: **121 ta buzilish** (10 critical) → hozir: **0** |
+| Accessibility (axe-core, 18 holat + rol tanlash sahifasi 2 o‘lchamda) | Avval: **121 ta buzilish** (10 critical) → hozir: **0** |
 | Performance | Boshlang‘ich JS **−37 %**, SW keshi **≈ −50 %**, xotira oqishi yo‘q |
 | Regression (oldingi 17 ta avtotest + yangi QA skriptlar) | **O‘tdi** |
 | AI integratsiyasi (jonli saytda) | ⚠ **Gemini va Claude ulanmagan** — matnli AI modullar oflayn zaxira rejimida |
@@ -37,6 +38,8 @@ Usul: production build (`npm run build` → `dist/`) lokal serverda, Playwright 
 | T-9 | Minor (responsive) | 390 px da kutubxona statistikasi qatori ekrandan 36 px chiqib ketgan | `LibraryView.tsx` | `flex-wrap` | Overflow skaneri — toza |
 | T-10 | Performance | Asosiy JS bo‘lagi 830 KB (gzip 243 KB): tergov va amaliyot bo‘limlari bosh sahifaga ham yuklanardi | `App.tsx` | `React.lazy` + `Suspense` + `ErrorBoundary` | 525 KB (gzip 163 KB); offline’da ham ochiladi |
 | T-11 | Performance | Service Worker 8.6 MB oldindan keshlardi: `dist/src/**` dagi takroriy rasmlar va 1.4 MB ovozli stend | `vite.config.ts` | Ular precache’dan chiqarildi, stend — birinchi ochilganda (CacheFirst) | Precache: 50 fayl, 4.2 MB |
+| T-12 | Serious (a11y) | Rol tanlash sahifasida (04.12 da birlashtirilgan PR #1) «O‘qituvchi»/«Admin» tugmalarining nomi ekrandagi matnga mos emas edi | `RoleSelection.tsx` | `aria-label` olib tashlandi — nom ko‘rinadigan sarlavhadan, tavsif `aria-describedby` dan | axe — 0 (1440 va 390) |
+| T-13 | Serious (a11y) | To‘q mavzuda bosh sahifadagi asosiy tugma («Tergovni boshlash»): teal fonda oq matn 2.5:1. Sabab — `[data-theme="light"] .ds-btn--accent` qoidasi ichki dark konteynerda ham ishlagan | `index.css` | Qoida olib tashlandi: `on-primary` har mavzuda to‘g‘ri rang beradi (light 6.5:1, dark 7.4:1) | axe — 0 |
 
 Avvalgi bosqichlarda (redesign davomida) tuzatilganlar: hujjat matni bosqich almashganda yo‘qolishi (debounce), 6-bosqichda virtual sud ikki marta chiqishi, 1920 px da o‘ng panel chiqmasligi, AI sud natijasi «AYBLOV TASDIQLANDI» rasmiy qaror kabi ko‘rsatilishi, reytingda harakatsiz foydalanuvchiga soxta 85 % qiymatlari, o‘qituvchi panelidagi hisoblanmagan foizlar.
 

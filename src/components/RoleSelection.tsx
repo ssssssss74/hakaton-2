@@ -134,7 +134,6 @@ export function RoleSelection({ headingRef, onSelect }: RoleSelectionProps) {
                 <li key={role.id}>
                   <button
                     type="button"
-                    aria-label={role.action}
                     aria-describedby={id + '-' + role.id}
                     onClick={() => onSelect(role)}
                     className="flex h-full w-full cursor-pointer items-center gap-3 rounded-ds-md border border-ds-border bg-ds-surface px-4 py-3 text-left transition-colors hover:border-ds-accent/40 hover:bg-ds-surface-2"

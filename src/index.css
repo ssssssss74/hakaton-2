@@ -392,7 +392,6 @@
   .ds-btn--primary { background: var(--ds-primary); color: var(--ds-on-primary); }
   .ds-btn--primary:hover:not(:disabled) { background: var(--ds-primary-hover); }
   .ds-btn--accent { background: var(--ds-accent); color: var(--ds-on-primary); }
-  [data-theme="light"] .ds-btn--accent { color: #FFFFFF; }
   .ds-btn--accent:hover:not(:disabled) { filter: brightness(1.08); }
   .ds-btn--gold { background: var(--ds-gold); color: var(--ds-on-gold); }
   .ds-btn--gold:hover:not(:disabled) { filter: brightness(1.06); }
