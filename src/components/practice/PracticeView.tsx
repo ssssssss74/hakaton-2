@@ -175,7 +175,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
         }`}
       >
         <div className="flex items-start justify-between gap-2">
-          <span className="font-mono text-2xl font-bold text-slate-300 leading-none tabular-nums">
+          <span className="font-mono text-2xl font-bold text-ds-muted leading-none tabular-nums">
             {String(task.order).padStart(2, '0')}
           </span>
           <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-md bg-[#0F172A]/90 text-white">{task.docKind}</span>
@@ -226,20 +226,20 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
             <h1 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
               Har bir rol o‘z kabinetida — haqiqiy hujjat bilan
             </h1>
-            <p className="text-sm text-ds-on-primary/80 leading-relaxed">
+            <p className="text-sm text-white/80 leading-relaxed">
               Prokuror yordamchisi kabinetida talaba nazorat obyektida qonunlar ijrosini tekshiradi va nazorat hujjatlarini
               yozadi. Tergovchi kabinetida esa JPKdagi 16 ta tergov harakatining har biri bo‘yicha bayonnoma, qaror yoki
               iltimosnomani o‘zi tuzadi. Variant tanlanmaydi — hujjat yoziladi.
             </p>
             <div className="flex flex-wrap gap-2 text-[11.5px]">
-              <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35 text-ds-on-primary/80">
+              <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35 text-white/80">
                 Kazus: {PRACTICE_CASE.title}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35 text-ds-on-primary/80">
+              <span className="px-2.5 py-1 rounded-lg bg-[#091819]/80 border border-teal-500/35 text-white/80">
                 Obyekt: {PRACTICE_CASE.object}
               </span>
             </div>
-            <p className="text-[11px] text-ds-on-primary/80">{PRACTICE_CASE.disclaimer}</p>
+            <p className="text-[11px] text-white/80">{PRACTICE_CASE.disclaimer}</p>
           </div>
           <div className="flex items-center gap-4 bg-[#071516]/85 border border-teal-500/35 rounded-2xl px-5 py-4 shrink-0">
             <ScoreRing value={overall} size={76} stroke={7} tone="dark" />
@@ -317,7 +317,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
           >
             {id === 'tergovchi' && !invOpen && <Lock className="w-3.5 h-3.5" />}
             {label}
-            <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${tab === id ? 'bg-white/15' : 'bg-slate-200'}`}>
+            <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${tab === id ? 'bg-white/15' : 'bg-ds-surface-2 text-ds-fg'}`}>
               {badge}
             </span>
           </button>
@@ -341,7 +341,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ studentName, aiEngin
                 ? 'bg-ds-success/10 border-ds-success/30'
                 : finalDoc?.accepted
                   ? 'bg-ds-warning/10 border-ds-warning/30'
-                  : 'bg-white/60 border-ds-border-strong'
+                  : 'bg-ds-surface/60 border-ds-border-strong'
             }`}
           >
             <div className="space-y-1">

@@ -1,14 +1,15 @@
+import React, { useState, useEffect } from 'react';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
 
 import { ErrorBoundary, LoadingState } from './components/ui';
-import React, { useState, useEffect } from 'react';
 import { Layout } from './components/Layout';
 import { DashboardView } from './components/DashboardView';
-import { InvestigationWorkspace } from './components/InvestigationWorkspace';
-import { PracticeView } from './components/practice/PracticeView';
+// Og'ir bo'limlar kerak bo'lganda yuklanadi (boshlang'ich JS hajmini kamaytiradi)
+const InvestigationWorkspace = React.lazy(() => import('./components/InvestigationWorkspace').then((m) => ({ default: m.InvestigationWorkspace })));
+const PracticeView = React.lazy(() => import('./components/practice/PracticeView').then((m) => ({ default: m.PracticeView })));
 
 // Og'ir bo'limlar faqat ochilganda yuklanadi (sahifa tezroq ochiladi)
 const ThreeDSceneViewer = React.lazy(() => import('./components/ThreeDSceneViewer').then((m) => ({ default: m.ThreeDSceneViewer })));
@@ -931,6 +932,8 @@ export default function App() {
         />
       )}
 
+      <ErrorBoundary resetKey={`pi-${state.activeView}`}>
+      <React.Suspense fallback={<ViewLoading />}>
       {state.activeView === 'practice' && (
         <PracticeView studentName={state.studentName} aiEngine={state.aiEngine} />
       )}
@@ -971,6 +974,8 @@ export default function App() {
           onDocumentSubmitted={handleDocumentSubmitted}
         />
       )}
+      </React.Suspense>
+      </ErrorBoundary>
 
       <ErrorBoundary resetKey={state.activeView}>
       <React.Suspense fallback={<ViewLoading />}>

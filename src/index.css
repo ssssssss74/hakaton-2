@@ -28,7 +28,7 @@
   --ds-primary: #15253A;
   --ds-primary-hover: #22385A;
   --ds-on-primary: #FFFFFF;
-  --ds-accent: #11766D;
+  --ds-accent: #0E6A62;
   --ds-accent-brand: #16877D;
   --ds-accent-2: #D6A84F;
   --ds-gold: #D6A84F;
@@ -38,10 +38,10 @@
   --ds-chart-2: #B9832A;
   --ds-on-gold: #15253A;
   --ds-fg: #172536;
-  --ds-muted: #5B6B7F;
+  --ds-muted: #4E5D70;
   --ds-link: #11766D;
-  --ds-success: #15803D;
-  --ds-warning: #B45309;
+  --ds-success: #136C33;
+  --ds-warning: #974407;
   --ds-danger: #B91C1C;
   --ds-focus: #16877D;
   --ds-overlay: rgba(11, 18, 32, 0.55);
@@ -510,3 +510,10 @@
   [data-tooltip][data-tooltip-pos="left"]::after { left: auto; right: 0; bottom: auto; top: calc(100% + 8px); transform: translate(0, -4px); }
   [data-tooltip][data-tooltip-pos="left"]:hover::after, [data-tooltip][data-tooltip-pos="left"]:focus-visible::after { transform: translate(0, 0); }
 }
+
+/* QA (kontrast): to'q mavzuda primary — teal; uning ustidagi oq matn 2.5:1 edi. On-primary (to'q) — 7.4:1 */
+[data-theme="dark"] .bg-ds-primary.text-white,
+[data-theme="dark"] .bg-ds-primary .text-white,
+[data-theme="dark"] .bg-ds-primary.text-sky-200 { color: var(--ds-on-primary); }
+/* QA (a11y): ds-tab tugma-filtr sifatida aria-pressed bilan ham ishlaydi */
+.ds-tab[aria-pressed="true"] { background: var(--ds-surface); color: var(--ds-fg); box-shadow: var(--ds-shadow-card); }

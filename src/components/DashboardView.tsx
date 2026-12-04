@@ -105,7 +105,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <h2 className="text-lg sm:text-xl font-bold leading-snug">
               Prokuror yordamchisi ish qo‘zg‘atadi — tergovchi 16 ta tergov harakatini hujjat bilan o‘tkazadi
             </h2>
-            <p className="text-[13px] text-ds-on-primary/80 leading-relaxed">
+            <p className="text-[13px] text-white/80 leading-relaxed">
               Protest, taqdimnoma, ogohlantiruv, sudga ariza, ish qo‘zg‘atish qarori, so‘ng JPKdagi har bir tergov harakati
               uchun bayonnoma va qarorlar — talaba ularni o‘zi yozadi, tizim rekvizitlarni tekshiradi, AI nazoratchi izoh beradi.
             </p>

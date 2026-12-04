@@ -44,7 +44,7 @@ const Panel: React.FC<{ title: string; sub?: string; right?: React.ReactNode; ch
   <section className={`ds-card p-5 ${className}`}>
     <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
       <div>
-        <h3 className="text-[16px] font-bold text-ds-fg">{title}</h3>
+        <h2 className="text-[16px] font-bold text-ds-fg">{title}</h2>
         {sub && <p className="text-[13px] text-ds-muted mt-0.5">{sub}</p>}
       </div>
       {right}

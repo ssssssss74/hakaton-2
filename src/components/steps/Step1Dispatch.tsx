@@ -94,7 +94,7 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
                 <span>102 KIRUVCHI QO‘NG‘IROQ</span>
               </span>
               <span className="text-ds-muted">·</span>
-              <span className="text-ds-on-primary/80">{activeCase.caseNumber}</span>
+              <span className="text-white/80">{activeCase.caseNumber}</span>
               <span className="text-ds-muted">·</span>
               <span className="text-slate-300 tabular-nums">
                 {activeCase.receivedDate} {activeCase.receivedTime}
@@ -152,7 +152,7 @@ export const Step1Dispatch: React.FC<Step1DispatchProps> = ({
                     />
                   ))}
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-mono text-ds-on-primary/80">
+                <div className="flex items-center justify-between text-[11px] font-mono text-white/80">
                   <span className="inline-flex items-center gap-1.5">
                     <PhoneCall className="w-3 h-3" />
                     <span>{activeCase.victimName}</span>

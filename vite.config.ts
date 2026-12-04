@@ -55,9 +55,19 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,glb,woff,woff2}'],
           // taqdimot keshlanmasin: har doim eng yangi versiya ochiladi
-          globIgnores: ['taqdimot/**'],
+          globIgnores: ['taqdimot/**', 'src/**', 'assets/aistudio/**'],
           navigateFallbackDenylist: [/^\/taqdimot/, /^\/api\//, /^\/assets\/aistudio\/.*\.html$/],
           runtimeCaching: [
+            {
+              // Ovozli taqdimot stendi (1,4 MB) faqat birinchi ochilganda keshlanadi — o'rnatish yengilroq
+              urlPattern: /\/assets\/aistudio\//,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'taqdimot-stend',
+                expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

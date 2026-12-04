@@ -139,7 +139,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           />
           <div className="ds-tabs" role="group" aria-label="Guruh bo‘yicha saralash">
             {['all', ...groups].map((g) => (
-              <button key={g} type="button" className="ds-tab" aria-selected={group === g} onClick={() => setGroup(g)}>
+              <button key={g} type="button" className="ds-tab" aria-pressed={group === g} onClick={() => setGroup(g)}>
                 {g === 'all' ? 'Barchasi' : g}
               </button>
             ))}

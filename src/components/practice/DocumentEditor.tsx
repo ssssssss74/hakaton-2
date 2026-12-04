@@ -230,7 +230,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span data-theme="dark"
             className={`px-2.5 py-1 rounded-lg font-semibold ${
-              task.role === 'prokuror' ? 'bg-[#151F30] text-emerald-200' : 'bg-ds-primary text-sky-200'
+              task.role === 'prokuror' ? 'bg-[#151F30] text-emerald-200' : 'bg-[#15253A] text-sky-100'
             }`}
           >
             {task.role === 'prokuror' ? 'Prokuror yordamchisi' : 'Tergovchi'} · {task.order}-hujjat

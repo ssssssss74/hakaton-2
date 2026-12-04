@@ -15,8 +15,8 @@ import {
 const CAT_STYLE: Record<LibraryCategoryId, { band: string; chip: string }> = {
   darslik: { band: 'from-[#15253A] to-[#0F3D45]', chip: 'ds-badge--accent' },
   sharh: { band: 'from-[#3B2A0F] to-[#251A0B]', chip: 'bg-ds-warning/15 text-ds-warning border-ds-warning/30' },
-  qollanma: { band: 'from-[#1E2A44] to-[#121A2B]', chip: 'bg-sky-100 text-sky-900 border-sky-300' },
-  namuna: { band: 'from-[#3A1E2A] to-[#24121A]', chip: 'bg-rose-100 text-ds-danger border-ds-danger/30' },
+  qollanma: { band: 'from-[#1E2A44] to-[#121A2B]', chip: 'bg-ds-chart-1/10 text-ds-fg border-ds-chart-1/35' },
+  namuna: { band: 'from-[#3A1E2A] to-[#24121A]', chip: 'bg-ds-danger/10 text-ds-danger border-ds-danger/30' },
 };
 
 const Cover: React.FC<{ item: LibraryItem }> = ({ item }) => {
@@ -85,7 +85,7 @@ export const LibraryView: React.FC = () => {
               qiynalsangiz, shu yerdan namunani ochib qarang.
             </p>
           </div>
-          <div className="flex gap-3 text-center">
+          <div className="flex flex-wrap gap-3 text-center">
             {LIBRARY_CATEGORIES.map((c) => (
               <div key={c.id} className="rounded-xl bg-white/10 px-3.5 py-2">
                 <div className="text-2xl font-bold">{LIBRARY_ITEMS.filter((i) => i.category === c.id).length}</div>
@@ -144,10 +144,11 @@ export const LibraryView: React.FC = () => {
                   transition={{ duration: 0.25, delay: k * 0.04 }}
                   className="group flex flex-col rounded-2xl border border-ds-border bg-ds-surface p-4 shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <button type="button" onClick={() => setReading(item)} className="w-full cursor-pointer" aria-label={`${item.title} — o‘qish`}>
+                  <button type="button" onClick={() => setReading(item)} className="w-full cursor-pointer">
                     <div className="transition-transform duration-300 group-hover:-translate-y-0.5">
                       <Cover item={item} />
                     </div>
+                    <span className="sr-only"> — o‘qish</span>
                   </button>
                   <div className="flex min-w-0 flex-1 flex-col pt-3">
                     <div className="flex flex-wrap gap-1.5">

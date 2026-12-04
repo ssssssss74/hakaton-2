@@ -415,13 +415,16 @@ export const Layout: React.FC<LayoutProps> = ({
   return (
     <div data-theme="light" className="simple-ui min-h-screen flex flex-col text-ds-fg overflow-x-clip bg-ds-bg">
       <MotionConfig reducedMotion="user">
+      <a href="#asosiy-kontent" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-ds-sm focus:bg-ds-primary focus:text-ds-on-primary focus:font-semibold">
+        Asosiy kontentga o‘tish
+      </a>
       <div data-theme={shellTheme} className="flex flex-1 min-h-0 bg-ds-bg text-ds-fg">
         {/* ===== Chap navigatsiya (desktop): yig'iladi / yoyiladi ===== */}
         <aside
           className={`no-print hidden lg:flex shrink-0 flex-col bg-ds-sidebar border-r border-ds-border sticky top-0 h-screen transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             collapsed ? 'w-[88px]' : 'w-[264px]'
           }`}
-        >
+         aria-label="Yon panel">
           <div className={`flex items-center h-[72px] shrink-0 ${collapsed ? 'justify-center' : 'px-5 gap-3'}`}>
             <button type="button" onClick={() => handleSelectNav('dashboard')} className="shrink-0 cursor-pointer rounded-ds-md" aria-label="Bosh sahifa">
               <EPoligonLogo size="sm" />
@@ -556,7 +559,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   </AnimatePresence>
                 </div>
                 <div className="relative" ref={userRef}>
-                  <button type="button" onClick={() => { setUserMenu((o) => !o); setNotifOpen(false); }} className="flex items-center gap-3 rounded-full pl-2 sm:pl-3 pr-1 py-1 hover:bg-ds-surface cursor-pointer" aria-label="Foydalanuvchi menyusi" aria-expanded={userMenu}>
+                  <button type="button" onClick={() => { setUserMenu((o) => !o); setNotifOpen(false); }} className="flex items-center gap-3 rounded-full pl-2 sm:pl-3 pr-1 py-1 hover:bg-ds-surface cursor-pointer" aria-haspopup="menu" aria-expanded={userMenu} title="Foydalanuvchi menyusi">
                     <span className="hidden xl:block text-right leading-tight">
                       <span className="block text-[14px] font-semibold text-ds-fg">{state.studentName}</span>
                       <span className="block text-[12px] text-ds-muted">
@@ -631,6 +634,8 @@ export const Layout: React.FC<LayoutProps> = ({
           {/* ===== Asosiy kontent: har bo'lim o'z mavzusida, silliq o'tish ===== */}
           <div data-theme={viewTheme} className="flex-1 min-w-0 flex bg-ds-bg text-ds-fg transition-colors duration-300">
             <main
+              id="asosiy-kontent"
+              tabIndex={-1}
               data-view={state.activeView}
               className={
                 state.activeView === 'crime_scene_3d'

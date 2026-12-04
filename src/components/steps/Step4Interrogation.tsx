@@ -313,7 +313,7 @@ export const Step4Interrogation: React.FC<Step4InterrogationProps> = ({
 
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-mono text-ds-on-primary/80 uppercase tracking-wider">
+                  <div className="text-[11px] font-mono text-white/80 uppercase tracking-wider">
                     4-bosqich · Virtual So‘roq Xonasi
                   </div>
                   <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-white">

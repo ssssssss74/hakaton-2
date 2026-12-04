@@ -555,7 +555,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
 
         <div className="grid gap-5 @[1000px]:grid-cols-[248px_minmax(0,1fr)] @[1400px]:grid-cols-[248px_minmax(0,1fr)_300px] items-start">
           {/* ---------- Chap panel: bosqichlar */}
-          <aside className="hidden @[1000px]:block sticky top-[88px]">
+          <aside className="hidden @[1000px]:block sticky top-[88px]" aria-label="Bosqichlar paneli">
             <nav aria-label="Ish bosqichlari" className="ds-card p-3 space-y-3">
               <div className="px-1 pt-1 space-y-2">
                 <div className="flex items-baseline justify-between">
@@ -593,7 +593,7 @@ export const InvestigationWorkspace: React.FC<InvestigationWorkspaceProps> = ({
                         <StepIcon s={s} n={n} cur={cur} />
                         <span className="min-w-0 flex-1">
                           <span className={`block text-[14px] font-semibold leading-snug ${cur ? '' : 'text-ds-fg'}`}>{stepName(n)}</span>
-                          <span className={`block text-[12px] leading-snug ${cur ? 'text-ds-on-primary/70' : 'text-ds-muted'}`}>
+                          <span className={`block text-[12px] leading-snug ${cur ? 'text-ds-on-primary/85' : 'text-ds-muted'}`}>
                             {docCase.stepPhases[n - 1]}
                           </span>
                           <span

@@ -92,7 +92,7 @@ export const Step5ProsecutorReview: React.FC<Step5ProsecutorReviewProps> = ({
             <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-white leading-tight">
               Prokuror ayblov xulosasini tekshiradi
             </h2>
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ds-on-primary/80">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-white/80">
               <span className="px-2.5 py-1 rounded-lg bg-[#090E18]/80 border border-ds-accent/35">
                 Dalillar: {totalEvidenceCount} ta biriktirilgan
               </span>
